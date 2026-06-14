@@ -1,0 +1,74 @@
+<template>
+	<scroll-view class="page-scroll-view" :refresher-enabled="true" :refresher-triggered="refresher" @scroll="onScroll" @refresherpulling="onRefresherpulling" @refresherrefresh="onRefresherrefresh" @refresherrestore="onRefresherrestore" @refresherabort="onRefresherabort" @scrolltolower="onScrolltolower">
+		<slot></slot>
+		
+		<view class="flex-column-center mt-100" v-if="is_scroll_bottom">
+			<dui-text size="19" color="gray">{{ bottomText }}</dui-text>
+		</view>
+		<view style="height: 300rpx;" v-if="is_custom_footer"></view>
+	</scroll-view>
+</template>
+
+<script setup lang="uts">
+	import { ref,computed,inject } from 'vue'
+	
+	const name = 'dui-page-body'
+	const parent = inject('DuiPage')
+	const props = defineProps({
+		refresher: {
+			type: Boolean,
+			default: false
+		},
+		bottomText: {
+			type: String,
+			default: '已经到底啦～'
+		}
+	})
+	
+	const emits = defineEmits(['update:is_refresher','scroll','refresherpulling','refresherrefresh','refresherrestore','refresherabort'])
+	
+	const is_scroll_bottom = ref<boolean>(false)
+	const is_navbar = computed<boolean>(() => parent.props?.isNavbar || true)
+	const is_custom_footer = computed<boolean>(() => parent.props?.customFooter || false)
+	
+	// 页面滚动
+	const onScroll = (e:UniScrollEvent) => {
+		emits('scroll',e)
+	}
+	
+	// 下拉刷新控件被下拉
+	const onRefresherpulling = (e:UniRefresherEvent) => {
+		// console.log('下拉刷新控件被下拉')
+		// emits('update:is_refresher',true)
+		emits('refresherpulling',e)
+	}
+	
+	// 下拉刷新被触发
+	const onRefresherrefresh = (e:UniRefresherEvent) => {
+		// console.log('下拉刷新被触发')
+		emits('refresherrefresh',e)
+	}
+	
+	// 下拉刷新被复位
+	const onRefresherrestore = (e:UniRefresherEvent) => {
+		// console.log('下拉刷新被复位')
+		emits('refresherrestore',e)
+	}
+	
+	// 下拉刷新被中止
+	const onRefresherabort = (e:UniRefresherEvent) => {
+		// console.log('下拉刷新被中止')
+		emits('refresherabort',e)
+	}
+	
+	const onScrolltolower = (e:UniScrollToLowerEvent) => {
+		console.log('滚动到底部了，加载更多')
+		is_scroll_bottom.value = true
+	}
+</script>
+
+<style scoped>
+	.page-scroll-view{
+		flex: 1;
+	}
+</style>

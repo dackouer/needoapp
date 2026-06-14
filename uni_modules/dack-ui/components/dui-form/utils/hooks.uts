@@ -1,0 +1,41 @@
+// @ts-nocheck
+// #ifndef UNI-APP-X && APP
+export type {ComputedRef} from 'vue';
+// #endif
+// #ifdef UNI-APP-X && APP
+type ComputedRef<T> = ComputedRefImpl<T>;
+// #endif
+
+export function useFormData(data : any | null) : ComputedRef<UTSJSONObject> {
+	// #ifdef APP-ANDROID
+	const isUTSObject = (data instanceof UTSJSONObject)
+	const innerFormData = ref(!isUTSObject ? { ...toRaw(data ?? {}) }: {})
+	// #endif
+	const formData = computed(() : UTSJSONObject => {
+		// #ifdef APP-ANDROID
+		if (isUTSObject) {
+			return (data as UTSJSONObject | null) ?? {}
+		}
+		return innerFormData.value
+		// #endif
+		// #ifndef APP-ANDROID
+		return data ?? {}
+		// #endif
+	})
+
+
+	// #ifdef APP-ANDROID
+	if(!(isUTSObject)) {
+		watch(() : any | null => data, () => {
+			const _innerFormData = { ...toRaw(data) }
+			_innerFormData.toMap().forEach((value, key) => {
+				if(innerFormData.value[key] != value) {
+					innerFormData.value.set(key, value)
+				}
+			})
+		}, { deep: true })
+	}
+	// #endif
+
+	return formData
+}

@@ -1,0 +1,133 @@
+<template>
+	<view>
+		<view v-if="carousel && carousel.children && carousel.children.length">
+			<dui-swiper :data="carousel.children" :height="carousel.height || 300" :radius="carousel.radius" />
+		</view>
+		<view class="bg-white p-2 border-radius-40 flex-between-center mt-5" :style="{border: '1rpx solid #ebeeee'}">
+			<view class="py-4 flex-center" :style="{width: '33%',backgroundColor: index === currentIndex ? '#367a71' : '',borderRadius: '50rpx'}" @tap="changeCate(index)" v-for="(item,index) in cate" :key="index">
+				<dui-text size="small" :bold="true" :color="index === currentIndex ? 'white' : '#617773'">{{ item }}</dui-text>
+			</view>
+		</view>
+		
+		<template v-if="currentIndex === 0">
+			<view v-if="nearby && nearby.length">
+				<needo-moment-list :data="nearby" />
+			</view>
+			<needo-moment-empty title="附近还没动态" desc="已按首页定位 湖南省/长沙市/天心区 筛选附近动态。目前范围内暂时没有可展示的动态。" @add="add" v-else />
+		</template>
+		<template v-else-if="currentIndex === 1">
+			<view v-if="friend && friend.length">
+				<needo-moment-list :data="friend" />
+			</view>
+			<needo-moment-empty title="暂无好友动态" desc="已按首页定位 湖南省/长沙市/天心区 筛选好友动态。目前范围内暂时没有可展示的动态。" @add="add" v-else />
+		</template>
+		<template v-else-if="currentIndex === 2">
+			<view v-if="my && my.length">
+				<needo-moment-list :data="my" />
+			</view>
+			<needo-moment-empty title="暂无动态" desc="您尚未发表动态，赶紧去发表吧。" @add="add" v-else />
+		</template>
+		
+		<view class="bg-white dui-padding dui-margin-top border-radius-15" :style="{border: '1rpx solid #eaedec'}" v-if="notice && notice.length">
+			<view class="flex-between-center">
+				<dui-text color="#35665e" bold>动态通知</dui-text>
+				<dui-text size="small" color="#35665e">全部通知</dui-text>
+			</view>
+			<view>
+				<view class="dui-padding dui-margin-top border-radius-15 flex-row justify-start items-start" :style="{backgroundColor: '#e3eceb',border: '1rpx solid #b5cdca'}" v-for="(item,index) in notice" :key="index">
+					<view class="flex-center">
+						<dui-image :src="item?.face || '/static/avatar.jpg'" :width="40" :height="40" mode="widthFix" />
+					</view>
+					<view class="flex-1 dui-margin-x">
+						<dui-text color="#35665e" bold>{{ item.nickname }}</dui-text>
+						<dui-text size="small" color="#35665e" class="mt-3">{{ item.status === 2 ? '回复了您的动态' : '开始关注您' }}</dui-text>
+						<dui-text size="small" color="#35665e" class="mt-3">{{ item.time }}</dui-text>
+					</view>
+				</view>
+			</view>
+		</view>
+		
+		<view class="bg-white dui-padding dui-margin-top border-radius-15" :style="{border: '1rpx solid #eaedec'}" v-if="recommend && recommend.length">
+			<view class="flex-between-center">
+				<dui-text color="#35665e" bold>推荐关注</dui-text>
+			</view>
+			<view>
+				<view class="my-30 flex-items-center" v-for="(item,index) in recommend" :key="index">
+					<view class="flex-center">
+						<dui-image :src="item?.face || '/static/avatar.jpg'" :width="30" :height="30" mode="widthFix" />
+					</view>
+					<view class="flex-1 dui-margin-x">
+						<dui-text size="small" color="#163630">{{ item.nickname }}</dui-text>
+					</view>
+					<view>
+						<dui-text size="20" color="#163630" :style="{padding: '5rpx 10rpx',border: '1rpx solid #e9ecec',borderRadius: '20rpx'}" @click="onFriend(item)">好友</dui-text>
+					</view>
+				</view>
+			</view>
+		</view>
+		
+	</view>
+</template>
+
+<script setup>
+	import { ref } from 'vue'
+	
+	import NeedoMomentEmpty from './lib/needo-moment-empty.uvue'
+	
+	const props = defineProps({
+		carousel: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		currentIndex: {
+			type: Number,
+			default: 0
+		},
+		cate: {
+			type: Array as PropType<any[]>,
+			default: () => ['附近','好友','我的动态']
+		},
+		nearby: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		friend: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		my: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		notice: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		recommend: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+	
+	const emits = defineEmits(['update:currentIndex','add','on-friend'])
+	
+	const changeCate = (index:number) => {
+		emits('update:currentIndex',index)
+	}
+	
+	const add = () => {
+		emits('add')
+	}
+	
+	const onFriend = (item:any) => {
+		emits('on-friend',item)
+	}
+</script>
+
+<style>
+
+</style>

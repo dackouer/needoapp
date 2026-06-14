@@ -1,0 +1,179 @@
+// components/color-picker/utils.js
+
+/**
+ * 将 HEX 转换为 RGB 和 Alpha
+ * 支持 #RRGGBB 和 #RRGGBBAA
+ */
+export function hexToRgb(hex) {
+  hex = hex.replace(/^#/, '');
+  
+  let r, g, b, a = 1; // 默认透明度为 1
+
+  // 处理 3位简写 (#RGB)
+  if (hex.length === 3) {
+    r = hex.charAt(0);
+    g = hex.charAt(1);
+    b = hex.charAt(2);
+    hex = r + r + g + g + b + b;
+  } 
+  // 处理 4位简写 (#RGBA) - 新增支持
+  else if (hex.length === 4) {
+    r = hex.charAt(0);
+    g = hex.charAt(1);
+    b = hex.charAt(2);
+    const alphaChar = hex.charAt(3);
+    hex = r + r + g + g + b + b + alphaChar + alphaChar;
+  }
+
+  // 此时 hex 应该是 6位 或 8位
+  const int = parseInt(hex, 16);
+  
+  r = (int >> 24) & 255; // 如果是6位，这里会取到0，需修正
+  g = (int >> 16) & 255;
+  b = (int >> 8) & 255;
+  
+  // 修正 6位 Hex 的位移取值 (上面逻辑是针对8位的，如果是6位需要右移调整)
+  if (hex.length === 6) {
+     r = (int >> 16) & 255;
+     g = (int >> 8) & 255;
+     b = int & 255;
+  } 
+  // 处理 8位 Hex 的透明度
+  else if (hex.length === 8) {
+     a = int & 255;
+     a = a / 255; // 转为 0-1 小数
+  }
+
+  return { r, g, b, a };
+}
+
+// 其他函数保持不变...
+export function rgbToHex(r, g, b) {
+  const hex = ((r << 16) | (g << 8) | b).toString(16);
+  return '#' + new Array(Math.abs(hex.length - 7)).join('0') + hex;
+}
+
+export function rgbToHsb(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  
+  let h, s, bVal = max;
+  s = max === 0 ? 0 : d / max;
+  
+  if (max === min) {
+    h = 0;
+  } else {
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      case b: h = (r - g) / d + 4; break;
+    }
+    h /= 6;
+  }
+  return { h: h * 360, s: s * 100, b: bVal * 100 };
+}
+
+export function hsbToRgb(h, s, b) {
+  h = (h / 360) * 6;
+  s /= 100;
+  b /= 100;
+  
+  const i = Math.floor(h);
+  const f = h - i;
+  const p = b * (1 - s);
+  const q = b * (1 - f * s);
+  const t = b * (1 - (1 - f) * s);
+  const mod = i % 6;
+  
+  let r, g, bVal;
+  switch (mod) {
+    case 0: r = b; g = t; bVal = p; break;
+    case 1: r = q; g = b; bVal = p; break;
+    case 2: r = p; g = b; bVal = t; break;
+    case 3: r = p; g = q; bVal = b; break;
+    case 4: r = t; g = p; bVal = b; break;
+    case 5: r = b; g = p; bVal = q; break;
+  }
+  
+  return {
+    r: Math.round(r * 255),
+    g: Math.round(g * 255),
+    b: Math.round(bVal * 255)
+  };
+}
+
+
+/**
+ * 自动识别并转换样式对象/字符串为 CSS 样式字符串
+ * @param {Object|string} input - 样式对象或字符串
+ * @returns {string} - CSS 样式字符串，如 "background: #875ba2; color: #000;"
+ */
+export function parseStyleToString(input) {
+  if (!input) return '';
+
+  let styleObj;
+
+  // 情况 1: 已经是对象
+  if (typeof input === 'object' && !Array.isArray(input)) {
+    styleObj = input;
+  }
+  // 情况 2 & 3: 是字符串，需要解析
+  else if (typeof input === 'string') {
+    const str = input.trim().replace(/^["']|["']$/g, '');
+
+    // 判断是 JSON 格式还是 CSS 格式
+    if (str.startsWith('{')) {
+      // 情况 2: JSON 对象字符串
+      try {
+        const jsonStr = str.replace(/'/g, '"').replace(/(\w+):/g, '"$1":');
+        styleObj = JSON.parse(jsonStr);
+      } catch (e) {
+        return '';
+      }
+    } else {
+      // 情况 3: CSS 样式字符串 "background:#875ba2;color: #000;"
+      styleObj = parseCssString(str);
+    }
+  } else {
+    return '';
+  }
+
+  // 对象转统一格式字符串
+  return Object.entries(styleObj)
+    .filter(([key, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => {
+      // 去除值两边的引号（单引号或双引号）
+      const cleanValue = String(value).trim().replace(/^["']|["']$/g, '');
+      return `${key}: ${cleanValue};`;
+    })
+    .join(' ');
+};
+
+/**
+ * 解析 CSS 样式字符串为对象
+ * 支持: "background:#875ba2;color: #000" 或 "background:#875ba2;color: #000;"
+ */
+export function parseCssString(cssStr) {
+  const result = {};
+
+  // 统一中文分号为英文分号
+  cssStr = cssStr.replace(/；/g, ';');
+
+  // 按分号分割，过滤空项
+  const declarations = cssStr.split(';').filter(item => item.trim());
+
+  declarations.forEach(decl => {
+    // 按第一个冒号分割（值中可能也有冒号，如 url()）
+    const colonIndex = decl.indexOf(':');
+    if (colonIndex > 0) {
+      const key = decl.slice(0, colonIndex).trim();
+      const value = decl.slice(colonIndex + 1).trim();
+      if (key && value) {
+        result[key] = value;
+      }
+    }
+  });
+  return result;
+};

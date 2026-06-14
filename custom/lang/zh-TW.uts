@@ -1,0 +1,16 @@
+type LocaleMessage = {
+	[key: string]: string | UTSJSONObject
+}
+
+const zhtwLang: LocaleMessage = {
+	title: '繁体标题',
+	welcome: '欢迎来到NeeDo',
+	login_google: 'use google sign in',
+	login_email: 'use email sign in',
+	reg_text: 'make account',
+	copyright: 'Copyright @ 2026 LifeDance.All rights reserved',
+	login_text: 'sign in',
+	reg_text: 'create',
+}
+
+export default zhtwLang

@@ -1,0 +1,101 @@
+@import '~@/uni_modules/dack-ui/libs/css/index.scss';
+/* #ifdef  uniVersion >= 4.75 */ 
+$use-css-var: true;
+/* #endif */
+
+// 文本样式变量
+$footer-text-color: create-var(footer-text-color, $text-color-3);
+$footer-text-font-size: create-var(footer-text-font-size, $font-size-sm);
+$footer-text-line-height: create-var(footer-text-line-height, 20px);
+$footer-text-margin-top: create-var(footer-text-margin-top, $spacer-tn);
+
+// 链接样式变量
+$footer-link-color: create-var(footer-link-color, $primary-color);
+$footer-link-font-size: create-var(footer-link-font-size, $font-size-sm);
+$footer-link-line-height: create-var(footer-link-line-height, 20px);
+
+// 分割线样式变量（已拆分）
+$footer-link-dividing-line-padding-x: create-var(footer-link-dividing-line-padding-x, $spacer-sm);
+$footer-link-dividing-line-padding-y: create-var(footer-link-dividing-line-padding-y, 0);
+$footer-link-dividing-line-color: create-var(footer-link-dividing-line-color, $text-color-3);
+
+// Logo样式变量
+$footer-logo-icon-width: create-var(footer-logo-icon-width, 24px);
+$footer-logo-icon-height: create-var(footer-logo-icon-height, 24px);
+$footer-logo-icon-margin-right: create-var(footer-logo-icon-margin-right, $spacer-xs);
+$footer-logo-title-font-size: create-var(footer-logo-title-font-size, $font-size-md);
+$footer-logo-title-url-width: create-var(footer-logo-title-url-width, 128px);
+$footer-logo-title-line-height: create-var(footer-logo-title-line-height, 24px);
+$footer-logo-title-color: create-var(footer-logo-title-color, $text-color-1);
+
+.#{$prefix}-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+
+  &__text {
+    font-size: $footer-text-font-size; // 版权信息文本大小
+    line-height: $footer-text-line-height; // 版权信息文本行高
+    color: $footer-text-color; // 版权信息文本颜色
+	overflow: visible;
+	margin-top: $footer-text-margin-top;
+  }
+
+  // &__link-list + &__text:not(:empty) {
+  //   margin-top: $footer-text-margin-top; // 版权信息顶部间距
+  // }
+
+  &__link-list {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+	flex-direction: row;
+  }
+
+  &__link-item {
+  
+	&-text {
+		color: $footer-link-color; // 链接文本颜色
+		font-size: $footer-link-font-size; // 链接文本大小
+		line-height: $footer-link-line-height; // 链接文本行高
+		/* #ifndef UNI-APP-X && APP || APP-NVUE */
+		text-decoration: underline;
+		/* #endif */
+	}
+  }
+
+  &__link-line {
+    font-size: 24rpx;
+    color: $footer-link-dividing-line-color; // 链接分界线颜色
+    // padding: 0 $footer-link-dividing-line-padding; // 链接分界线左右间距
+	@include padding($footer-link-dividing-line-padding-y $footer-link-dividing-line-padding-x);
+  }
+
+  &__logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+	flex-direction: row;
+	overflow: visible;
+  }
+
+  &__icon {
+    width: $footer-logo-icon-width; // 图标宽度
+    height: $footer-logo-icon-height; // 图标高度
+    margin-right: $footer-logo-icon-margin-right; // 图标右部间距
+  }
+
+  &__title {
+    color: $footer-logo-title-color; 
+    font-weight: bold;
+    font-size: $footer-logo-title-font-size; // 图标配置，标题文本大小
+    line-height: $footer-logo-title-line-height; // 图标配置，标题文本行高
+    font-style: italic;
+	overflow: visible;
+  }
+
+  &__title-url {
+    width: $footer-logo-title-url-width; // 图标配置，链接跳转地址宽度
+  }
+}

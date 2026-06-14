@@ -1,0 +1,198 @@
+// @ts-nocheck
+import type { IsURLOptions } from '@/uni_modules/dack-ui/libs/utils/isURL';
+import type { IsDateOptions } from '@/uni_modules/dack-ui/libs/utils/isDate';
+import type { CustomValidateResolveType, CustomValidator, FormRule, AllValidateResult, ValueType, ErrorListType, SuccessListType, FormErrorMessage, FormItemContext, ValidateTriggerType, FormItemValidateResult, AnalysisValidateResult } from '../../dui-form/types/index.uts';
+// import { isNumber } from '@/uni_modules/dack-ui/libs/utils/isNumber';
+import { isBoolean } from '@/uni_modules/dack-ui/libs/utils/isBoolean';
+
+import * as validators from './validators';
+
+// 单个数据进行全规则校验，校验成功也可能会有 message
+export async function validate(value : ValueType, rules : Array<FormRule>) : Promise<AllValidateResult[]> {
+	const all = rules.map((rule) : Promise<AllValidateResult> => validateOneRule(value, rule));
+	const r = await Promise.all(all);
+	return r;
+}
+
+type TemplateFunction = (data : UTSJSONObject) => string;
+
+export function createTemplate(template : string) : TemplateFunction {
+	return (data : UTSJSONObject) : string => {
+		// return template.replace(/\${([^{}]*)}/g, (match : string, expr : string | null, offset : number, string : string) => {
+		return template.replace(/\$\{([^{}]*)\}/g, (match : string, expr : string | null, offset : number, string : string) => {
+			if (expr == null) return ''
+			const path = expr!.trim();
+			if (path == '') return '';
+
+			// 处理嵌套属性
+			const value = path.split('.')
+				.reduce((acc : string, key : string) : string => {
+					return acc + `${data[key] ?? ''}`;
+				}, '');
+			return value
+		});
+	};
+}
+
+// 公共处理函数
+export function getValidateResult(result : boolean, message ?: string, type ?: 'error' | 'warning', rule : string | null = null, value : any | null = null) : AllValidateResult {
+	return {
+		result,
+		message: !result ? message ?? '' : '',
+		type: result ? 'success' : (type ?? 'error'),
+		rule,
+		value
+	} as AllValidateResult
+}
+
+/**
+ * 校验某一条数据的某一条规则，一种校验规则不满足则不再进行校验。
+ * @param value 值
+ * @param rule 校验规则
+ * @returns 两种校验结果，一种是内置校验规则的校验结果哦，二种是自定义校验规则（validator）的校验结果
+ */
+export async function validateOneRule(value : ValueType, rule : FormRule) : Promise<AllValidateResult> {
+	let validateResult : AllValidateResult = { result: true, message: '', type: 'success' };
+
+	const required = rule.required ?? false;
+	const errorType = rule.type;
+	const message = rule.message
+	 // 非必填选项，值为空，非自定义规则：无需校验，直接返回 true
+	if (!required && validators.isValueEmpty(value) && rule.validator == null) {
+		return getValidateResult(true, '', errorType, 'required');
+	}
+	 // 必填选项，值为空，无需校验，直接返回 false
+	if (required && validators.isValueEmpty(value)) {
+		return getValidateResult(false, message, errorType, 'required');
+	}
+	for (let key in rule) {
+		
+		if (['message', 'trigger', 'type'].includes(key)) continue;
+		const ruleValue = rule[key];
+		// 找到一个校验规则，则无需再找，因为参数只允许对一个规则进行校验 'required', 
+		if (['boolean', 'date', 'email', 'enum', 'idcard', 'len', 'max', 'min', 'number', 'pattern', 'telnumber', 'url', 'whitespace', 'validator'].includes(key) &&
+			ruleValue != null && (ruleValue != false || ruleValue == 0)) {
+			// rule 值为 true 则表示没有校验参数，只是对值进行默认规则校验
+			const vOptions = ruleValue == true ? null : ruleValue;
+			if (key == 'boolean') {
+				const res = validators.checkBoolean(value);
+				return getValidateResult(res, message, errorType, 'boolean');
+			} else if (key == 'telnumber') {
+				const res = validators.telnumber(value);
+				return getValidateResult(res, message, errorType, 'telnumber');
+			} else if (key == 'date') {
+				const res = validators.date(value, UTSJSONObject.assign<IsDateOptions>(toRaw(vOptions??{})));
+				return getValidateResult(res, message, errorType, 'date');
+			} else if (key == 'email') {
+				const res = validators.email(value);
+				return getValidateResult(res, message, errorType, 'email');
+			} else if (key == 'enum') {
+				const res = vOptions != null ? validators.checkEnum(value, vOptions as string[]) : false;
+				return getValidateResult(res, message, errorType, 'enum', vOptions);
+			} else if (key == 'idcard') {
+				const res = validators.idcard(value);
+				return getValidateResult(res, message, errorType, 'idcard');
+			} else if (key == 'len') {
+				const res = validators.len(value, (vOptions ?? 0) as number);
+				return getValidateResult(res, message, errorType, 'len', vOptions);
+			} else if (key == 'max') {
+				const res = validators.max(value, (vOptions ?? 0) as number);
+				return getValidateResult(res, message, errorType, 'max', vOptions);
+			} else if (key == 'min') {
+				const res = validators.min(value, (vOptions ?? 0) as number);
+				return getValidateResult(res, message, errorType, 'min', vOptions);
+			} else if (key == 'number') {
+				const res = validators.checkNumber(value);
+				return getValidateResult(res, message, errorType, 'number');
+			} else if (key == 'pattern') {
+				const res = validators.pattern(value, vOptions as RegExp | null);
+				return getValidateResult(res, message, errorType, 'pattern');
+			} else if (key == 'url') {
+				const res = validators.url(value, UTSJSONObject.assign<IsURLOptions>(toRaw(vOptions??{})));
+				return getValidateResult(res, message, errorType, 'url');
+			} else if (key == 'whitespace') {
+				const res = validators.whitespace(value);
+				return getValidateResult(res, message, errorType, 'whitespace');
+			} 
+			 else if (key == 'required') {
+				const res = validators.required(value);
+				return getValidateResult(res, message, errorType, 'required');
+			} 
+			else if (key == 'validator') {
+				const res = await validators.validator(value, vOptions as CustomValidator);
+				const flag = isBoolean(res)
+				if (flag) {
+					return getValidateResult(res == true, message, errorType, 'validator');
+				} else {
+					return res as AllValidateResult
+				}
+			}
+			break;
+		}
+	}
+
+	return validateResult;
+}
+
+
+
+export function getEmptyValue(value ?: ValueType) : ValueType {
+	let emptyValue : ValueType = '';
+	// #ifndef UNI-APP-X && APP
+	const type = Object.prototype.toString.call(value);
+
+	if (type === '[object String]') {
+		emptyValue = '';
+	}
+	if (type === '[object Array]') {
+		emptyValue = [];
+	}
+	if (type === '[object Object]') {
+		emptyValue = {};
+	}
+	// #endif
+	// #ifdef UNI-APP-X && APP
+	if (typeof value == 'string') {
+		emptyValue = '';
+	}
+	if (Array.isArray(value)) {
+		emptyValue = [] as any[];
+	}
+	if (!Array.isArray(value) && typeof value == 'object' && value != null) {
+		emptyValue = {};
+	}
+	
+	// #endif
+	if (typeof value == 'boolean') {
+		emptyValue = false;
+	}
+	if (typeof value == 'number') {
+		emptyValue = 0;
+	}
+	return emptyValue;
+}
+
+
+/**
+ * 通用版向上查找父节点
+ * @param startEl 起始节点
+ * @param targetTags 目标标签数组（不区分大小写）
+ * @returns 找到的第一个匹配节点
+ */
+export function getScrollAncestor(
+	startEl : UniElement | null,
+	targetTags : string[]
+) : UniElement | null {
+	let currentEl = startEl;
+	let tags = targetTags.map(t => t.toUpperCase())
+
+	while (currentEl != null) {
+		const currentTag = currentEl.tagName.toUpperCase();
+		if (tags.includes(currentTag)) {
+			return currentEl;
+		}
+		currentEl = currentEl.parentElement;
+	}
+
+	return null;
+}

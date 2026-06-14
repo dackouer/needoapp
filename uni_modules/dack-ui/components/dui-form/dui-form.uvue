@@ -1,0 +1,258 @@
+<template>
+	<!-- @reset="onReset" @submit="onSubmit" -->
+	<!-- 除APP H5 没有办法触发原生事件 -->
+	<form class="l-form" :class="{'l-form--inset': inset}">
+		<slot></slot>
+	</form>
+</template>
+<script lang="uts" setup>
+	/**
+	 * Form 表单组件
+	 * @description 用于数据收集、验证和提交的高性能表单容器
+	 * @tutorial https://ext.dcloud.net.cn/plugin?name=lime-form
+	 * 
+	 * @property {Object} data 表单数据对象
+	 * @property {boolean} colon 标签后是否显示冒号
+	 * @property {'left'|'right'} contentAlign 内容对齐方式
+	 * @value left
+	 * @value right
+	 * @property {string} labelWidth 标签宽度（支持CSS单位）
+	 * @property {'empty'|'initial'} resetType 重置类型（empty-清空，initial-初始值）
+	 * @value empty
+	 * @value initial
+	 * @property {UTSJSONObject} rules 表单字段校验规则
+	 * @property {string} layout 表单布局方式
+	 * @value horizontal
+	 * @value vertical
+	 * @property {string} labelAlign 标签水平对齐方式
+	 * @value start
+	 * @value center
+	 * @value end
+	 * @property {string} labelValign 标签垂直对齐方式
+	 * @value start
+	 * @value center
+	 * @value end
+	 * @property {UTSJSONObject} errorMessage 表单错误信息配置
+	 * @property {UTSJSONObject} scrollIntoViewOptions 表单滚动配置
+	 * @property {boolean} showErrorMessage 是否显示错误信息
+	 * @property {'horizontal'|'vertical'} layout 布局方向
+	 * @property {'left'|'right'} asteriskPosition 必填星号位置
+	 * @value left
+	 * @value right
+	 * @property {boolean} scrollToFirstError 是否自动滚动到第一个错误项
+	 * @property {boolean} requiredMark 是否显示必填星号（null-自动判断）
+	 * @property {boolean} disabled 是否禁用整个表单
+	 * @property {boolean} readonly 是否只读模式
+	 * @property {number} scrollDuration 滚动动画时长（ms）
+	 * @property {string} labelStyle 标签样式
+	 * 
+	 * @slot default 表单项内容（FormItem组件）
+	 * 
+	 * @event {Function} submit 表单提交时触发（返回验证结果）
+	 * @event {Function} reset 表单重置时触发
+	 * @event {Function} validate 任一表单项验证时触发
+	 */
+	import type { FormProps } from './types/index.uts'
+	import { useFormData } from './utils/hooks'
+	import { isEmpty } from '@/uni_modules/dack-ui/libs/utils/isEmpty'
+	import { isFunction } from '@/uni_modules/dack-ui/libs/utils/isFunction'
+	import { isBoolean } from '@/uni_modules/dack-ui/libs/utils/isBoolean'
+	import type { ValidateResultType, FormItemValidateMessage , FormValidateMessage, FormResetParams, FormValidateParams, FormItemValidateResult, ValueType, ErrorListType, SuccessListType, FormErrorMessage, FormItemContext } from './types/index.uts';
+	type Result = UTSJSONObject | boolean
+	
+	// defineOptions({
+	// 	behaviors: ['wx://form-field-button']
+	// })
+	
+	
+	const emit = defineEmits(['reset', 'submit', 'validate'])
+	const props = withDefaults(defineProps<FormProps>(), {
+		colon: false,
+		contentAlign: 'left',
+		// data: {},
+		labelWidth: '86px',
+		resetType: 'empty',
+		showErrorMessage: true,
+		layout: 'horizontal',
+		labelAlign: 'start',
+		labelValign: 'start',
+		asteriskPosition: 'left',
+		scrollToFirstError: true,
+		requiredMark: null,
+		inset: false
+		// rules: []
+	})
+	
+	const formData = useFormData(props.data)
+	const children = ref<FormItemContext[]>([]);
+
+	
+	// 依赖注入配置 ------------------------------------------------------
+	provide('formDisabled', toRef<boolean|null>(() => props.disabled))  // 全局禁用状态
+	provide('formReadonly', toRef<boolean|null>(() => props.readonly))  // 全局只读状态
+	provide('limeForm', props)                // 注入表单配置
+	provide('limeFormItems', children)       // 注入表单项集合
+	provide('limeFormData', formData)         // 注入表单数据
+	
+	/**
+	 * 判断字段是否需要验证
+	 * @param name - 当前字段名
+	 * @param fields - 需验证的字段列表
+	 */
+	const needValidate = (name : string | number, fields : string[] | null) : boolean => {
+		if (fields == null || !Array.isArray(fields)) return true;
+		return fields!.indexOf(`${name}`) != -1;
+	};
+	/**
+	 * 格式化验证结果
+	 * @param validateResultList - 各表单项验证结果集合
+	 * @returns 合并后的验证结果对象或验证通过标识(true)
+	 */
+	const formatValidateResult = (validateResultList : FormItemValidateResult[]):Result => {
+		const result = validateResultList.reduce((r, err) => UTSJSONObject.assign(r, err), {});
+		const res = {}
+		UTSJSONObject.keys(result).forEach((key) => {
+			if (result[key] == true) {
+				// delete result[key];
+			} else {
+				res[key] = result[key]
+			}
+		});
+		return isEmpty(res) ? true : res;
+	};
+	/**
+	 * 执行表单验证
+	 * @param param - 验证参数 { fields:指定字段, trigger:触发类型, showErrorMessage:是否显示错误 }
+	 */
+	const validate = async (param ?: FormValidateParams) : Promise<Result> => {
+		const { fields, trigger = 'all', showErrorMessage } = param ?? {};
+		// 筛选需要验证的表单项并执行验证
+		const promises = children.value
+			.filter((child) => isFunction(child.validate) && needValidate(`${child.name}`, fields))
+			.map((child):Promise<FormItemValidateResult> => {
+				return child.validate(trigger, showErrorMessage)
+			});
+		const results = await Promise.all(promises);
+		const formatted = formatValidateResult(results);
+		emit('validate', {validateResult: formatted })
+		return formatted;
+	};
+
+	/**
+	 * 获取第一个错误信息
+	 * @param result - 验证结果对象
+	 * @returns 第一条错误信息文本
+	 */
+	const getFirstError = (result : Result):string => {
+		if (isBoolean(result)) return '';
+		const keys = UTSJSONObject.keys(result as UTSJSONObject)
+		if(keys.length == 0) return '';
+		const firstKey = keys[0];
+		if (props.scrollToFirstError) {
+			// 校验不通过时，滚动到第一个错误表单
+			const chid = children.value.find(item => item.name == firstKey)
+			chid?.scrollToField?.()
+		}
+		const resArr = result[firstKey] //as ValidateResultList;
+		if (!Array.isArray(resArr)) return '';
+		// console.log('result',result?.[keys[0]]?.[0]?.message)
+		// @ts-ignore
+		return result.getArray<ValidateResultType>(firstKey)?.[0].message ?? '' 
+	};
+	
+	/** 静默验证（不显示错误提示） */
+	const validateOnly = async (params ?: FormValidateParams):Promise<Result> => {
+		const { fields, trigger = 'all' } = params ?? {};
+		const list = children.value
+			.filter((child) => isFunction(child.validateOnly) && needValidate(`${child.name}`, fields))
+			.map((child) => child.validateOnly(trigger));
+		const arr = await Promise.all(list);
+		return formatValidateResult(arr);
+	};
+	/** 提交表单事件处理 */
+	const submitParams = ref<FormValidateParams|null>(null);
+	const onSubmit = (e : UniFormSubmitEvent|null) => {
+		// if (props.preventSubmitDefault && e) {
+		// 	preventDefault(e, true);
+		// }
+		return new Promise((resolve) => {
+			validate(submitParams.value).then((r) => {
+				const firstError = getFirstError(r);
+				const res = {
+					validateResult: r,
+					firstError
+				}
+				// @ts-ignore
+				emit('submit', res)
+				resolve(res)
+			});
+			submitParams.value = null;
+		})
+	};
+	
+	/** 触发表单提交 */
+	const submit = async (params ?: FormValidateParams):Promise<UTSJSONObject> => {
+		submitParams.value = params;
+		// @ts-ignore
+		return onSubmit(null)
+	};
+	
+	/** 重置表单事件处理 */
+	const resetParams = ref<FormResetParams|null>(null);
+	const onReset = (e : UniFormResetEvent|null) => {
+		children.value
+			.filter(
+				(child) =>
+					isFunction(child.resetField) && needValidate(`${child.name}`, resetParams.value?.fields),
+			)
+			.forEach((child) => child.resetField(resetParams.value?.type));
+		resetParams.value = null;
+		emit('reset', e)
+	};
+	
+	/** 触发表单重置 */
+	const reset = (params ?: FormResetParams) => {
+		resetParams.value = params
+		onReset(null)
+	};
+	
+	/** 清除指定字段的验证状态 */
+	const clearValidate = (fields ?: Array<string>) => {
+		children.value.forEach((child) => {
+			if (isFunction(child.resetHandler) && needValidate(`${child.name}`, fields)) {
+				child.resetHandler();
+			}
+		});
+	};
+	
+	/** 设置自定义验证消息 */
+	const setValidateMessage = (validateMessages : FormValidateMessage) => {
+		const keys = UTSJSONObject.keys(validateMessages);
+		if (keys.length == 0) return;
+		const list = children.value
+			.filter((child) => isFunction(child.setValidateMessage) && keys.includes(`${child.name}`))
+			.map((child) => {
+				const validateMessage = validateMessages.getArray<FormItemValidateMessage>(`${child.name}`)
+				child.setValidateMessage(validateMessage)
+			});
+		
+		// Promise.all(list);
+	};
+
+	
+	// 暴露组件方法 ------------------------------------------------------
+	defineExpose({
+		validate,        // 执行表单验证（带UI反馈）
+		submit,          // 手动触发表单提交
+		reset,           // 手动触发表单重置
+		clearValidate,   // 清除验证状态
+		setValidateMessage,  // 设置自定义验证消息
+		validateOnly     // 静默验证（无UI反馈）
+	})
+	
+	// expose({ validate, submit, reset, clearValidate, setValidateMessage, validateOnly });
+
+</script>
+<style lang="scss">
+	@import './css/index.scss';
+</style>

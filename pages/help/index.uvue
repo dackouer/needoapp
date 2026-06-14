@@ -1,0 +1,41 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :options="options">
+		<template #fixed>
+			<needo-navbar :title="title" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 220rpx;">
+			<view class="bg-white dui-padding border-radius-15 dui-margin-top" v-for="(item,index) in data" :key="index">
+				<dui-text size="small">{{ item.label }}</dui-text>
+				<dui-text size="small" color="gray" class="mt-4">{{ item.desc }}</dui-text>
+			</view>
+			
+			<view class="dui-margin-top flex-column-center">
+				<dui-button width="690" size="small" radius="40" color="#367a71" @click="navigate('/pages/order/index')">查看我的订单</dui-button>
+				<dui-text size="20" color="#367a71" class="mt-5" @click="navigate('/pages/index/index')">返回首页</dui-text>
+			</view>
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,onMounted } from 'vue'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('帮助中心')
+	const data = ref<any[]>([
+		{label: '订单咨询',desc: '预计3分钟内接入在线客服'},
+		{label: '退款申请',desc: '预计3分钟内接入在线客服'},
+		{label: '改期协助',desc: '预计3分钟内接入在线客服'},
+		{label: '商家入驻',desc: '预计3分钟内接入在线客服'},
+		{label: '投诉与风控',desc: '预计3分钟内接入在线客服'},
+	])
+	
+</script>
+
+<style>
+
+</style>

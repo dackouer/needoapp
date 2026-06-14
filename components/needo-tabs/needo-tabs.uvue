@@ -1,0 +1,57 @@
+<template>
+	<view class="flex-between-center border-radius-50" :style="{width: '100%',border: border,padding: padding}" v-if="data && data.length">
+		<view :class="['flex-center','no-wrap','tabs-item',index===currentIndex?'active':'']" :style="{width: width}" @tap="changeNavbar(index)" v-for="(item,index) in data" :key="index">
+			<dui-text :color="index===currentIndex?active_color:text_color" size="small" class="tabs-item-text">{{ item?.label || item }}</dui-text>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		currentIndex: {
+			type: Number,
+			default: 0
+		},
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		options: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+	})
+	
+	const emits = defineEmits(['update:currentIndex'])
+	
+	const width = computed<string>(() => props.data.length ? `${100/props.data.length}%` : '100%')
+	const text_color = computed<string>(() => props.options?.tabs_text_color || '#607672')
+	const bg_color = computed<string>(() => props.options?.tabs_bg_color || 'transparent')
+	const active_color = computed<string>(() => props.options?.tabs_active_color || 'white')
+	const active_bg_color = computed<string>(() => props.options?.tabs_active_bg_color || '#367a71')
+	const border_color = computed<string>(() => props.options?.tabs_border_color || '#d9e2df')
+	const border = computed<string>(() => border_color.value ? `1rpx solid ${border_color.value}` : '')
+	const padding = computed<string>(() => props.options?.tabs_padding ? `${props.options?.tabs_padding}rpx` : '4rpx')
+	
+	const changeNavbar = (index:number) => {
+		emits('update:currentIndex',index)
+	}
+</script>
+
+<style scoped>
+	.tabs-item{
+		color: v-bind(text_color);
+		background-color: v-bind(bg_color);
+		border-radius: 30rpx;
+	}
+	.tabs-item.active{
+		color: v-bind(active_color);
+		background-color: v-bind(active_bg_color);
+	}
+	.tabs-item-text{
+		padding-top: 15rpx;
+		padding-bottom: 15rpx;
+	}
+</style>

@@ -1,0 +1,39 @@
+<template>
+	<view class="bg-white dui-padding border-radius-15 border-item mt-4">
+		<view class="border-radius-15 border-item">
+			<dui-textarea :value="remark" :placeholder="'填写特殊需求：忌口、靠窗座位、门禁、停车、语言偏好等'" :style="{height: '100rpx'}" @change="changeRemark"></dui-textarea>
+		</view>
+		<view class="flex-items-center dui-margin-top">
+			<!-- <dui-tag size="small" color="#e3eceb" text-color="#1f5b51" class="border-radius-20 mr-4" v-for="(item,index) in data.arter.tags" :key="index">{{ item }}</dui-tag> -->
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,onMounted } from 'vue'
+	
+	const props = defineProps({
+		data: {
+			type: String,
+			default: ''
+		}
+	})
+	
+	const emits = defineEmits(['change'])
+	
+	const remark = ref<string>(props.data || '')
+	
+	onMounted(() => {
+		setTimeout(() => {
+			remark.value = props.data || ''
+		},500)
+	})
+	
+	const changeRemark = (value: string) => {
+		emits('change',value)
+	}
+</script>
+
+<style>
+
+</style>

@@ -1,0 +1,321 @@
+<template>
+	<view class="dropdown-container">
+		<!-- 触发按钮 -->
+		<view 
+			class="dropdown-trigger" 
+			:class="{ 'is-active': visible }"
+			@click="toggleDropdown"
+		>
+			<text class="trigger-text">{{ selectedLabel || placeholder }}</text>
+			<text class="trigger-icon" :class="{ 'icon-rotate': visible }">▼</text>
+		</view>
+		
+		<!-- 下拉菜单 -->
+		<view 
+			v-if="visible" 
+			class="dropdown-mask"
+			@tap="closeDropdown"
+		>
+			<view 
+				class="dropdown-menu" 
+				:style="menuStyle"
+				@tap.stop
+			>
+				<view
+					v-for="(item, index) in options"
+					:key="index"
+					class="dropdown-item"
+					:class="{ 'is-disabled': item.disabled, 'is-selected': item.value === selectedValue }"
+					@tap="selectOption(item)"
+				>
+					<text class="item-label">{{ item.label }}</text>
+					<text v-if="item.value === selectedValue" class="item-check">✓</text>
+				</view>
+				
+				<!-- 空状态 -->
+				<view v-if="!options.length" class="dropdown-empty">
+					<text>暂无数据</text>
+				</view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="uts">
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+
+// 定义选项类型
+type DropdownOption = {
+	label: string
+	value: string | number
+	symbol?: string,
+	disabled?: boolean
+}
+
+// Props 定义
+const props = defineProps({
+	// 选项数据
+	options: {
+		type: Array as () => DropdownOption[],
+		default: () => []
+	},
+	// 当前选中的值
+	modelValue: {
+		type: [String, Number] as () => string | number,
+		default: ''
+	},
+	// 占位文本
+	placeholder: {
+		type: String,
+		default: '请选择'
+	},
+	// 是否禁用
+	disabled: {
+		type: Boolean,
+		default: false
+	},
+	// 菜单位置: 'bottom' | 'top' | 'left' | 'right'
+	placement: {
+		type: String,
+		default: 'bottom'
+	},
+	// 自定义宽度
+	menuWidth: {
+		type: [String, Number],
+		default: 'auto'
+	},
+	// 最大高度
+	maxHeight: {
+		type: [String, Number],
+		default: '300'
+	}
+})
+
+// Emits 定义
+const emit = defineEmits<{
+	(event: 'update:modelValue', value: string | number): void
+	(event: 'change', value: string | number, option: DropdownOption): void
+	(event: 'visible-change', visible: boolean): void
+}>()
+
+// 响应式数据
+const visible = ref(false)
+const selectedValue = ref<string | number>(props.modelValue)
+
+// 计算当前选中的标签
+const selectedLabel = computed(() => {
+	if (selectedValue.value === '' || selectedValue.value === undefined) {
+		return ''
+	}
+	const selected = props.options.find(item => item.value === selectedValue.value)
+	return selected ? selected.label : ''
+})
+
+// 动态样式
+const menuStyle = computed(() => {
+	const style: Record<string, string> = {}
+	
+	// 宽度处理
+	if (props.menuWidth !== 'auto') {
+		const width = typeof props.menuWidth === 'number' ? `${props.menuWidth}px` : props.menuWidth
+		style.width = width
+	} else {
+		style.minWidth = '120px'
+	}
+	
+	// 位置处理
+	switch (props.placement) {
+		case 'top':
+			style.bottom = '100%'
+			style.marginBottom = '8px'
+			break
+		case 'left':
+			style.right = '100%'
+			style.marginRight = '8px'
+			break
+		case 'right':
+			style.left = '100%'
+			style.marginLeft = '8px'
+			break
+		default: // bottom
+			style.top = '100%'
+			style.marginTop = '8px'
+	}
+	
+	// 最大高度
+	const maxH = typeof props.maxHeight === 'number' ? `${props.maxHeight}px` : props.maxHeight
+	style.maxHeight = maxH
+	
+	return style
+})
+
+// 切换下拉菜单
+const toggleDropdown = () => {
+	if (props.disabled) return
+	visible.value = !visible.value
+	emit('visible-change', visible.value)
+}
+
+// 关闭下拉菜单
+const closeDropdown = () => {
+	if (visible.value) {
+		visible.value = false
+		emit('visible-change', false)
+	}
+}
+
+// 选择选项
+const selectOption = (option: DropdownOption) => {
+	if (option.disabled) return
+	
+	selectedValue.value = option.value
+	emit('update:modelValue', option.value)
+	emit('change', option.value, option)
+	closeDropdown()
+}
+
+// 监听外部 modelValue 变化
+const watchModelValue = (newVal: string | number) => {
+	selectedValue.value = newVal
+}
+
+// 监听器
+if (typeof props.modelValue !== 'undefined') {
+	// 在 uts 中使用 watch 需要额外处理
+	const stopWatch = watch(() => props.modelValue, watchModelValue)
+}
+
+// 点击外部关闭
+onMounted(() => {
+	// 监听页面滚动关闭菜单
+	// uni 环境中可以通过其他方式实现
+})
+
+onUnmounted(() => {
+	// 清理工作
+})
+</script>
+
+<style scoped>
+.dropdown-container {
+	position: relative;
+	display: inline-block;
+	width: 100%;
+}
+
+.dropdown-trigger {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 10px 12px;
+	background-color: #ffffff;
+	border: 1px solid #dcdfe6;
+	border-radius: 4px;
+	cursor: pointer;
+	transition: all 0.3s;
+	min-height: 32px;
+}
+
+.dropdown-trigger:hover {
+	border-color: #409eff;
+}
+
+.dropdown-trigger.is-active {
+	border-color: #409eff;
+	box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1);
+}
+
+.trigger-text {
+	flex: 1;
+	font-size: 14px;
+	color: #606266;
+}
+
+.trigger-icon {
+	margin-left: 8px;
+	font-size: 12px;
+	color: #c0c4cc;
+	transition: transform 0.3s;
+}
+
+.icon-rotate {
+	transform: rotate(180deg);
+}
+
+.dropdown-mask {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 1000;
+}
+
+.dropdown-menu {
+	position: absolute;
+	background-color: #ffffff;
+	border-radius: 4px;
+	box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+	overflow-y: auto;
+	z-index: 1001;
+	animation: dropdown-fade-in 0.2s ease;
+}
+
+@keyframes dropdown-fade-in {
+	from {
+		opacity: 0;
+		transform: translateY(-10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.dropdown-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 10px 12px;
+	cursor: pointer;
+	transition: background-color 0.2s;
+	font-size: 14px;
+	color: #606266;
+	min-height: 36px;
+}
+
+.dropdown-item:hover {
+	background-color: #f5f7fa;
+}
+
+.dropdown-item.is-selected {
+	color: #409eff;
+	font-weight: 500;
+}
+
+.dropdown-item.is-disabled {
+	color: #c0c4cc;
+	cursor: not-allowed;
+}
+
+.dropdown-item.is-disabled:hover {
+	background-color: transparent;
+}
+
+.item-label {
+	flex: 1;
+}
+
+.item-check {
+	margin-left: 12px;
+	color: #409eff;
+	font-weight: bold;
+}
+
+.dropdown-empty {
+	padding: 20px;
+	text-align: center;
+	color: #909399;
+	font-size: 14px;
+}
+</style>

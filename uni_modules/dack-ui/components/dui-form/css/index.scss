@@ -1,0 +1,23 @@
+@import '~@/uni_modules/dack-ui/libs/css/index.scss';
+/* #ifdef  uniVersion >= 4.75 */ 
+$use-css-var: true;
+/* #endif */
+$form: #{$prefix}-form;
+
+$form-bg-color: create-var(form-bg-color, $bg-color-container);
+$form-inset-margin-x: create-var(form-inset-margin-x, $spacer);
+$form-inset-margin-y: create-var(form-inset-margin-y, 0);
+$form-border-radius: create-var(form-border-radius, $border-radius-lg);
+
+
+.#{$form} {
+	background-color: $form-bg-color;
+	
+	&--inset {
+		// margin: 0 $spacer;
+		@include margin($form-inset-margin-y $form-inset-margin-x);
+		// border-radius: $border-radius-lg;
+		@include border-radius($form-border-radius);
+		overflow: hidden;
+	}
+}

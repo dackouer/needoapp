@@ -1,0 +1,96 @@
+<template>
+	<template v-if="!type || type == ''">
+		<needo-navbar-base :title="title" />
+	</template>
+	<template v-else-if="type === 'home'">
+		<needo-navbar-home :placeholder="placeholder" :user="user" />
+	</template>
+	<template v-else-if="type === 'store'">
+		<needo-navbar-store :tags="tags" @on-tags="onTags" />
+	</template>
+	<template v-else-if="type === 'store_detail'">
+		<needo-navbar-store-detail :title="title" :address="address" :tabs="tags" @on-star="onStar" @on-share="onShare" />
+	</template>
+	<template v-else-if="type === 'order'">
+		<needo-navbar-order :placeholder="placeholder" :user="user" />
+	</template>
+	<template v-else-if="type === 'search'">
+		<needo-navbar-search :placeholder="placeholder" :tags="tags" />
+	</template>
+	<template v-else-if="type === 'set'">
+		<needo-navbar-set />
+	</template>
+	<template v-else-if="type === 'appointment'">
+		<needo-navbar-appointment :title="title" :navbarIndex="tagsIndex" :navbar="tags" />
+	</template>
+	<template v-else-if="type === 'schedule'">
+		<needo-navbar-schedule :user="user" />
+	</template>
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	import NeedoNavbarBase from './lib/needo-navbar-base.uvue'
+	import NeedoNavbarHome from './lib/needo-navbar-home.uvue'
+	import NeedoNavbarStore from './lib/needo-navbar-store.uvue'
+	import NeedoNavbarStoreDetail from './lib/needo-navbar-store-detail.uvue'
+	import NeedoNavbarOrder from './lib/needo-navbar-order.uvue'
+	import NeedoNavbarSearch from './lib/needo-navbar-search.uvue'
+	import NeedoNavbarSet from './lib/needo-navbar-set.uvue'
+	import NeedoNavbarAppointment from './lib/needo-navbar-appointment.uvue'
+	import NeedoNavbarSchedule from './lib/needo-navbar-schedule.uvue'
+	
+	const props = defineProps({
+		type: {
+			type: String,
+			default: ''
+		},
+		title: {
+			type: String,
+			default: ''
+		},
+		address: {
+			type: String,
+			default: ''
+		},
+		placeholder: {
+			type: String,
+			default: ''
+		},
+		search: {
+			type: Boolean,
+			default: false
+		},
+		user: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		tagsIndex: {
+			type: Number,
+			default: 0
+		},
+		tags: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+	
+	const emits = defineEmits(['on-tags','on-star','on-share'])
+	
+	const onTags = (item:any) => {
+		emits('on-tags',item)
+	}
+	
+	const onStar = () => {
+		emits('on-star')
+	}
+	
+	const onShare = () => {
+		emits('on-share')
+	}
+</script>
+
+<style>
+
+</style>

@@ -1,0 +1,76 @@
+<template>
+	<view style="position: relative" v-if="data && data.length">
+	  <swiper :style="{height: `${height}rpx`}" :current="current" @change="onChange" :autoplay="true" :interval="3000">
+	    <swiper-item class="swiper-item" @tap="onClick(item)" v-for="(item,index) in dataIn" :key="index">
+			<image :src="item?.pic || item?.img || item?.src" :style="{width: img_width,height: img_height,borderRadius: `${radius}rpx`}" mode="none" />
+		</swiper-item>
+	  </swiper>
+	  <dui-swiper-dot :current="current" type="dot" :total="data.length" />
+	</view>
+</template>
+
+<script setup>
+	import { ref,inject,computed,PropType } from 'vue'
+	import DuiSwiperDot from './libs/dui-swiper-dot/dui-swiper-dot.uvue'
+	import { getOptions } from '../../libs'
+	
+	const navigate = inject('navigate')
+	
+	const name = 'dui-swiper'
+	const props = defineProps({
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		height: {
+			type: Number,
+			default: 300
+		},
+		radius: {
+			type: Number,
+			default: 0
+		},
+		options: {
+			type: ({} as any) as PropType<any>,
+			default: () => {}
+		}
+	})
+	const emits = defineEmits(['change','click'])
+	
+	const current = ref<number>(0)
+	const img_width = ref<string>(() => getOptions(props.options,'img_width','100%'))
+	const img_height = ref<string>(() => getOptions(props.options,'img_height',`${props.height}rpx`))
+	const dataIn = computed<any[]>(() => {
+		const swiper:any[] = []
+		if(props.data && props.data.length){
+			props.data.forEach((item:any) => {
+				if(typeof item === 'string'){
+					const img:string = item
+					const title:string = item.split('/').pop() as unknown as string
+					swiper.push({title,img})
+				}else{
+					swiper.push(item)
+				}
+			})
+		}
+		
+		return swiper
+	})
+	
+	const onChange = (e:UniSwiperChangeEvent) => {
+		emits('change',e)
+	}
+	
+	const onClick = (item:any) => {
+		const url:string = item?.url || item?.src || item?.router
+		if(url && url.includes('/') && url.includes('pages')){
+			navigate(url)
+		}
+		
+		emits('click',item)
+	}
+</script>
+
+<style>
+
+</style>

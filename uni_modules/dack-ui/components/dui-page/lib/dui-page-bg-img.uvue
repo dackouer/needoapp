@@ -1,0 +1,26 @@
+<template>
+	<view class="page-bg-img" v-if="!is_swiper">
+		<image :src="bgImg" :style="{width: '100%'}" mode="widthFix" />
+	</view>
+</template>
+
+<script setup lang="uts">
+	import { ref } from 'vue'
+	import { PageBgImg } from '../types/index.uts'
+	
+	const name = 'dui-page-bg-img.uvue'
+	const props = withDefaults(defineProps<PageBgImg>(),{
+		bgImg: '',
+		bgColor: ''
+	})
+	
+	const is_swiper = computed<boolean>(() => ((typeof props.bgImg === 'object') || ((typeof props.bgImg === 'string') && props.bgImg.includes(','))) ? true : false)
+</script>
+
+<style scoped>
+	.page-bg-img{
+		width: 100%;
+		height: 100%;
+		background-color: transparent;
+	}
+</style>

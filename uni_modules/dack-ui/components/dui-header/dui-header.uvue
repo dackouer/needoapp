@@ -1,0 +1,79 @@
+<template>
+	<view :style="{color: text_color,backgroundColor: bg_color,borderBottom: header_border}">
+		<view :style="{height: top_height}"></view>
+		<view class="flex-center" :style="{height: bar_height}">
+			<view class="" :style="{width: aside_width}">
+				<slot name="left" v-if="$slots.left" />
+				<view class="mx-20" v-else>
+					<dui-icon name="chevron-left" size="24" :color="text_color" @click="onBack" v-if="is_back" />
+					<dui-icon name="home" size="24" :color="text_color" @click="onHome" v-else />
+				</view>
+			</view>
+			<view class="flex1 flex-center">
+				<text :style="{color: text_color}" v-if="is_title">{{ title }}</text>
+			</view>
+			<view class="items-end" :style="{width: aside_width}">
+				<slot name="right" v-if="$slots.left" />
+				<view class="mx-20" :style="{color: text_color}" v-else>
+					<text :style="{color: text_color}"></text>
+				</view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	import { PageOptions } from '../dui-page/types'
+	import { getOptions } from '../../libs/index.uts'
+	
+	defineOptions({name: 'dui-header'})	
+	const props = defineProps({
+		title: {
+			type: String,
+			default: '',
+		},
+		options: {
+			type: ({} as any) as PropType<PageOptions>,
+			default: () => {}
+		}
+	})
+	
+	const is_back = ref<boolean>(getCurrentInstance().length > 1 ? true : false)
+	const text_color = computed<string>(() => props.options?.header_text_color || '')
+	const bg_color = computed<string>(() => props.options?.header_bg_color || 'transparent')
+	const aside_width = computed<string>(() => getOptions(props.options,'header_aside_width','120rpx'))
+	const top_height = computed<string>(() => getOptions(props.options,'header_top_height','100rpx'))
+	const bar_height = computed<string>(() => getOptions(props.options,'header_bar_height','70rpx'))
+	const is_title = computed<boolean>(() => getOptions(props.options,'header_is_title',true,'boolean'))
+	const header_border = computed<string>(() => getOptions(props.options,'header_is_border',false,'boolean') ? `1rpx solid ${props.options?.header_border_color || '#EEE'}` : '')
+	const header_is_search = computed<boolean>(() => getOptions(props.options,'header_is_search',false,'boolean'))
+	const header_search_is_voice = computed<boolean>(() => getOptions(props.options,'header_search_is_voice',false,'boolean'))
+	
+	const onBack = () => {
+		uni.navigateBack()
+	}
+	
+	const onHome = () => {
+		uni.navigateTo({url: '/pages/index/index'})
+	}
+</script>
+
+<style scoped>
+	.flex-center{
+		display: flex;
+		flex-direction: row;
+		justify-content: center;
+		align-items: center;
+	}
+	.flex1{
+		flex: 1;
+	}
+	.items-end{
+		align-items: flex-end;
+	}
+	.mx-20{
+		margin-left: 20rpx;
+		margin-right: 20rpx;
+	}
+</style>

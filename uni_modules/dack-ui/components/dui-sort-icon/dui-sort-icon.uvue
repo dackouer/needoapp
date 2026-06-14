@@ -1,0 +1,51 @@
+<template>
+	<view class="flex-column-center" @tap="onChange">
+		<dui-icon name="chevron-up" :color="activeName==='up'?activeColor:color" :size="size" style="margin-bottom: -6rpx;" />
+		<dui-icon name="chevron-down" :color="activeName==='down'?activeColor:color" :size="size" style="margin-top: -6rpx;" />
+	</view>
+</template>
+
+<script setup>
+	import { ref } from 'vue'
+	
+	const name = 'dui-sort-icon'
+	const props = defineProps({
+		active: {
+			type: String,
+			default: ''
+		},
+		color: {
+			type: String,
+			default: 'gray'
+		},
+		activeColor: {
+			type: String,
+			default: 'red'
+		},
+		size: {
+			type: String,
+			default: '14'
+		}
+	})
+	const emits = defineEmits(['change'])
+	
+	const activeName = ref<string>(props.active || '')
+	
+	const onChange = () => {
+		if(activeName.value === ''){
+			activeName.value = 'up'
+		}else if(activeName.value === 'up'){
+			activeName.value = 'down'
+		}else if(activeName.value === 'down'){
+			activeName.value = ''
+		}else{
+			activeName.value = ''
+		}
+		
+		emits('change',activeName.value)
+	}
+</script>
+
+<style>
+
+</style>

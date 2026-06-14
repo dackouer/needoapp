@@ -1,0 +1,19 @@
+<template>
+	<dui-page :title="title" :options="options">
+		<view>
+			<needo-order />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	
+	const options = inject('options')
+	
+	const title = ref<string>('需求大厅')
+</script>
+
+<style>
+
+</style>

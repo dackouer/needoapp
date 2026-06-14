@@ -1,0 +1,48 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :options="options">
+		<template #fixed>
+			<needo-user :user="user" :remark="remark" :options="options" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 350rpx;">
+			goods
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,onMounted } from 'vue'
+	import http from '@/custom/http'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const tabbar = inject('tabbar')
+	const options = inject('options')
+	
+	const title = ref<string>('服务中心')
+	const table = ref<string>('goods')
+	const remark = ref<string>('偏好在预约前先确认时间、语言和付款方式,日常...')
+	const user = ref<any>({uid: 0,nickname: '',face: ''})
+	const data = ref<any[]>([])
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		if(!user.value.face){
+			user.value.face = '/static/avatar.jpg'
+		}
+		
+		if(!user.value || !user.value.uid){
+			return navigate('/pages/login/index')
+		}else{
+			await init()
+		}
+	})
+	
+	const init = async () => {
+		
+	}
+</script>
+
+<style>
+
+</style>

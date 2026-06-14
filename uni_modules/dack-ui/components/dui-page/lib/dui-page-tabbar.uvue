@@ -1,0 +1,89 @@
+<template>
+	<view class="flex-center pt-20" :style="{backgroundColor: tabbar_bg_color}" v-if="!tabbar_is_bulge">
+		<view class="flex-column-center" :style="{width: itemWidth}" @tap="onChange(index)" v-for="(item,index) in data" :key="index">
+			<dui-icon :name="item.icon" :color="currentIndex===index ? active_color : text_color" :size="item?.size || icon_size" />
+			<text :style="{color: currentIndex===index ? active_color : text_color,fontSize: text_size,marginTop: '12rpx'}" v-if="item.title">{{ item.title }}</text>
+		</view>
+	
+		<view :style="{height: page_iphone_bottom}"></view>
+	</view>
+	
+	<view class="dui-tabbar" v-else>
+		<view class="tabbar-bulge" :style="{backgroundColor: tabbar_bg_color}">
+			<view class="flex-column-center" :style="{width: '100%',height: '100%'}" @tap="onChange(bulgeIndex)">
+				<dui-icon :name="data[bulgeIndex].icon" :color="currentIndex===bulgeIndex ? active_color : text_color" :size="data[bulgeIndex]?.size || icon_size" />
+				<text :style="{color: currentIndex===bulgeIndex ? active_color : text_color,fontSize: text_size,marginTop: '12rpx'}" v-if="data[bulgeIndex].title">{{ data[bulgeIndex].title }}</text>
+			</view>
+		</view>
+		<view class="tabbar-items" :style="{backgroundColor: tabbar_bg_color}">
+			<view class="flex-column-center" :style="{width: itemWidth}" @tap="onChange(index)" v-for="(item,index) in data" :key="index">
+				<template v-if="index !== bulgeIndex">
+					<dui-icon :name="item.icon" :color="currentIndex===index ? active_color : text_color" :size="icon_size" />
+					<text :style="{color: currentIndex===index ? active_color : text_color,fontSize: text_size,marginTop: '12rpx'}" v-if="item.title">{{ item.title }}</text>
+				</template>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="uts">
+	import { ref,computed,PropType } from 'vue'
+	import { PageOptions } from '../types/index.uts';
+	import { getOptions } from '../../../libs/index.uts';
+	
+	const name = 'dui-page-tabbar'
+	const props = defineProps({
+		currentIndex: {
+			type: Number,
+			default: 0
+		},
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		options: {
+			type: ({} as object) as PropType<PageOptions>,
+			default: () => {}
+		}
+	})
+	const emits = defineEmits(['change'])
+	
+	const page_iphone_bottom = computed<string>(() => getOptions(props.options,'page_iphone_bottom','40rpx'))
+	const text_size = computed<string>(() => props.options?.tabbar_text_size || '24rpx')
+	const icon_size = computed<string>(() => props.options?.tabbar_icon_size || '45rpx')
+	const text_color = computed<string>(() => props.options?.tabbar_text_color || '')
+	const active_color = computed<string>(() => props.options?.tabbar_active_color || 'blue')
+	const bg_color = computed<string>(() => props.options?.tabbar_bg_color || '')
+	const tabbar_is_bulge = computed<boolean>(() => props.options?.tabbar_is_bulge || false)
+	const tabbar_bg_color = computed<string>(() => (!tabbar_is_bulge.value && props.options?.tabbar_bg_color) ? props.options.tabbar_bg_color : '#F2F2F2')
+	const itemWidth = computed<string>(() => props.data&&props.data.length ? ((100 / props.data.length) + '%') : '100%')
+	const bulgeIndex = computed<number>(() => props.data&&props.data.length ? ((props.data.length - 1) / 2) : 0)
+	
+	const onChange = (index:number) => {
+		emits('change',index)
+	}
+</script>
+
+<style scoped>
+	.dui-tabbar{
+		width: 100%;
+	}
+	.tabbar-bulge{
+		width: 150rpx;
+		height: 160rpx;
+		border-top-left-radius: 75rpx;
+		border-top-right-radius: 75rpx;
+		margin-left: 300rpx;
+		margin-bottom: -120rpx;
+		z-index: 9;
+	}
+	.tabbar-items{
+		width: 100%;
+		height: 120rpx;
+		display: flex;
+		flex-direction: row;
+		justify-content: center;
+		align-items: center;
+		z-index: 8;
+	}
+</style>

@@ -1,0 +1,174 @@
+<template>
+	<view class="flex-between-center">
+		<dui-text>店铺信息</dui-text>
+	</view>
+	<!-- <view>{{ data }}</view> -->
+	<view class="bg-white border-radius-15 border dui-margin-top" v-if="data.latitude && data.longitude">
+		<map class="map" id="map" ref="map" :longitude="data.longitude" :latitude="data.latitude" :style="{width: '100%',height: '300rpx'}" />
+	</view>
+	
+	<view class="bg-white dui-padding border-radius-15 border dui-margin-top">
+		<view class="">
+			<dui-text color="#314a45" bold>店铺基础信息</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">店名</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">{{ data.title }}</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">地址</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">{{ data.city_name }}{{ data.address }}</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">交通手段</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">{{ data.station || '无' }}</dui-text>
+			<dui-text size="small" color="#617773" class="mt-4">{{ data.guidance }}</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30">
+			<dui-text size="small" color="#637874">分类</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">{{ data.super_title }} {{ data.cate_title }}</dui-text>
+		</view>
+	</view>
+	<view class="bg-white dui-padding border-radius-15 border dui-margin-top">
+		<view class="">
+			<dui-text color="#314a45" bold>店铺详细信息</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">预约·咨询</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">平台聊天咨询/立即预约</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">可预约?</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">预约可。建议提前10分钟到店，20分钟以上未联系的迟到可能取消。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">营业时间</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">{{ data.start_time }} - {{ data.end_time }}</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">预算</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">{{ data.min }} - {{ data.max }}</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">支付方式</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">Visa/Mastercard/PayPay/平台预付/交通卡</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30">
+			<dui-text size="small" color="#637874">服务费·其他费用</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">平台预约确认后保留时段；延长、指名和户型追加费用以店铺确认为准。</dui-text>
+		</view>
+	</view>
+	<view class="bg-white dui-padding border-radius-15 border dui-margin-top">
+		<view class="">
+			<dui-text color="#314a45" bold>席·设备</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">席数</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">护理房4间/接待位2席</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">最大预约人数</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">到店同时6人，双人同行需提前确认。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">个室</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">有。单人护理房、双人护理房可提前确认。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">包场</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">可咨询。安静时段和团体护理请以店铺确认结果为准。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">禁烟·吸烟</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">全室禁烟，护理前后请在指定区域等候。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30">
+			<dui-text size="small" color="#637874">停车场</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">附近付费停车场步行2分钟。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30">
+			<dui-text size="small" color="#637874">空间·设备</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">独立护理房为主，支持单人护理、双人同行和安静休息需求。</dui-text>
+			<dui-text size="small" color="#617773" class="mt-4">独立更衣/沐浴/Wifi/女性欢迎</dui-text>
+			<dui-text size="small" color="#617773" class="mt-4">到店后会再次确认清洁、换气和护理房准备情况。</dui-text>
+		</view>
+	</view>
+	<view class="bg-white dui-padding border-radius-15 border dui-margin-top">
+		<view class="">
+			<dui-text color="#314a45" bold>菜单</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">套餐</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">60/90/120分钟护理套餐，可预约担当。</dui-text>
+			<dui-text size="small" color="#617773" class="mt-4">上门肩颈舒缓按摩/上门按摩2号套餐/上门按摩15号套餐</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">饮品</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">温热水、养生茶可到店确认。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">服务内容</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">肩颈、腰背、全身放松和深夜恢复护理。</dui-text>
+		</view>
+	</view>
+	<view class="bg-white dui-padding border-radius-15 border dui-margin-top">
+		<view class="">
+			<dui-text color="#314a45" bold>特点·相关信息</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">利用场景</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">适合下班后恢复、运动后调整、深夜放松和女性用户到店。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">位置氛围</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">隐私护理空间，靠近车站，晚间到店也容易找到。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">服务</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">平台聊天咨询优先，预约确认短信会附楼层、门禁和紧急联系说明。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">儿童同行</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">儿童同行请提前咨询，护理区以安静环境为主。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" color="#637874">官方账号</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">NeeDo店铺页/平台聊天。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30">
+			<dui-text size="small" color="#637874">停车场</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">附近付费停车场步行2分钟。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30">
+			<dui-text size="small" color="#637874">电话咨询</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">电话咨询请以预约确认短信内联系方式为准。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30">
+			<dui-text size="small" color="#637874">到店提示</dui-text>
+			<dui-text size="small" color="#183832" class="mt-4">19：00后电梯口门禁会自动开启，预约短信内附详细入店指引。</dui-text>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		data: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+</script>
+
+<style scoped>
+	.border{
+		border: 1rpx solid #eff1f1;
+	}
+	.border-t{
+		border-top: 1rpx solid #eff1f1;
+	}
+	.border-b{
+		border-bottom: 1rpx solid #eff1f1;
+	}
+</style>

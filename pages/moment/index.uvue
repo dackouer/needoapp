@@ -1,0 +1,92 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :customFooter="true" :tabbar-index="1" :is-tabbar="true" :tabbar="tabbar" :options="options">
+		<template #fixed>
+			<needo-user :user="user" :remark="remark" :options="options" />
+		</template>
+		<view class="dui-margin-x" style="margin-top: 350rpx;">
+			<needo-moment v-model:currentIndex="currentIndex" :cate="cate" :carousel="carousel" :nearby="nearby" :friend="friend" :my="my" :notice="notice" :recommend="recommend" @add="add" @on-friend="onFriend" />
+			<view></view>
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,onMounted } from 'vue'
+	import http from '@/custom/http'
+	
+	const tabbar = inject('tabbar')
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('朋友圈')
+	const table = ref<string>('moments')
+	const remark = ref<string>('偏好在预约前先确认时间、语言和付款方式,日常...')
+	const user = ref<any>({uid: 0,nickname: '',face: ''})
+	const carousel = ref<any>({})
+	const nearby = ref<any[]>([])
+	const friend = ref<any[]>([])
+	const my = ref<any[]>([])
+	const notice = ref<any[]>([])
+	const recommend = ref<any[]>([])
+	
+	const currentIndex = ref<number>(0)
+	const cate = ref<any[]>(['附近','好友','我的动态'])
+	const data = ref<any[]>([])
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		if(!user.value.face){
+			user.value.face = '/static/avatar.jpg'
+		}
+		
+		if(!user.value || !user.value.uid){
+			return navigate('/pages/login/index')
+		}else{
+			await init()
+		}
+	})
+	
+	const init = async () => {
+		const res:any = await http.table(table.value).get('home',{user_id: user.value.uid})
+		console.log('get moment res: ',res)
+		if(res.code === 0){
+			if(res.data.carousel && res.data.carousel.children && res.data.carousel.children.length){
+				carousel.value = res.data.carousel
+			}
+			if(res.data.nearby && res.data.nearby.length){
+				nearby.value = res.data.nearby
+			}
+			if(res.data.friend && res.data.friend.length){
+				friend.value = res.data.friend
+			}
+			if(res.data.my && res.data.my.length){
+				my.value = res.data.my
+			}
+			if(res.data.notice && res.data.notice.length){
+				notice.value = res.data.notice
+			}
+			if(res.data.recommend && res.data.recommend.length){
+				recommend.value = res.data.recommend
+			}
+		}
+	}
+	
+	const add = () => {
+		navigate(`/pages/moment/action?user_id=${user.value.uid}`)
+	}
+	
+	const onFriend = async (item:any) => {
+		console.log('on friend: ',item)
+		const res:any = await http.table('book').add({user_id: user.value.uid,friend_id: 123})
+		if(res.code === 0){
+			toast('添加好友成功')
+		}else{
+			return toast(res.msg)
+		}
+	}
+</script>
+
+<style>
+
+</style>

@@ -1,0 +1,40 @@
+<template>
+	<view v-if="data && data.length">
+		<view class="flex-items-center py-30" v-for="(item,index) in data" :key="index">
+			<view class="flex-center">
+				<dui-image :src="item.face" :width="50" mode="widthFix" />
+			</view>
+			<view class="flex-1 ml-30 pb-20 border-b">
+				<view class="flex-between-center">
+					<dui-text color="">{{ item.nickname }}</dui-text>
+					<view class="flex-center">
+						<dui-text>{{ item.time }}</dui-text>
+					</view>
+				</view>
+				<view class="flex-between-center mt-3">
+					<view class="flex-1">
+						<dui-text size="small" color="gray" :ellipsis="true" class="mt-3">{{ item.msg }}</dui-text>
+					</view>
+					<view class="flex-center" :style="{width: '50rpx'}">
+						<dui-text size="20" color="white" bg-color="red" radius="20" :style="{padding: '3rpx 10rpx'}" v-if="item.number">{{ item.number }}</dui-text>
+					</view>
+				</view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+</script>
+
+<style>
+
+</style>

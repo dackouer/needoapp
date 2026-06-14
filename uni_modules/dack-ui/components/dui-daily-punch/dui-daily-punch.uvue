@@ -1,0 +1,127 @@
+<template>
+	<!-- #ifdef APP -->
+	<view>
+		<canvas ref="dailyRef" id="l-daily-punch" class="l-daily-punch" :style="rootStyles" @click="onClick"></canvas>
+	</view>
+	<!-- #endif -->
+	<!-- #ifndef APP -->
+	<view class="l-daily-punch">
+		<view class="l-daily-punch__header" :style="headerStyle" v-if="currentMonth">
+			<dui-icon name="chevron-left" @click="last" />
+			<text class="month">
+				{{currentMonth.year}}年{{ currentMonth.month > 9 ? currentMonth.month : `0${currentMonth.month}` }}月
+			</text>
+			<dui-icon name="chevron-right" @click="next" />
+		</view>
+		<view class="l-daily-punch__week" :style="weekStyle">
+			<text class="l-daily-punch__week-item" v-for="item in calcWeek" :key="item">{{item}}</text>
+		</view>
+		<view class="l-daily-punch__days" v-if="currentMonth" :style="daysStyle">
+			<view 
+				class="l-daily-punch__days-item" 
+				v-for="item in currentDays" 
+				:key="item.fullDate"
+				@click="select(item)">
+				<view 
+					class="l-daily-punch__days-item--inner" 
+					:class="{
+						'l-daily-punch__days-item--outer': item.type != 'current',
+						'is-today': item.isToday,
+						'is-checked-in': item.getIsCheckedIn() && item.type == 'current',
+						'is-can-supplement': item.getCanSupplement() && item.type == 'current',
+						'is-selected': item.isToday && selectDate == null || selectDate && selectDate.timestamp == item.timestamp
+					}">{{ item.isToday ? '今天' : item.fullDay}}</view>
+			</view>
+		</view>
+	</view>
+	<!-- #endif -->
+</template>
+<script setup lang="uts">
+	/**
+	 * LimeDailyPunch 每日签到日历组件
+	 * @description 用于展示和操作签到日历的组件
+	 * <br> 插件类型：LDailyPunchComponentPublicInstance 
+	 * @tutorial https://ext.dcloud.net.cn/plugin?name=lime-daily-punch
+	 * @property {Boolean} canSupplement 是否允许补充签到
+	 * @property {Boolean} isFullCalendar 是否显示完整日历
+	 * @property {String} yearMonth 当前显示的年月（格式 "YYYY-MM"）
+	 * @property {Array<String>} signedDates 已签到日期数组（格式 ["YYYY-MM-DD"]）
+	 * @property {(String|Number|Object)} dayHeight 单日高度（不同平台类型不同）
+	 * @property {Array<String>} week 星期数组（默认 ["日","一","二","三","四","五","六"]）
+	 * @property {Number} weekStartsOn 星期起始日
+	 * @value 0 从周日开始
+	 * @value 1 从周一开始
+	 * @value 2 从周二开始（类推至6）
+	 * @property {String} weekColor 星期文字颜色（十六进制/rgb）
+	 * @property {Number} weekFontSize 星期文字大小（单位px）
+	 * @property {Number} weekHeight 星期行高（单位px）
+	 * @property {String} selectedDayBgColor 选中日背景色（十六进制/rgb）
+	 * @property {Number} dayFontSize 日期文字大小（单位px）
+	 * @property {String} textColor 普通文字颜色（十六进制/rgb）
+	 * @property {String} disabledColor 禁用状态颜色（十六进制/rgb）
+	 * @property {Number} monthTitleHeight 月份标题高度（单位px）
+	 * @property {Number} monthTitleFontSize 月份标题文字大小（单位px）
+	 * @property {String} color 签到状态标记颜色（十六进制/rgb）
+	 * @property {String} unsignedColor 未签到状态标记颜色（十六进制/rgb）
+	 * @event {Function} select 选中时触发
+	 * @event {Function} panelChange 切换面板时触发
+	 * @event {Function} streak 统计日期时触发
+	 */
+	// #ifndef APP
+	import { useDailyPunchTemplate } from './utils/useDailyPunchTemplate'
+	// #endif
+	// #ifdef APP
+	import { useDailyPunchCanvas } from './utils/useDailyPunchCanvas'
+	// #endif
+	
+	import type { DailyPunchProps } from './types/index.uts'
+	
+	const emits = defineEmits(['select', 'panelChange', 'streak'])
+	const props = withDefaults(defineProps<DailyPunchProps>(), {
+		canSupplement: true,
+		isFullCalendar: true,
+		signedDates: [] as string[],
+		week: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
+		weekStartsOn: 6,
+		weekFontSize: 14,
+		weekHeight: 30,
+		dayFontSize: 16,
+		monthTitleHeight: 50,
+		monthTitleFontSize: 20,
+		color: '#3B87F6',
+		unsignedColor: '#F1A33A'
+	})
+	
+	// #ifndef APP
+	const { 
+		currentMonth,
+		currentDays,
+		calcWeek,
+		select,
+		last,
+		next,
+		selectDate,
+		weekStyle,
+		headerStyle,
+		daysStyle 
+	} = useDailyPunchTemplate(props)
+	// #endif
+	// #ifdef APP
+	const {
+		dailyRef,
+		rootStyles,
+		onClick 
+	} = useDailyPunchCanvas(props)
+	// #endif
+	
+</script>
+<style lang="scss">
+	/* #ifndef APP */
+	@import './css/index.scss';
+	/* #endif */
+	/* #ifdef APP */
+	.l-daily-punch {
+		width: 100%;
+	}
+	/* #endif */
+</style>

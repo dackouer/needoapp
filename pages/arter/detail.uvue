@@ -1,0 +1,90 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :full-page="true" :options="options">
+		<needo-arter-detail :description="description" :data="data" @on-follow="onFollow" @on-schedule="onSchedule" />
+		
+		<template #footer>
+			<view class="dui-margin-x flex-center" v-if="data && data.uid">
+				<dui-button color="#367a71" radius="50" class="mx-15 px-60" @click="onChat">聊一聊</dui-button>
+				<dui-button type="danger" radius="50" class="mx-15 px-60" @click="onOrder">立即约TA</dui-button>
+			</view>
+		</template>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	import { onLoad } from '@dcloudio/uni-app'
+	import http from '@/custom/http.uts'
+	
+	const tabbar = inject('tabbar')
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('技师详情')
+	const table = ref<string>('user')
+	const description = ref<string>('数据不存在或已被删除')
+	const user = ref<any>({})
+	const uid = ref<number>(0)
+	const data = ref<any>({})
+	
+	onLoad(async (options:any) => {
+		uid.value = options?.id || options?.user_id || 0
+		if(uid.value){
+			user.value = await http.getUser(uid.value)
+		}else{
+			navigate('back')
+		}
+	})
+	
+	onMounted(async () => {
+		if((!user.value || !user.value.uid) && uid.value){
+			user.value = await http.getUser(uid.value)
+		}
+		await init()
+	})
+	
+	const init = async () => {
+		await getData()
+	}
+	
+	const getData = async () => {
+		const res:any = await http.table(table.value).get(uid.value,{friend_id: user.value.uid,store_id: 1})
+		if(res.code === 0){
+			if(!res.data.picture || !res.data.picture.length){
+				res.data.picture = ['/static/img/user01.png','/static/img/user02.jpg','/static/img/user03.jpg']
+			}
+			if(!res.data.intro){
+				res.data.intro = '擅长精油开背与腰腹调理，3年经验。手法渗透力强，能深层缓解肌肉紧张，服务后...'
+			}
+			data.value = res.data
+		}
+	}
+	
+	const onFollow = async () => {
+		if(!data.value?.book_status || data.value.book_status === 0){
+			const res:any = await http.table('book').add({user_id: user.value.uid,friend_id: uid.value})
+			console.log('res: ',res)
+			if(res.code === 0){
+				data.value.book_status = res.data.status
+				toast('关注成功')
+			}else{
+				return toast(res.msg)
+			}
+		}
+	}
+	
+	const onSchedule = () => {
+		navigate(`/pages/arter/schedule?user_id=${uid.value}`)
+	}
+	
+	const onChat = () => {
+		
+	}
+	
+	const onOrder = () => {}
+</script>
+
+<style>
+
+</style>

@@ -1,0 +1,75 @@
+<template>
+	<view class="bg-white dui-padding border-radius-15 border-item mt-4" v-if="!type || type === ''">
+		<view class="border-radius-15 border flex-column-center" style="height: 200rpx;">
+			<map class="map" id="map" ref="map" :longitude="user.longitude" :latitude="user.latitude" :style="{width: '100%',height: '100%'}" v-if="user && user?.longitude && user?.latitude" />
+			<template v-else>
+				<dui-text size="20" bold>请填写地址后会显示地图缩略图</dui-text>
+				<dui-text size="20" color="gray" class="mt-3">方便确认定位、路线和复制地址。</dui-text>
+			</template>
+		</view>
+		<view class="dui-margin-top" @tap="onClick">
+			<dui-text size="small" bold>请填写上门地址</dui-text>
+			<dui-text size="small" color="gray" class="mt-3">{{ cityname || '点击填写' }}</dui-text>
+		</view>
+		<view class="mt-4 flex-items-center">
+			<needo-tag class="border-radius-20">google地图</needo-tag>
+			<needo-tag class="border-radius-20 ml-5">复制地址</needo-tag>
+		</view>
+	</view>
+	<view class="bg-white dui-padding border-radius-15 border mt-5" v-else-if="type === 'form'">
+		<view class="">
+			<dui-input v-model="form.citytext" :placeholder="form.citytext" :bordered="false" class="needo-input mt-5" />
+			<dui-textarea v-model="form.cityname" :placeholder="'请输入详细上门地址'" @change="changeCityname" @blur="changeLocation" class="needo-textarea mt-5" />
+			<dui-input v-model="form.username" :bordered="false" :placeholder="'请输入联系人姓名'" @change="changeUsername" class="needo-input mt-5" />
+			<dui-input v-model="form.contact" :bordered="false" :placeholder="'请输入联系人电话'" @change="changeContact" class="needo-input mt-5" />
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		type: {
+			type: String,
+			default: ''
+		},
+		cityname: {
+			type: String,
+			default: ''
+		},
+		user: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const emits = defineEmits(['click','change','on-location'])
+	
+	const form = reactive<any>({citytext: '上门地址',cityname: '',username: '',contact: ''})
+	
+	const onClick = () => {
+		emits('click')
+	}
+	
+	const changeLocation = (e:any) => {
+		const value: string = e.detail.value
+		emits('on-location',value)
+	}
+	
+	const changeCityname = (val: string) => {
+		emits('change',val,'cityname')
+	}
+	
+	const changeUsername = (val: string) => {
+		emits('change',val,'username')
+	}
+	
+	const changeContact = (val: string) => {
+		emits('change',val,'contact')
+	}
+</script>
+
+<style>
+
+</style>

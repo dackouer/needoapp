@@ -1,0 +1,7 @@
+export interface DuiBgImgProps{
+	width ?: string | number,
+	height ?: string | number,
+	bgImg ?: string,
+	img_width ?: string | number,
+	img_height ?: string | number,
+}

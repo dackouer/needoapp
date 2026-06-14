@@ -1,0 +1,76 @@
+@import '@/uni_modules/dack-ui/libs/css/index.scss';
+$use-css-var: true;
+$divider: l-divider;
+$divider-color: create-var(divider-color, $border-color-2) !default;
+$divider-text-color: create-var(divider-text-color, $text-color-3) !default;
+$divider-font-size: create-var(divider-font-size, 12px) !default;
+$divider-line-height: create-var(divider-line-height, 20px) !default;
+$divider-line-style: create-var(divider-line-style, solid);
+$divider-margin: create-var(divider-margin, 10px);
+
+
+/* #ifdef MP */
+:host {
+	align-self: stretch;
+	display: flex;
+}
+/* #endif*/
+
+
+.#{$divider} {
+	display: flex;
+	&--horizontal {
+		flex-direction: row;
+		align-items: center;
+		margin-top: $divider-margin;
+		margin-bottom: $divider-margin;
+	}
+	&--vertical {
+		align-self: stretch;
+		flex-direction: column;
+		align-items: center;
+		margin-left: $divider-margin;
+		margin-right: $divider-margin;
+	}
+	&--dashed {
+		--l-divider-line-style: dashed;
+	}
+	
+	&__content {
+		font-size: $divider-font-size;
+		line-height: $divider-line-height;
+		color: $divider-text-color;
+		
+		&--horizontal {
+			margin: 0 12px;
+		}
+		&--vertical {
+			line-height: 1.2;
+			margin: 12px 0;
+			/* #ifndef UNI-APP-X && APP */
+			width: 1em;
+			/* #endif */
+		}
+	}
+	
+	&__before,
+	&__after {
+		flex: 1;
+		box-sizing: border-box;
+		&--horizontal {
+			border-top-color: $divider-color;
+			border-top-style: $divider-line-style;
+			border-top-width: 1px;
+		}
+		&--vertical {
+			border-left-color: $divider-color;
+			border-left-style: $divider-line-style;
+			border-left-width: 1px;
+		}
+		&--short {
+			max-width: 60rpx;
+			max-height: 60rpx;
+		}
+	}
+	
+}

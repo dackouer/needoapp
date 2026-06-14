@@ -1,0 +1,204 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :options="options">
+		<view class="dui-margin-x">
+			<needo-order-pay :data="data" @submit="submit" />
+		</view>
+		
+		<template #footer>
+			<view class="dui-padding-x bg-white flex-between-center">
+				<view class="flex-center">
+					<dui-text size="small" color="red">合计：</dui-text>
+					<dui-text bold color="red">¥167</dui-text>
+				</view>
+				<view class="flex-center">
+					<dui-button size="medium" color="#367a71" radius="50" @click="submit">确认下单</dui-button>
+				</view>
+			</view>
+		</template>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	
+	const navigate = inject('navigate')
+	const options = inject('options')
+	
+	const title = ref<string>('订单支付')
+	const table = ref<string>('order')
+	const order = ref<string>('33232323')
+	const data = ref<any>({
+		store: {
+                "legal_idcard": "",
+                "street_id": 0,
+                "contact": "李宝华",
+                "pic": "http://127.0.0.1:10081/upload/20260528177997348927495.jpg",
+                "desc": "",
+                "delete_time": 0,
+                "legal_name": "",
+                "is_valid": 0,
+                "legal_email": "",
+                "status": 1,
+                "is_store": 0,
+                "city_id": 330400,
+                "district_id": 330411,
+                "brand_id": 0,
+                "id": 6,
+                "picture": "",
+                "worker_number": 0,
+                "telphone": "13956895263",
+                "year_turnover": 0,
+                "province_id": 33,
+                "total_turnover": 0,
+                "content": "<p>asdfa枯</p>",
+                "legal_license": "",
+                "is_del": 0,
+                "product_number": 0,
+                "license": "http://127.0.0.1:10081/upload/20260528177995880310981.jpg",
+                "user_id": 11077991,
+                "title": "这是一个门店名称",
+                "open_time": "",
+                "city_name": "",
+                "update_time": "2026-05-28 21:04:52",
+                "total_expenditure": 0,
+                "create_time": "2026-05-28 17:00:15",
+                "month_turnover": 0,
+                "day_turnover": 0,
+                "address": "asdfasdf",
+                "legal_mobile": "",
+                "end_time": "17-59",
+                "week_turnover": 0,
+                "create_ip": "127.0.0.1",
+                "start_time": "16-59",
+                "cate_id": 1
+            },
+		goods: {
+                "price": 29800,
+                "start_time": "",
+                "limit_balance": 0,
+                "currency_id": 0,
+                "unit_title": "件",
+                "material_amount": 1000,
+                "delivery_time": 24,
+                "is_del": 0,
+                "is_top": 0,
+                "limit_order": 0,
+                "role_id": "",
+                "refund_time": 7,
+                "origin_price": 0,
+                "again_value": "[]",
+                "freight_accumulate": 0,
+                "picture": [
+                    "http://127.0.0.1:10081/upload/20260513177864865296842.jpg",
+                    "http://127.0.0.1:10081/upload/20260513177864865665554.png"
+                ],
+                "give_score": 0,
+                "freight_amount": 0,
+                "content": "<p>asdfa</p>",
+                "alarm_stock": 0,
+                "stock": 0,
+                "part_id": "[1,2,3,4]",
+                "goods_code": "",
+                "keyword": "",
+                "delivery_mode": 1,
+                "end_time": "",
+                "super_id": 10,
+                "sales": 0,
+                "citys": "[{\"province_id\":14,\"province_name\":\"\\u5c71\\u897f\\u7701\",\"city_id\":[140200,140300,140400],\"city_name\":[\"\\u5927\\u540c\\u5e02\",\"\\u9633\\u6cc9\\u5e02\",\"\\u957f\\u6cbb\\u5e02\"]}]",
+                "taboo": "<p>asdf</p>",
+                "id": 1,
+                "sort": 0,
+                "free_unit": 0,
+                "unit_id": 1,
+                "super_title": "上门按摩",
+                "goods_number": "",
+                "deduct_score": 0,
+                "commission_value": [],
+                "cate_id": 1001,
+                "batch_code": "",
+                "duration": 70,
+                "internal_type": 0,
+                "pic": "http://127.0.0.1:10081/upload/20260513177864865296842.jpg",
+                "brand_id": 1,
+                "goods_title": "全身精油SPA按摩",
+                "is_pickup": 0,
+                "collects": 0,
+                "tips": "<p>asdf </p>",
+                "hits": 169,
+                "is_comment": 0,
+                "barcode": "",
+                "tags": [
+                    1001,
+                    1002,
+                    1003,
+                    1004
+                ],
+                "desc": "全身精油SPA按摩",
+                "create_ip": "127.0.0.1",
+                "base_number": 1,
+                "limit_count": 0,
+                "is_commission": 0,
+                "cost_price": 0,
+                "logistics_type": 1,
+                "presale": 0,
+                "cate_title": "精油SPA",
+                "free_amount": 0,
+                "limit_coin": 0,
+                "create_time": "2026-05-13 13:06:59",
+                "status": -1,
+                "is_internal": 0,
+                "is_again": 0,
+                "unit_name": "件"
+            },
+		arter: {
+                "invite": "",
+                "idcard": "430526198812230236",
+                "username": "jishi01",
+                "nickname": "技师01",
+                "openid": "",
+                "birth": "1988-12-23",
+                "face": "http://127.0.0.1:10081/upload/20260512177858277584872.jpg",
+                "role_id": 2001,
+                "parent_id": 0,
+                "direct_share": 0,
+                "mobile": "13986548625",
+                "address": "",
+                "province_id": 14,
+                "coin": 0,
+                "realname": "技师01",
+                "uid": "20995990",
+                "token": "KvL8B2zzGvIjA2R66ovDtBYYPrx",
+                "total_share": 0,
+                "email": "",
+                "ip_address": "本机地址",
+                "status": 1,
+                "balance": 0,
+                "city_id": 140400,
+                "score": 0,
+                "create_time": 1778582785,
+                "id": 1000,
+                "gender": 1,
+                "is_auth": 0,
+                "merchant_id": 0,
+                "auth_type": 0,
+                "password": "$2y$12$qUWtc8m/UnXDRpyQx4WivedUdZtqhzcTc0eCo8XxTCYxH3okt9t/K",
+                "auth_name": "",
+                "district_id": 140405,
+                "invite_code": "BSYPKPEK"
+            },
+		user_id: 1,
+		user: {},
+		address_id: 1,
+		address: {realname: '刘德华',mobile: '13856923659',address: '芳草苑公寓(北京市朝阳区芳草西街6号)707室'},
+		quantity: 1,
+		amount: 9800,
+	})
+	
+	const submit = () => {
+		navigate(`/pages/order/cash?order=${order.value}`)
+	}
+</script>
+
+<style>
+
+</style>

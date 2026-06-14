@@ -1,0 +1,88 @@
+<template>
+	<view :class="rootClasses" :style="rootStyles">
+		<view :class="beforeClasses"></view>
+		<text :class="contentClasses" v-if="content != null || $slots['default'] != null">
+			<slot>{{content}}</slot>
+		</text>
+		<view :class="afterClasses"></view>
+	</view>
+</template>
+<script lang="uts" setup>
+	/**
+	 * LimeDivider 分割线
+	 * @description 分割线
+	 * <br> 插件类型：LDividerComponentPublicInstance 
+	 * @tutorial https://ext.dcloud.net.cn/plugin?name=lime-divider
+	 * @property {Boolean} dashed 是否使用虚线
+	 * @property {String} content 文本
+	 * @property {Boolean} align = [left|right|center] 内容位置
+	 * @value left	 align 靠左
+	 * @value right	 align 靠右
+	 * @value center align 居中
+	 */
+	import type { DividerProps } from './types/index.uts';
+	import { stringifyStyle } from '@/uni_modules/dack-ui/libs/utils/stringifyStyle';
+	import { classNames } from '@/uni_modules/dack-ui/libs/utils/classNames';
+	import { createBem } from '@/uni_modules/dack-ui/libs/utils/bem';
+	
+	defineOptions({
+		styleIsolation: 'app-and-page',
+		inheritAttrs: true,
+		externalClasses: ['l-class'],
+		options: {
+			// #ifndef MP-TOUTIAO
+			virtualHost: true,
+			// #endif
+		}
+	})
+	
+	const props = withDefaults(defineProps<DividerProps>(),{
+		align: 'center',
+		dashed: false,
+		vertical: false
+	})
+	
+	const bem = createBem('divider')
+	const direction = computed(() => props.vertical ? 'vertical' : 'horizontal')
+	const rootClasses = computed(():string=>{
+		const borderStyle = props.dashed ? 'dashed' : 'solid';
+		return classNames(
+			bem.b(),
+			bem.m(direction.value),
+			bem.m(borderStyle)
+		)
+	})
+	
+	
+	const beforeClasses = computed(():string=>{
+		return classNames(
+			bem.e('before'),
+			bem.em('before', direction.value),
+			bem.em('before',  props.align == 'left' ? 'short' : null)
+		)
+	})
+	const afterClasses = computed(():string=>{
+		return classNames(
+			bem.e('after'),
+			bem.em('after', direction.value),
+			bem.em('after',  props.align == 'right' ? 'short' : null)
+		)
+	})
+	const contentClasses = computed(():string=>{
+		return classNames(
+			bem.e('content'),
+			bem.em('content', direction.value)
+		)
+	})
+	
+	const rootStyles = computed(()=>{
+		return stringifyStyle({
+			'--l-divider-color': props.color,
+			'--l-divider-text-color': props.textColor
+		}, props.lStyle)
+	})
+	
+</script>
+<style lang="scss">
+	@import './css/index.scss';
+</style>

@@ -1,0 +1,43 @@
+<template>
+	<view class="l-footer">
+		<view class="l-footer__logo" v-if="logo != null">
+			<image class="l-footer__icon" v-if="logo!['icon'] != null" :src="logo!['icon']"></image>
+			<text class="l-footer__title" v-if="logo!['title'] != null" :style="[color != null ? {color:color}:{}]">{{logo!['title']}}</text>
+		</view>
+		<view class="l-footer__link-list" v-if="links != null && links!.length > 0">
+			<template v-for="(item,index) in links!">
+				<navigator 
+					:url="item['url']" 
+					:open-type="item['openType']" 
+					hover-class="none"
+					class="l-footer__link-item">
+					<text class="l-footer__link-item-text" :style="[linkColor != null ? {color:linkColor}:{}]">{{item['name']}}</text>
+				</navigator>
+				<text aria-hidden v-if="index != (links!.length - 1)" :style="[lineColor != null ? {color:lineColor}:{}]" class="l-footer__link-line">|</text>
+			</template>
+		</view>
+		<text class="l-footer__text" :style="[textColor != null ? {color:textColor}:{}]">{{text}}</text>
+	</view>
+</template>
+<script lang="uts" setup>
+	/**
+	 * Footer 页脚组件
+	 * @description 用于展示网站或应用的底部信息区域
+	 * <br> 插件类型：LFooterComponentPublicInstance 
+	 * @tutorial https://ext.dcloud.net.cn/plugin?name=lime-footer
+	 * 
+	 * @property {Array<UTSJSONObject>} links 导航链接配置 [{name, url}]
+	 * @property {UTSJSONObject} logo 品牌标识配置 {icon, title}
+	 * @property {string} text 版权信息
+	 * @property {string} linkColor 链接文字颜色（支持十六进制/rgba）
+	 * @property {string} lineColor 分隔线颜色（默认#ebedf0）
+	 * @property {string} textColor 版权文字颜色（默认#969799）
+	 * @property {string} color 背景颜色（默认#ffffff）
+	 */
+	import { FooterProps } from './types/index.uts'
+
+	const props = withDefaults(defineProps<FooterProps>(), {})
+</script>
+<style lang="scss">
+	@import './css/index.scss';
+</style>

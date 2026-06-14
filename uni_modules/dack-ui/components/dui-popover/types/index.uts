@@ -1,0 +1,136 @@
+// @ts-nocheck
+export interface PopoverProps {
+	/**
+		* 是否在点击外部元素后关闭菜单
+		*/
+	closeOnClickOutside : boolean;
+	/**
+		 * 确认框内容
+		 */
+	content ?: string;
+	/**
+		* 浮层出现位置
+		*/
+	placement :
+	| 'top'
+	| 'left'
+	| 'right'
+	| 'bottom'
+	| 'top-left'
+	| 'top-right'
+	| 'bottom-left'
+	| 'bottom-right'
+	| 'left-top'
+	| 'left-bottom'
+	| 'right-top'
+	| 'right-bottom';
+	/**
+		 * 是否显示浮层箭头
+		 */
+	showArrow : boolean;
+	/**
+		* 弹出气泡主题。
+		* @default dark
+		*/
+	theme : 'dark' | 'light';
+	/**
+		* 是否显示气泡确认框
+		*/
+	visible ?: boolean;
+	color?: string;
+	disabled: boolean
+	duration: number
+	scrollPosition?: number
+}
+
+export type PlacementAndWidth = {
+  placement: string;
+  finalWidth: number;
+};
+
+
+// @ts-nocheck
+let popoverQueue : ComponentPublicInstance[] = []
+
+export function pushToQueue(comp : ComponentPublicInstance) {
+	popoverQueue.push(comp)
+}
+
+export function removeFromQueue(comp : ComponentPublicInstance) {
+	const index = popoverQueue.findIndex((item) : boolean => item == comp)
+	if (index == -1) return
+	popoverQueue.splice(index, 1)
+}
+
+export function closeOther(comp : ComponentPublicInstance) {
+	popoverQueue.forEach((item) => {
+		// #ifdef VUE2
+		if (item._uid != comp._uid) {
+			item.close()
+		}
+		// #endif
+		// #ifndef VUE2
+		if (item.$.uid != comp.$.uid) {
+			// #ifdef UNI-APP-X && APP
+			item.$callMethod('close')
+			// #endif
+			// #ifndef UNI-APP-X && APP
+			item.$.exposed?.close()
+			// #endif
+		}
+		// #endif
+	})
+}
+
+export function closeOutside() {
+	popoverQueue.forEach((item) => {
+		// #ifdef UNI-APP-X && APP
+		item.$callMethod('close')
+		// #endif
+		// #ifndef UNI-APP-X && APP || VUE2
+		item.$.exposed?.close()
+		// #endif
+		// #ifdef VUE2
+		item.close()
+		// #endif
+	})
+}
+
+// 全局事件监听器状态
+let popoverGlobalClickHandler: ((e: UniPointerEvent) => void) | null = null
+// #ifdef UNI-APP-X && APP
+let popoverPageElementCallbackWrapper : UniCallbackWrapper | null = null
+let popoverAppPageElement: UniElement|null = null // 存储APP端的页面元素
+// #endif
+
+export const setupGlobalClickListener = (instance : ComponentPublicInstance) => {
+	if(popoverGlobalClickHandler != null) return
+	popoverGlobalClickHandler = (_e : UniPointerEvent) => {
+		// 通知所有注册的实例
+		closeOutside()
+	}
+	
+	// #ifdef WEB
+	window.addEventListener('click', popoverGlobalClickHandler!)
+	// #endif
+	// #ifdef UNI-APP-X && APP
+	popoverAppPageElement = instance.$el?.uniPage?.vm.$el
+	if (popoverAppPageElement != null) {
+		popoverPageElementCallbackWrapper = popoverAppPageElement?.addEventListener('click', popoverGlobalClickHandler!)
+	}
+	// #endif
+}
+
+export const removeGlobalClickListener = () => {
+	if (popoverQueue.length == 0 && popoverGlobalClickHandler != null) {
+		// #ifdef WEB
+		window.removeEventListener('click', popoverGlobalClickHandler!)
+		// #endif
+		// #ifdef UNI-APP-X && APP
+		popoverAppPageElement?.removeEventListener('click', popoverPageElementCallbackWrapper!)
+		popoverPageElementCallbackWrapper = null
+		popoverAppPageElement = null
+		// #endif
+		popoverGlobalClickHandler = null
+	}
+}

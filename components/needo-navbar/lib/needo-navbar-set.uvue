@@ -1,0 +1,20 @@
+<template>
+	<view class="dui-margin-x dui-padding bg-white border-radius-lb-15 border-radius-rb-15">
+		<view class="flex-items-center">
+			<dui-icon class="navbar-icon" name="chevron-left" @click="navigate('back')" />
+			<view class="flex-1 dui-margin-x">
+				<dui-text bold>设置</dui-text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,inject } from 'vue'
+	
+	const navigate = inject('navigate')
+</script>
+
+<style>
+
+</style>

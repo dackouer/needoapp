@@ -1,0 +1,52 @@
+<template>
+	<view v-if="data.type === 'day'">
+		<scroll-view style="height: 1000rpx;" associative-container="nested-scroll-view" v-if="data.data && data.data.length">
+			<view class="bg-pink relative h-full">
+				<view class="absolute-lt w-full bg-red">
+					<view class="dui-padding-y border-b" v-for="(item,index) in data.data" :key="index">
+						<dui-text> </dui-text>
+					</view>
+				</view>
+				<view class="absolute-lt opacity-8" style="width: 120rpx;">
+					<view class="flex-center dui-padding-y" v-for="(item,index) in data.data" :key="index">
+						<dui-text>{{ item.label }}</dui-text>
+					</view>
+				</view>
+			</view>
+		</scroll-view>
+		<dui-empty :description="description" v-else />
+	</view>
+	<view v-else-if="data.type === 'week'">
+		<view> week schedule</view>
+		<view v-if="data.data && data.data.length">
+			
+		</view>
+		<dui-empty :description="description" v-else />
+	</view>
+	<view v-else-if="data.type === 'month'">
+		<view> month schedule</view>
+		<view v-if="data.data && data.data.length">
+			
+		</view>
+		<dui-empty :description="description" v-else />
+	</view>
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		description: {
+			type: String,
+			default: ''
+		},
+		data: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+</script>
+
+<style>
+
+</style>

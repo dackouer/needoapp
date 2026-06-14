@@ -1,0 +1,102 @@
+export interface DailyPunchProps {
+	canSupplement : boolean; // 是否允许补充
+	isFullCalendar : boolean; // 是否显示完整日历
+	yearMonth ?: string; // 格式 "YYYY-MM"
+	signedDates : string[]; // 已签到日期数组
+	dayHeight : string | number; // 单日高度（不同平台类型不同）
+	week : string[]; // 星期数组
+	weekStartsOn : number; // 星期起始日（0-6，周日为0）
+	weekColor ?: string; // 星期文字颜色
+	weekFontSize : number; // 星期文字大小
+	weekHeight : number; // 星期行高
+	selectedDayBgColor ?: string; // 选中日背景色
+	dayFontSize : number; // 日期文字大小
+	textColor ?: string; // 文字颜色
+	disabledColor ?: string; // 禁用状态颜色
+	monthTitleHeight : number; // 月份标题高度
+	monthTitleFontSize : number; // 月份标题文字大小
+	color : string; // 签到状态颜色
+	unsignedColor : string; // 未签到状态颜色
+	disableFutureDays ?: boolean // 控制是否禁用未来日期
+}
+
+// @ts-nocheck
+export interface LimeDailyPunchDay {
+  day: number;
+  month: number;
+  year: number;
+  fullDate: string;
+  isBeforeToday: boolean;
+  isToday: boolean;
+  isFuture: boolean;
+  isCurrentMonth: boolean;
+  width: number;
+  height: number;
+  originalMonth: number;
+  type: string;
+  fontSize: number;
+  timestamp: number;
+
+  // formatDay(day: number): string;
+  // formatMonth(month: number): string;
+  isCoordinateInside(x: number, y: number): boolean;
+  setPosition(x: number, y: number): void;
+  setDimensions(width: number, height: number): void;
+  selectDate: LimeDailyPunchDay | null;
+  canSupplement: boolean;
+  isCheckedIn: boolean;
+  draw(ctx: CanvasRenderingContext2D): void;
+  
+  // #ifndef UNI-APP-X && APP
+  getSelectDate() : boolean;
+  getCanSupplement() : boolean;
+  getIsCheckedIn(): boolean;
+  // #endif
+  
+}
+
+
+export type LimeDailyPunchYearMonth = {
+	year : number,
+	month : number
+}
+
+export type LimeDailyPunchGridSize = {
+	x : number,
+	y : number,
+	width : number,
+	height : number
+}
+
+export type LimeDailyPunchMonthData = {
+	year : number
+	month : number
+	days : LimeDailyPunchDay[]
+}
+
+
+export type LimeDailyPunchOptions = {
+	canSupplement ?: boolean
+	isFullCalendar ?: boolean
+	yearMonth ?: string,
+	signedDates ?: string[],
+	unsignedDates?: string[],
+	week ?: string[],
+	dayHeight ?: number,
+	weekStartsOn ?: number,
+	weekColor?: string,
+	weekFontSize?: number,
+	weekHeight?: number,
+	selectedDayBgColor?: string,
+	dayFontSize?: number,
+	textColor?: string,
+	disabledColor?: string,
+	monthTitleHeight?: number,
+	monthTitleFontSize?: number,
+	color?: string,
+	unsignedColor?: string,
+	select ?: (day : LimeDailyPunchDay) => void,
+	panelChange ?: (res : LimeDailyPunchYearMonth) => void
+	disableFutureDays ?: boolean // 控制是否禁用未来日期
+	// weekStartsOn : string
+}

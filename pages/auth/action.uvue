@@ -1,0 +1,109 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :options="options">
+		<template #fixed>
+			<needo-navbar :title="title" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 220rpx;">
+			<dui-action :data="data" color="#367a71" text-color="white" radius="50" class="dui-margin-top" @submit="submit" />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,onMounted } from 'vue'
+	import { onLoad } from '@dcloudio/uni-app'
+	import http from '@/custom/http.uts'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('个人认证')
+	const table = ref<string>('user')
+	const user = ref<any>({})
+	const id = ref<number>(0)
+	const type = ref<string>('')
+	const data = ref<any[]>([])
+	const backpage = ref<string>('/pages/auth/index')
+	
+	onLoad((options:any) => {
+		if(options.id){
+			id.value = options.id
+		}
+		if(options.type){
+			type.value = options.type
+		}
+	})
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		if(!user.value || !user.value.uid){
+			return navigate('back')
+		}
+		await init()
+	})
+	
+	const init = async () => {
+		if(type.value == '' || type.value == 'person'){
+			data.value = [
+				{type: 'input',label: '您的姓名',prop: 'realname',required: true},
+				{type: 'input',label: '身份证号',prop: 'idcard',required: true},
+			]
+		}else if(type.value === 'merchant'){
+			title.value = '商户认证'
+			const res:any = await http.table('merchant').action(0,{action: 'app'})
+			if(res.code === 0){
+				data.value = res.data
+			}
+		}
+	}
+	
+	const submit = async (data:any) => {
+		data.user_id = user.value.uid
+		data.type = type.value || 'person'
+		data.role_id = id.value
+		const res:any = await http.table(table.value).get('auth',data)
+		console.log('auth res: ',res)
+		if(res.code === 0){
+			toast('恭喜您，认证成功')
+			setTimeout(() => {
+				navigate(backpage.value)
+			},1000)
+		}else{
+			return toast(res.msg)
+		}
+		// console.log('submit data: ',data)
+		// if(!type.value || type.value == '' || type.value == 'person'){
+		// 	data.user_id = user.value.uid
+		// 	const res:any = await http.table(table.value).get('auth',data)
+		// 	console.log('auth res: ',res)
+		// 	if(res.code === 0){
+		// 		toast('恭喜您，认证成功')
+		// 		setTimeout(() => {
+		// 			navigate(backpage.value)
+		// 		},1000)
+		// 	}else{
+		// 		return toast(res.msg)
+		// 	}
+		// }else if(type === 'merchant'){
+		// 	data.user_id = user.value.uid
+		// 	data.type = type
+		// 	const res:any = await http.table(table.value).get('auth',data)
+		// 	console.log('auth res: ',res)
+		// 	if(res.code === 0){
+		// 		toast('恭喜您，认证成功')
+		// 		setTimeout(() => {
+		// 			navigate(backpage.value)
+		// 		},1000)
+		// 	}else{
+		// 		return toast(res.msg)
+		// 	}
+		// }
+	}
+	
+</script>
+
+<style>
+
+</style>

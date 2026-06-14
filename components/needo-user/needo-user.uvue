@@ -1,0 +1,44 @@
+<template>
+	<view class="dui-margin-x dui-padding border-radius-15" :style="{backgroundColor: bg_color}">
+		<view class="flex-center">
+			<view class="flex-center">
+				<dui-image :src="user.face" :width="40" :height="40" mode="widthFix" />
+			</view>
+			<view class="flex-1 dui-margin-x">
+				<dui-text color="#163630" :bold="true">{{ user.nickname }}</dui-text>
+				<dui-text size="22" color="gray" :ellipsis="true" class="mt-3">{{ remark }}</dui-text>
+			</view>
+			<view>
+				<dui-icon name="plus" color="#163630" :style="{padding: '5rpx',borderRadius: '30rpx',border: '1rpx solid #e9ecec'}"></dui-icon>
+			</view>
+		</view>
+		<view class="mt-4 flex-center">
+			<dui-search bg-color="white" :placeholder="'搜索联络人、群组聊天、讯息'" :style="{borderRadius: '60rpx'}" />
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		user: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		remark: {
+			type: String,
+			default: ''
+		},
+		options: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const bg_color = computed<string>(() => props.options?.fixed_user_bg_color || '#ecf7f6')
+</script>
+
+<style>
+
+</style>

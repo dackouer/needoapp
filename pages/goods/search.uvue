@@ -1,0 +1,64 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :is-navbar="false" :options="options">
+		<template #fixed>
+			<needo-navbar type="search" :placeholder="placeholder" :tags="tags" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 300rpx;">
+			<needo-goods-list type="goods" :data="data" @click="onGoods" />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,reactive,inject,onMounted } from 'vue'
+	import http from '@/custom/http.uts'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('服务搜索')
+	const table = ref<string>('goods')
+	const placeholder = ref<string>('')
+	const uid = ref<number>(0)
+	const tags = ref<any[]>([
+		{label: '家政',value: ''},
+		{label: '上门按摩',value: ''},
+		{label: '商务接待',value: ''},
+		{label: '包间预订',value: ''},
+		{label: '上门维修',value: ''},
+		{label: '空调清洗',value: ''},
+		{label: '上门美业',value: ''},
+		{label: '约拍',value: ''},
+		{label: '宠物相关',value: ''},
+		{label: '二手回收',value: ''},
+	])
+	const form = reactive<any>({keyword: '',page: 1,pagesize: 10})
+	const rows = ref<number>(0)
+	const data = ref<any[]>([])
+	
+	onMounted(async () => {
+		await init()
+	})
+	
+	const init = async () => {
+		await getData()
+	}
+	
+	const getData = async () => {
+		const res:any = await http.table(table.value).get(form)
+		if(res.code === 0){
+			rows.value = res.data.rows
+			data.value = data.value.concat(res.data.data)
+		}
+	}
+	
+	const onGoods = (item:any) => {
+		navigate(`/pages/goods/detail?id=${item.id}`)
+	}
+</script>
+
+<style>
+
+</style>

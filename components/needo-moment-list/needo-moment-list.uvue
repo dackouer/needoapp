@@ -1,0 +1,95 @@
+<template>
+	<template v-if="data && data.length">
+		<view :class="['flex-row justify-start','items-start','dui-margin-top',(item.picture && item.picture.length) ? `pb-20` : 'pb-30','border-b']" v-for="(item,index) in data" :key="index">
+			<view class="flex-center">
+				<dui-image :src="item?.face || '/static/avatar.jpg'" :width="50" :height="50" />
+			</view>
+			<view class="flex-1 ml-30">
+				<view class="flex-items-center">
+					<dui-text size="small" bold>{{ item.nickname }}</dui-text>
+					<dui-text size="19" color="gray" class="mx-15">{{ item?.time }}</dui-text>
+				</view>
+				<dui-text size="small" color="gray" class="mt-3">{{ item?.Address }}</dui-text>
+				<view class="my-2">
+					<dui-text size="small" color="gray" line="35">{{ item.content }}</dui-text>
+				</view>
+				<dui-row :gap="gutter" class="w-full" v-if="item.picture && item.picture.length">
+					<dui-col :span="getSpan(item.picture)" v-for="(pic,indx) in item.picture" :key="indx">
+						<view class="flex-center w-full" :style="{marginBottom: `${gutter*2}rpx`}">
+							<dui-image :src="pic" :height="getHeight(item.picture)" />
+						</view>
+					</dui-col>
+				</dui-row>
+			</view>
+			
+			<!-- <view>{{ data }}</view> -->
+		</view>
+	</template>
+	<dui-empty :description="description" v-else />
+</template>
+
+<script setup>
+	import { ref,computed,PropType } from 'vue'
+	
+	const props = defineProps({
+		description: {
+			type: String,
+			default: ''
+		},
+		width: {
+			type: [String,Number],
+			default: '100%'
+		},
+		gutter: {
+			type: Number,
+			default: 4
+		},
+		size: {
+			type: [String,Number],
+			default: '100%'
+		},
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		options: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const getSpan = (data:any[]) => {
+		const length: number = data.length || 0
+		if(length > 4){
+			return 8
+		}else if(length > 3){
+			return 12
+		}else if(length > 2){
+			return 8
+		}else if(length > 1){
+			return 12
+		}else{
+			return 24
+		}
+	}
+	
+	const getHeight = (data:any[]) => {
+		const length: number = data.length || 0
+		if(length > 4){
+			return 90
+		}else if(length > 3){
+			return 135
+		}else if(length > 2){
+			return 90
+		}else if(length > 1){
+			return 135
+		}else{
+			return 200
+		}
+	}
+	
+</script>
+
+<style>
+
+</style>

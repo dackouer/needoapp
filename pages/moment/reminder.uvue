@@ -1,0 +1,110 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :customFooter="true" :tabbar-index="1" :is-tabbar="true" :tabbar="tabbar" :options="options">
+		<template #fixed>
+			<view class="dui-padding flex-center">
+				<view style="width: 120rpx;">
+					<dui-icon class="navbar-icon" name="chevron-left" @tap="navigate('back')" />
+				</view>
+				<view class="flex-1 flex-center">
+					<dui-text>{{ title }}</dui-text>
+				</view>
+				<view style="width: 120rpx;"></view>
+			</view>
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 230rpx;">
+			<dui-search :value="keyword" bg-color="white" radius="50" :placeholder="placeholder" />
+			<view>
+				<view :class="['flex-between-center','dui-padding','mt-5','border-radius-30','border',dataList.includes(item.uid)?'active':'bg-white']" @tap="changeUser(item.uid,item.nickname)" v-for="(item,index) in data" :key="index">
+					<view class="flex-center">
+						<dui-image :src="item.face" :width="30" :height="30" />
+					</view>
+					<view class="flex-1 dui-margin-x">
+						<dui-text size="small" bold :color="dataList.includes(item.uid)?'#163630':''">{{ item.nickname }}</dui-text>
+					</view>
+					<dui-radio :value="item.uid" :checked="dataList.includes(item.uid)" />
+				</view>
+			</view>
+		</view>
+		
+		<template #footer>
+			<view class="flex-center dui-margin-x">
+				<dui-button width="690" color="#367a71" radius="50" @click="submit">确定并返回</dui-button>
+			</view>
+		</template>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,reactive,onMounted } from 'vue'
+	import { onLoad } from '@dcloudio/uni-app'
+	import http from '@/custom/http'
+	
+	const tabbar = inject('tabbar')
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('提醒谁看')
+	const user = ref<any>({uid: 0,nickname: '',face: ''})
+	const keyword = ref<string>('')
+	const placeholder = ref<string>('搜索用户、技师或店铺')
+	const activeIndex = ref<number>(-1)
+	const dataList = ref<number[]>([])
+	const nicknameList = ref<string[]>([])
+	const form = reactive<any>({})
+	const data = ref<any[]>([
+		{nickname: 'Ken',uid: 1,face: '/static/img/face01.jpg'},
+		{nickname: 'Mia Chen',uid: 2,face: '/static/img/face02.jpg'},
+		{nickname: '高桥由美',uid: 3,face: '/static/img/face03.jpg'},
+		{nickname: '山田莉奈',uid: 4,face: '/static/img/face04.jpg'},
+		{nickname: '陈明浩',uid: 5,face: '/static/img/face05.jpg'},
+		{nickname: 'Kim',uid: 6,face: '/static/img/face01.jpg'},
+		{nickname: '铃木一郎',uid: 7,face: '/static/img/face02.jpg'},
+		{nickname: '王可欣',uid: 8,face: '/static/img/face03.jpg'},
+	])
+	
+	onLoad((options: any) => {
+		if(options.form){
+			form = JSON.parse(decodeURIComponent(options.form))
+		}
+	})
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		if(!user.value || !user.value.uid){
+			return navigate('back')
+		}else{
+			await init()
+		}
+	})
+	
+	const init = async () => {
+		
+	}
+	
+	const changeUser = (uid:number,nickname: string) => {
+		const index:number = dataList.value.findIndex((item:number) => item === uid)
+		console.log('index: '+index)
+		if(index < 0){
+			dataList.value.push(uid)
+			nicknameList.value.push(nickname)
+		}else{
+			dataList.value.splice(index,1)
+			nicknameList.value.splice(index,1)
+		}
+	}
+	
+	const submit = () => {
+		const uid = encodeURIComponent(JSON.stringify(dataList.value))
+		const nickname = encodeURIComponent(JSON.stringify(nicknameList.value))
+		navigate(`/pages/moment/action?reminderid=${uid}&reminder=${nickname}`)
+	}
+</script>
+
+<style scoped>
+	.active{
+		border: 1rpx solid #367a71;
+		background-color: #dce7e5;
+	}
+</style>

@@ -1,0 +1,181 @@
+<template>
+	<view v-if="data && data.id">
+		<view class="dui-margin-top">
+			<view class="flex-between-center">
+				<dui-text size="small" color="#245d54">套餐</dui-text>
+			</view>
+			<view v-if="data?.goods && data.goods.length && data.goods[goodsIndex]">
+				<needo-order-add-goods :data="props.data?.goods[goodsIndex]" @click="changeGoods" />
+				
+				<view class="bg-white dui-padding border-radius-15 border mt-5" v-if="showGoods">
+					<view :class="['border-radius-15',index===goodsIndex?'active-goods':'',index?'mt-5':'']" v-for="(item,index) in data.goods" :key="index">
+						<needo-order-add-goods :index="index" :data="item" @click="changeGoods" />
+					</view>
+				</view>
+			</view>
+		</view>
+		
+		<view class="dui-margin-top">
+			<view class="flex-between-center">
+				<dui-text size="small" color="#245d54">地址</dui-text>
+			</view>
+			<view>
+				<needo-order-add-address :cityname="form.cityname" :user="data?.user" @click="showAddress = !showAddress" />
+				<view v-if="showAddress">
+					<needo-order-add-address type="form" @change="changeAddress" @on-location="onLocation" />
+				</view>
+			</view>
+		</view>
+		
+		<view class="dui-margin-top">
+			<view class="flex-between-center">
+				<dui-text size="small" color="#245d54">服务方式</dui-text>
+			</view>
+			<view>
+				<needo-order-add-service :user="data?.user" :navbarIndex="navbarIndex" :navbar="navbar" :data="data" @change="changeNavbar" />
+			</view>
+		</view>
+		
+		<view class="dui-margin-top">
+			<view class="flex-between-center">
+				<dui-text size="small" color="#245d54">时间</dui-text>
+			</view>
+			<view>
+				<needo-order-add-time :user="data?.user" :quantity="form.goods[0].quantity" :order-time="form.order_time" :data="data" @change="changeTime" />
+			</view>
+		</view>
+		
+		<view class="dui-margin-top">
+			<view class="flex-between-center">
+				<dui-text size="small" color="#245d54">技师</dui-text>
+			</view>
+			<view>
+				<needo-order-add-arter :data="data?.arters[artersIndex]" @click="changeArter" />
+				<view v-if="showArter">
+					<template v-for="(item,index) in data?.arters" :key="index">
+						<needo-order-add-arter :active="index===artersIndex" :index="index" :data="item" @click="changeArter" />
+					</template>
+				</view>
+			</view>
+		</view>
+		<view>{{ form }}</view>
+		<view class="dui-margin-top">
+			<view class="flex-between-center">
+				<dui-text size="small" color="#245d54">备注</dui-text>
+			</view>
+			<view>
+				<needo-order-add-remark :data="form.remark" @change="changeRemark" />
+			</view>
+		</view>
+		
+		<view class="dui-margin-top">
+			<view class="flex-between-center">
+				<dui-text size="small" color="#245d54">注意事项</dui-text>
+			</view>
+			<view>
+				<needo-order-add-tips :data="tips" />
+			</view>
+		</view>
+	</view>
+	<dui-empty :description="'参数有误'" v-else />
+</template>
+
+<script setup>
+	import { ref,PropType,computed,reactive,onMounted } from 'vue'
+	
+	import NeedoOrderAddGoods from './lib/needo-order-add-goods.uvue'
+	import NeedoOrderAddAddress from './lib/needo-order-add-address.uvue'
+	import NeedoOrderAddService from './lib/needo-order-add-service.uvue'
+	import NeedoOrderAddTime from './lib/needo-order-add-time.uvue'
+	import NeedoOrderAddArter from './lib/needo-order-add-arter.uvue'
+	import NeedoOrderAddRemark from './lib/needo-order-add-remark.uvue'
+	import NeedoOrderAddTips from './lib/needo-order-add-tips.uvue'
+	
+	const props = defineProps({
+		form: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		goodsIndex: {
+			type: Number,
+			default: 0
+		},
+		artersIndex: {
+			type: Number,
+			default: 0
+		},
+		data: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		navbarIndex: {
+			type: Number,
+			default: 0
+		},
+		navbar: {
+			type: Array as PropType<string[]>,
+			default: () => ['到店服务','上门服务']
+		},
+		options: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const emits = defineEmits(['update:goodsIndex','update:artersIndex','update:navbarIndex'])
+	
+	const showGoods = ref<boolean>(false)
+	const showAddress = ref<boolean>(false)
+	const showArter = ref<boolean>(false)
+	const tips = ref<any[]>([])
+	
+	const changeGoods = (item:any,index: number = -1) => {
+		if(index < 0){
+			showGoods.value = !showGoods.value
+		}else{
+			emits('update:goodsIndex',index)
+			
+			setTimeout(() => {
+				showGoods.value = false
+			},200)
+		}
+	}
+	
+	const changeArter = (item:any, index: number = -1) => {
+		if(index < 0){
+			showArter.value = !showArter.value
+		}else{
+			emits('update:artersIndex',index)
+			setTimeout(() => {
+				showArter.value = false
+			},200)
+		}
+	}
+	
+	const changeAddress = (val:string,prop: string) => {
+		// console.log('change address ' + prop + ': ' + val)
+		props.form[prop] = val
+	}
+	
+	const onLocation = (val: string) => {
+		
+	}
+	
+	const changeNavbar = (index:number) => {
+		emits('update:navbarIndex',index)
+	}
+	
+	const changeTime = (value: string) => {
+		props.form.order_time = value
+	}
+	
+	const changeRemark = (value: string) => {
+		props.form.remark = value
+	}
+</script>
+
+<style scoped>
+	.active-goods{
+		background-color: #e3eceb;
+	}
+</style>

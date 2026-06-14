@@ -1,0 +1,39 @@
+<template>
+	<view class="flex-items-center flex-wrap" v-if="data && data.length">
+		<view class="dui-margin-top bg-white border-radius-15" :style="{width: '330rpx',height: '570rpx',marginRight: index%2===0?'29rpx':''}" v-for="(item,index) in data" :key="index">
+			<needo-arter-layout :item="item" @click="onArter($event,index)" />
+		</view>
+	</view>
+	<dui-empty :description="description" v-else />
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	import NeedoArterLayout from './lib/needo-arter-layout.uvue'
+	
+	const props = defineProps({
+		description: {
+			type: String,
+			default: ''
+		},
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		options: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const emits = defineEmits(['click'])
+	
+	const onArter = (item:any,index:number) => {
+		emits('click',item,index)
+	}
+</script>
+
+<style>
+
+</style>

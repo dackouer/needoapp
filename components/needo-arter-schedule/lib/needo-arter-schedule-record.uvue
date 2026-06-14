@@ -1,0 +1,54 @@
+<template>
+	<view v-if="data && data.length">
+		<view class="flex-row justify-end items-start" v-for="(item,index) in data" :key="index">
+			<view class="flex-row justify-end items-start mt-1" style="width: 120rpx;">
+				<dui-text size="20" color="gray">{{ item.date }}</dui-text>
+			</view>
+			<view class="flex-1 relative">
+				<view class="flex-center absolute item-center-circle" style="left: 10rpx;z-index: 22;">
+					<view class="item-circle"></view>
+				</view>
+				<view class="flex-1 ml-20 pb-30" :style="{borderLeft: '1rpx solid red',zIndex: 20}">
+					<view class="dui-margin-x dui-padding border-radius-15 mt-1" style="border: 1rpx solid red;background-color: #fdecec;">
+						<dui-text size="small" line="35">{{ item.content }}</dui-text>
+					</view>
+				</view>
+				<view class="flex-center absolute item-center-circle" style="left: 10rpx;bottom:0;z-index: 22;" v-if="index === data.length-1">
+					<view class="item-circle"></view>
+				</view>
+			</view>
+		</view>
+	</view>
+	<dui-empty description="暂无日程" v-else />
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	 
+	 const props = defineProps({
+		 data: {
+			 type: Array as PropType<any[]>,
+			 default: () => []
+		 },
+		 options: {
+			 type: UTSJSONObject as PropType<any>,
+			 default: () => {}
+		 }
+	 })
+	 
+	
+</script>
+
+<style scoped>
+	.item-center-circle{
+		width: 24rpx;
+		height: 24rpx;
+		background-color: white;
+	}
+	.item-circle{
+		width: 20rpx;
+		height: 20rpx;
+		border-radius: 10rpx;
+		background-color: red;
+	}
+</style>

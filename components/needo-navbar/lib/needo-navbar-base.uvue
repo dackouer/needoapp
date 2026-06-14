@@ -1,0 +1,27 @@
+<template>
+	<view class="dui-margin-x bg-white dui-padding-x py-20 border-radius-lb-15 border-radius-rb-15 flex-items-center">
+		<view class="flex-center">
+			<dui-icon class="navbar-icon" name="chevron-left" @tap="navigate('back')" />
+		</view>
+		<view class="flex-1 dui-margin-x">
+			<dui-text bold>{{ title }}</dui-text>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref } from 'vue'
+	
+	const navigate = inject('navigate')
+	
+	const props = defineProps({
+		title: {
+			type: String,
+			default: ''
+		}
+	})
+</script>
+
+<style>
+
+</style>

@@ -1,0 +1,501 @@
+<template>
+	<view>
+		<!-- <view>{{ data?.user ? data.user : ''}}</view> -->
+		<view class="flex-between-center dui-margin-top">
+			<dui-text size="small" color="#245d54">套餐</dui-text>
+			<!-- <dui-text size="20" color="gray" suffix-icon="chevron-right" @tap="selectGoods">选择套餐</dui-text> -->
+		</view>
+		<view class="bg-white dui-padding border-radius-15 border-item mt-4" @tap="show = !show" v-if="data?.goods && data?.goods.length">
+			<view class="flex-center border-radius-15 border-item" :style="{width: '100%',height: '180rpx'}">
+				<dui-image :src="goods[goodsIndex].pic" :width="630" :height="180" />
+			</view>
+			<view class="flex-items-center mt-4">
+				<dui-tag color="white" text-color="#617773" class="border-radius-20" :style="{border: '1rpx solid #f1f2f2'}">最快45分钟</dui-tag>
+				<dui-tag color="white" text-color="#617773" class="border-radius-20 mx-2" :style="{border: '1rpx solid #f1f2f2'}">可中文沟通</dui-tag>
+			</view>
+			<view class="dui-margin-top">
+				<dui-text size="large" bold>{{ goods[goodsIndex].goods_title }}</dui-text>
+			</view>
+			<view class="mt-4">
+				<dui-text size="small" color="gray">{{ goods[goodsIndex].desc }}</dui-text>
+			</view>
+			<view class="dui-margin-top flex-items-center">
+				<dui-text bold>¥{{ goods[goodsIndex].price }}</dui-text>
+				<dui-text size="small" color="gray" class="ml-5">{{ goods[goodsIndex]?.duration }}分钟</dui-text>
+				<dui-text size="small" color="gray" class="ml-5">{{ goods[goodsIndex]?.area }}</dui-text>
+			</view>
+			<view class="flex-items-center mt-4" v-if="goods[goodsIndex]?.tags && goods[goodsIndex].tags.length">
+				<needo-tag size="mini" class="mx-2" v-for="(tag,indx) in goods[goodsIndex].tags" :key="indx">{{ tag?.title || tag }}</needo-tag>
+			</view>
+			<view class="dui-margin-top pt-5 border-t">
+				<dui-text size="20" color="gray">{{ goods[goodsIndex]?.duration }}分钟</dui-text>
+			</view>
+		</view>
+		
+		<view class="bg-white dui-padding border-radius-15 border mt-5" v-if="show">
+			<template v-if="data?.goods && data?.goods.length">
+				<view :class="['flex-items-center','p-5','border-radius-15','border',index===goodsIndex?'active-goods':'',index?'mt-5':'']" @tap="onSelectGoods(index)" v-for="(item,index) in data?.goods" :key="index">
+					<view class="flex-center">
+						<dui-image :src="item.pic" :width="40" :height="40" />
+					</view>
+					<view class="flex-1 dui-margin-x">
+						<dui-text size="small" bold>{{ item.goods_title }}</dui-text>
+						<dui-text size="small" color="gray" class="mt-3">{{ item.desc }}</dui-text>
+						<view class="flex-items-center mt-4" v-if="item?.tags && item.tags.length">
+							<needo-tag size="mini" class="mx-2" v-for="(tag,indx) in item.tags" :key="indx">{{ tag?.title || tag }}</needo-tag>
+						</view>
+					</view>
+					<view class="flex-center">
+						<dui-text size="small" bold>¥{{ item.price }}</dui-text>
+					</view>
+				</view>
+			</template>
+			<dui-empty description="暂无服务" v-else />
+		</view>
+	</view>
+	
+	<!-- <view>{{ data.user }}</view> -->
+	<view class="dui-margin-top">
+		<view class="flex-between-center">
+			<dui-text size="small" color="#245d54">地址</dui-text>
+		</view>
+		<view class="bg-white dui-padding border-radius-15 border-item mt-4">
+			<view class="border-radius-15 border flex-column-center" style="height: 200rpx;">
+				<map class="map" id="map" ref="map" :longitude="data.longitude" :latitude="data.latitude" :style="{width: '100%',height: '100%'}" v-if="data?.user && data?.user?.longitude && data?.user?.latitude" />
+				<template v-else>
+					<dui-text size="20" bold>请填写地址后会显示地图缩略图</dui-text>
+					<dui-text size="20" color="gray" class="mt-3">方便确认定位、路线和复制地址。</dui-text>
+				</template>
+			</view>
+			<view class="dui-margin-top" @click="show_address = !show_address">
+				<dui-text size="small" bold>请填写上门地址</dui-text>
+				<dui-text size="small" color="gray" class="mt-3">{{ form?.cityname || '点击填写' }}</dui-text>
+			</view>
+			<view class="mt-4 flex-items-center">
+				<dui-tag size="small" color="#e3eceb" text-color="#1f5b51" class="border-radius-20">google地图</dui-tag>
+				<dui-tag size="small" color="#e3eceb" text-color="#1f5b51" class="border-radius-20 ml-5">复制地址</dui-tag>
+			</view>
+		</view>
+		<!-- <view>{{ form }}</view> -->
+		<view class="bg-white dui-padding border-radius-15 border mt-5" v-if="show_address">
+			<view class="">
+				<dui-input v-model="cityText" :placeholder="cityText" :bordered="false" class="needo-input mt-5" />
+				<dui-textarea v-model="form.cityname" :placeholder="'请输入详细上门地址'" @blur="changeCityname" class="needo-textarea mt-5" />
+				<dui-input v-model="form.username" :bordered="false" :placeholder="'请输入联系人姓名'" @blur="changeUsername" class="needo-input mt-5" />
+				<dui-input v-model="form.contact" :bordered="false" :placeholder="'请输入联系人电话'" @blur="changeContact" class="needo-input mt-5" />
+			</view>
+		</view>
+	</view>
+	
+	<view class="dui-margin-top">
+		<view class="flex-between-center">
+			<dui-text size="small" color="#245d54">服务方式</dui-text>
+		</view>
+		<view class="bg-white dui-padding border-radius-15 border-item mt-4">
+			<view class="bg-white p-2 border-radius-40 flex-between-center mt-3" :style="{border: '1rpx solid #ebeeee'}">
+				<view class="py-4 flex-center" :style="{width: '50%',backgroundColor: index === navbarIndex ? '#367a71' : '',borderRadius: '50rpx'}" @tap="changeNavbarIndex(index)" v-for="(item,index) in navbar" :key="index">
+					<dui-text size="small" :bold="true" :color="index === navbarIndex ? 'white' : '#617773'">{{ item }}</dui-text>
+				</view>
+			</view>
+			<view class="dui-margin-top" v-if="navbarIndex === 0">
+				<view class="flex-items-center">
+					<dui-text bold>{{ navbar[navbarIndex] }}</dui-text>
+				</view>
+				<view class="flex-items-center mt-3">
+					<dui-text size="small" color="gray">已选坐席：窗边安静席·GINZA Calm Body Lab</dui-text>
+				</view>
+				<view class="dui-margin-top">
+					<dui-text size="small" bold>窗边安静席</dui-text>
+					<dui-text size="20" color="gray" class="mt-3">适合需要更安静环境或希望靠窗的位置</dui-text>
+				</view>
+				<view class="mt-4 flex-items-center">
+					<dui-tag size="small" color="#e3eceb" text-color="#1f5b51" class="border-radius-20">靠窗</dui-tag>
+					<dui-tag size="small" color="#e3eceb" text-color="#1f5b51" class="border-radius-20 ml-5">安静</dui-tag>
+				</view>
+			</view>
+			<view class="dui-margin-top" v-if="navbarIndex === 1">
+				<view class="flex-items-center">
+					<dui-text bold>{{ navbar[navbarIndex] }}</dui-text>
+				</view>
+				<view class="flex-items-center mt-3">
+					<dui-text size="small" color="gray">技师将从 {{ props.data?.address }} 出发，系统将按地址自动估算行程.</dui-text>
+				</view>
+				<view class="dui-margin-top">
+					<dui-text size="small" bold>预计路程</dui-text>
+					<dui-text size="20" color="gray" class="mt-3">{{ props.data?.duration }}分钟</dui-text>
+				</view>
+				<view class="dui-margin-top">
+					<dui-text size="small" bold>预计路费</dui-text>
+					<dui-text size="20" color="gray" class="mt-3">¥{{ props.data?.fare_amount }}</dui-text>
+				</view>
+			</view>
+		</view>
+	</view>
+	
+	<view class="dui-margin-top">
+		<view class="flex-between-center">
+			<dui-text size="small" color="#245d54">时间</dui-text>
+		</view>
+		<view class="bg-white dui-padding border-radius-15 border-item mt-4">
+			<view>
+				<dui-text size="20">预约时间</dui-text>
+			</view>
+			<view class="dui-padding border-radius-15 border-item dui-margin-top" @tap="showCalender = !showCalender">
+				<dui-text size="20">日期</dui-text>
+				<dui-text size="small" bold class="mt-3">{{ getDateTime(form.order_time || current_time) }} ({{ week }})</dui-text>
+			</view>
+			<view class="dui-margin-top flex-between-center">
+				<view class="dui-padding border-radius-15 border-item" :style="{width: '300rpx'}">
+					<dui-text size="20">时间</dui-text>
+					<dui-text bold class="mt-4">{{ data?.time || '无可约' }}</dui-text>
+					<dui-text size="20" color="gray" class="mt-4">测试店铺随时可约</dui-text>
+				</view>
+				<view class="dui-padding border-radius-15 border-item" :style="{width: '300rpx'}">
+					<dui-text size="20">人数</dui-text>
+					<dui-text bold class="mt-4">{{ form?.goods&&form?.goods.length ? form?.goods[0]?.quantity : 1 }}名</dui-text>
+					<dui-text size="20" color="gray" class="mt-4">竭诚为您服务</dui-text>
+				</view>
+			</view>
+			<view class="dui-margin-top" v-if="!data?.time">
+				<dui-text size="20" color="gray">当前日期没有最终确认后的可预约时间，请重新选择日期。</dui-text>
+			</view>
+			<view class="dui-margin-top pt-5 border-t">
+				<dui-text size="20" color="gray">{{ getDateTime(form.order_time) }} ({{ week }}) {{ getDateTime(form.order_time,'time') }} {{ form?.goods[0]?.quantity || 1 }}名</dui-text>
+			</view>
+		</view>
+	</view>
+	<!-- <view>{{ form }}</view> -->
+	<view class="dui-margin-top" v-if="data?.arters && data.arters.length">
+		<view class="flex-between-center">
+			<dui-text size="small" color="#245d54">技师</dui-text>
+		</view>
+		<view class="bg-white dui-padding border-radius-15 border-item mt-4" @tap="show_arter = !show_arter">
+			<view class="flex-items-center">
+				<view class="flex-center">
+					<dui-image :src="data?.arters[arterIndex].face" :width="70" :height="70" />
+				</view>
+				<view class="flex-1 ml-30">
+					<view class="flex-between-center">
+						<dui-text bold>{{ data?.arters[arterIndex].nickname }}</dui-text>
+						<dui-icon name="chevron-right" />
+					</view>
+					<dui-text size="small" color="gray" class="mt-3">{{ data?.arters[arterIndex].desc }}</dui-text>
+					<view class="flex-items-center mt-5">
+						<dui-icon size="small" name="star" />
+						<dui-text size="small" bold>{{ data?.arters[arterIndex]?.star || '0.0' }}</dui-text>
+						<dui-text size="small" bold class="ml-3">{{ data?.arters[arterIndex]?.comments || 0 }}评价</dui-text>
+					</view>
+					<view class="flex-items-center mt-5" v-if="data?.arters[arterIndex].tags && data?.arters[arterIndex].tags.length">
+						<dui-text size="small" color="gray" v-for="(item,index) in data?.arters[arterIndex].tags" :key="index">{{ index ? '/' : '' }}{{ item?.title || item }}</dui-text>
+					</view>
+				</view>
+			</view>
+			<view class="mt-4" v-if="data?.arters[arterIndex].tags && data?.arters[arterIndex].tags.length">
+				<view class="flex-between-center" v-if="data?.arters[arterIndex]?.rate">
+					<dui-text> </dui-text>
+					<dui-text size="small" color="gray">{{ data?.arters[arterIndex]?.rate || 0}}%接单率</dui-text>
+				</view>
+				<view class="flex-row justify-end items-center mt-3">
+					<needo-tag size="small" class="mx-2" v-for="(item,index) in data?.arters[arterIndex].tags" :key="index">{{ item?.title || item }}</needo-tag>
+				</view>
+			</view>
+		</view>
+		<view class="bg-white dui-padding border-radius-15 border mt-5" v-if="show_arter">
+			<template v-if="data?.arters && data?.arters.length">
+				<view :class="['p-5','border-radius-15','border',index===arterIndex?'active-goods':'',index?'mt-5':'']" @tap="onSelectArter(index)" v-for="(item,index) in data?.arters" :key="index">
+					<view class="flex-items-center">
+						<view class="flex-center">
+							<dui-image :src="item.face" :width="70" :height="70" />
+						</view>
+						<view class="flex-1 ml-30">
+							<view class="flex-between-center">
+								<dui-text bold>{{ item.nickname }}</dui-text>
+								<dui-icon name="chevron-right" />
+							</view>
+							<dui-text size="small" color="gray" class="mt-3">{{ item.desc }}</dui-text>
+							<view class="flex-items-center mt-5">
+								<dui-icon size="small" name="star" />
+								<dui-text size="small" bold>{{ item?.star || '0.0' }}</dui-text>
+								<dui-text size="small" bold class="ml-3">{{ item?.comments || 0 }}评价</dui-text>
+							</view>
+							<view class="flex-items-center mt-5" v-if="item.tags && item.tags.length">
+								<dui-text size="small" color="gray" v-for="(item,index) in item.tags" :key="index">{{ index ? '/' : '' }}{{ item?.title || item }}</dui-text>
+							</view>
+						</view>
+					</view>
+					<view class="mt-4" v-if="item.tags && item.tags.length">
+						<view class="flex-between-center" v-if="item?.rate">
+							<dui-text> </dui-text>
+							<dui-text size="small" color="gray">{{ item?.rate || 0}}%接单率</dui-text>
+						</view>
+						<view class="flex-row justify-end items-center mt-3">
+							<needo-tag size="small" class="mx-2" v-for="(item,index) in item.tags" :key="index">{{ item?.title || item }}</needo-tag>
+						</view>
+					</view>
+				</view>
+			</template>
+			<dui-empty description="暂无技师" v-else />
+		</view>
+	</view>
+	
+	<view class="dui-margin-top">
+		<view class="flex-between-center">
+			<dui-text size="small" color="#245d54">备注</dui-text>
+		</view>
+		<view class="bg-white dui-padding border-radius-15 border-item mt-4">
+			<view class="dui-padding border-radius-15 border-item">
+				<textarea :value="form.remark" :placeholder="'填写特殊需求：忌口、靠窗座位、门禁、停车、语言偏好等'" :style="{height: '100rpx'}"></textarea>
+			</view>
+			<view class="flex-items-center dui-margin-top">
+				<!-- <dui-tag size="small" color="#e3eceb" text-color="#1f5b51" class="border-radius-20 mr-4" v-for="(item,index) in data.arter.tags" :key="index">{{ item }}</dui-tag> -->
+			</view>
+		</view>
+	</view>
+	
+	<view class="dui-margin-top">
+		<view class="flex-between-center">
+			<dui-text size="small" color="#245d54">注意事项</dui-text>
+		</view>
+		<view class="bg-white dui-padding border-radius-15 border-item mt-4">
+			<view class="pb-30 border-b">
+				<dui-text size="small" color="gray">本店暂不接待儿童单独入店，请由成人陪同。</dui-text>
+				<dui-text size="small" color="gray" class="mt-4">迟到无联系15分钟以上会自动取消预约，已支付预付不退还。</dui-text>
+				<dui-text size="small" color="gray" class="mt-4">主提前准备停车信息。</dui-text>
+			</view>
+			<view class="dui-margin-top pb-30 border-b">
+				<dui-text size="small" bold class="mt-4">取消政策</dui-text>
+				<view class="mt-4">
+					<dui-text size="19" color="gray">如果取消本预约，会收取下述费用：</dui-text>
+					<view class="flex-between-center mt-4">
+						<dui-text size="small" color="gray">当日取消(无联系):</dui-text>
+						<dui-text size="small" bold>6800日元(1名)</dui-text>
+					</view>
+					<view class="flex-between-center mt-4">
+						<dui-text size="small" color="gray">当日取消(有联系):</dui-text>
+						<dui-text size="small" bold>3400日元(1名)</dui-text>
+					</view>
+				</view>
+			</view>
+			<view class="dui-margin-top">
+				<dui-text size="small" bold class="mt-4">NDP(NeeDoPoint)</dui-text>
+				<dui-text size="small" color="#1f5b51" bold class="mt-4">0 ~ 340NDP获得</dui-text>
+				<view class="flex-items-center mt-5">
+					<dui-text size="small" color="gray">被赋予的NDP的数量以及种类，会因为预约的条件以及商户/技师的支付情况有所变动。</dui-text>
+					<dui-text size="small" color="#1f5b51">详细请点这里</dui-text>
+					<dui-text size="small" color="gray">确认。</dui-text>
+				</view>
+			</view>
+		</view>
+	</view>
+	
+		
+	<!-- <dui-popup v-model="show" bg-color="#f8f8f8" :position="'bottom'" :closeable="true">
+		<view class="dui-margin" v-if="data?.goods && data.goods.length">
+			<view class="flex-between-center">
+				<dui-text size="small">选择服务</dui-text>
+			</view>
+			<scroll-view style="max-height: 800rpx;">
+				<needo-goods-list :selected="true" :data="data.goods" @click="onSelectGoods" />
+			</scroll-view>
+		</view>
+		<dui-empty description="暂无服务" v-else />
+	</dui-popup> -->
+	
+	<dui-popup v-model="showCalender" bg-color="#f8f8f8" :position="'bottom'" :closeable="true">
+		<view class="dui-margin-top">
+			<dui-date-time-picker 
+				title="选择日期"
+				v-model="form.order_time"
+				:mode="1|2|4|8|16"
+				confirm-btn="确认"
+				cancel-btn="取消"
+				format="YYYY-MM-DD HH:mm"
+				@confirm="onConfirm"
+				@change="onChange">
+			</dui-date-time-picker>
+		</view>
+	</dui-popup>
+</template>
+
+<script setup>
+	import { ref,PropType,computed,reactive,onMounted } from 'vue'
+	
+	const props = defineProps({
+		form: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		data: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		navbarIndex: {
+			type: Number,
+			default: 0
+		},
+		navbar: {
+			type: Array as PropType<string[]>,
+			default: () => ['到店服务','上门服务']
+		},
+		options: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const emits = defineEmits(['update:navbarIndex','change'])
+	
+	const show = ref<boolean>(false)
+	const show_address = ref<boolean>(false)
+	const show_time = ref<boolean>(false)
+	const show_arter = ref<boolean>(false)
+	const showCalender = ref<boolean>(false)
+	const goodsIndex = ref<number>(0)
+	const goods = computed<any[]>(() => props?.data?.goods || [])
+	const arterIndex = ref<number>(0)
+	const arters = computed<any[]>(() => props?.data?.arters || [])
+	const store_id = computed<number>(() => props.data?.id || 0)
+	const user_id = computed<number>(() => props.data?.user?.uid || 0)
+	const user = computed<any>(() => props.date?.user || {})
+	const current_time = computed<string>(() => {
+		const now = new Date();
+		const year = now.getFullYear();
+		const month = String(now.getMonth() + 1).padStart(2, '0'); // 月份是从0开始的，所以需要+1
+		const day = String(now.getDate()).padStart(2, '0');
+		const hours = String(now.getHours()).padStart(2, '0');
+		const minutes = String(now.getMinutes()).padStart(2, '0');
+		
+		const formattedDate = `${year}-${month}-${day} ${hours}:${minutes}`;
+
+		return formattedDate
+	})
+	const getDateTime = (time: string,type: string = 'date') => {
+		const now = new Date(time);
+		const year = now.getFullYear();
+		const month = String(now.getMonth() + 1).padStart(2, '0'); // 月份是从0开始的，所以需要+1
+		const day = String(now.getDate()).padStart(2, '0');
+		const hours = String(now.getHours()).padStart(2, '0');
+		const minutes = String(now.getMinutes()).padStart(2, '0');
+		
+		if(type === 'date'){
+			return `${year}-${month}-${day}`;
+		}
+		
+		return `${hours}:${minutes}`
+	}
+	const getWeek = (time: string) => {
+		const date = new Date(time)
+		const weekid:number = date.getDay()
+		const days = ["星期天", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+		return days[weekid]
+	}
+	const week = ref<string>(getWeek(current_time.value) || '')
+	const cityText = ref<string>('上门地址')
+	// const form = reactive<any>({mode: 1,user_id: user_id.value,store_id: store_id.value,cityname: '',goods: [{store_id: store_id.value,goods_id: 0,price: 0,quantity: 1,amount: 0}] ,order_time: '',is_fare: 0,username: '',contact: '',city: [],address: '',arter_id: 0,arter_city: [],location: '',distance: 0,duration: 0,travel_mode: 1,fare_amount: 0,remark: ''})
+	
+	// const goods = ref<any>({})
+	
+	onMounted(() => {
+		setTimeout(() => {
+			// form.user_id = parseInt(user_id.value)
+			// form.store_id = store_id.value
+			// props.form.goods[0].store_id = store_id.value
+			// form.order_time = current_time.value
+			
+			// if(props.data?.user && props.data?.user?.uid){
+			// 	form.username = props.data.user?.nickname || props.data.user?.realname || props.data.user?.mobile || props.data.user?.email || ''
+			// 	form.contact = props.data.user?.mobile || ''
+			// 	form.city = [props.data.user?.province_id || 0,props.data.user?.city_id || 0,props.data.user?.district_id || 0]
+			// 	form.cityname = props.data.user?.city_name || ''
+			// 	form.address = props.data.user?.address || ''
+			// 	if(props.data?.user?.longitude){
+			// 		form.longitude = props.data?.user?.longitude
+			// 	}
+			// 	if(props.data?.user?.latitude){
+			// 		form.latitude = props.data?.user?.latitude
+			// 	}
+			// }
+			
+			// if(props.data?.arters && props.data?.arters.length){
+			// 	form.arter_id = props.data?.arters[0].user_id
+			// 	form.arter_city = [props.data?.arters[0].province_id || 0,props.data?.arters[0].city_id || 0,props.data?.arters[0].district_id || 0]
+			// 	form.location = props.data?.arters[0].address
+			// }
+			
+			// emits('change',form)
+		},500)
+	})
+	
+	const changeNavbarIndex = (index:number) => {
+		props.form.mode = index ? 2 : 1
+		emits('update:navbarIndex',index)
+	}
+	
+	const selectGoods = () => {
+		show.value = true
+	}
+	
+	const onSelectGoods = (index:number) => {
+		goodsIndex.value = index
+		// console.log('select goods: ',item)
+		props.form.goods[0].goods_id = goods.value[goodsIndex.value].id
+		props.form.goods[0].price = goods.value[goodsIndex.value].price
+		props.form.goods[0].amount = goods.value[goodsIndex.value].price
+		
+		// emits('change',form)
+		setTimeout(() => {
+			show.value = false
+		},200)
+	}
+	
+	const onSelectArter = (index: number) => {
+		arterIndex.value = index
+		props.form.arter_id = props.data?.arters[index].user_id
+		props.form.arter_city = [props.data?.arters[index].province_id,props.data?.arters[index].city_id,props.data?.arters[index].district_id]
+		props.form.location = props.data?.arters[index].address
+		
+		// emits('change',form)
+		
+		setTimeout(() => {
+			show_arter.value = false
+		},200)
+	}
+	
+	const onAddress = () => {}
+	
+	const onConfirm = (value: string) => {
+		// console.log('onConfirm', value)
+		week.value = getWeek(value)
+		
+		// emits('change',form)
+	}
+	const onChange = (value: string) => {
+		// console.log('onChange', value)
+		week.value = getWeek(value)
+	}
+	
+	const changeCityname = (val:string) => {
+		console.log('change city: ',val)
+		// emits('on-location',val)
+		// emits('change',form)
+	}
+	
+	const changeUsername = (val: string) => {
+		console.log('change username: ',val)
+		// emits('change',form)
+	}
+	
+	const changeContact = (val: string) => {
+		console.log('change contact: ',val)
+		// emits('change',form)
+	}
+</script>
+
+<style scoped>
+	.border-item{
+		border: 1rpx solid #eaedec;
+	}
+	.active-goods{
+		background-color: #e3eceb;
+	}
+</style>

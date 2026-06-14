@@ -1,0 +1,39 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :is-navbar="false" :back="false" :options="options">
+		<template #fixed>
+			<needo-navbar :title="title" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 220rpx;">
+			<needo-setting-list :data="data" @click="onClick" />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	
+	const tabbar = inject('tabbar')
+	const options = inject('options')
+	
+	const title = ref<string>('UI切换')
+	const table = ref<string>('setting')
+	const id = ref<number>(0)
+	const data = ref<any[]>([
+		{type: 'radio',label: '可选项',value: 5,multiple: false,children: [
+			{label: '日本语',key:'',desc: 'Jepanese',value: 1,placeholder: '',icon: ''},
+			{label: 'English',key:'',desc: 'English',value: 2,placeholder: '',icon: ''},
+			{label: '韩语',key:'',desc: 'Korean',value: 3,placeholder: '',icon: ''},
+			{label: '繁中',key:'',desc: '繁体中文',value: 4,placeholder: '',icon: ''},
+			{label: '简中',key:'',desc: '简体中文',value: 5,placeholder: '',icon: ''},
+		]}
+	])
+	
+	const onClick = (value:number) => {
+		data.value[0].value = value
+	}
+</script>
+
+<style>
+
+</style>

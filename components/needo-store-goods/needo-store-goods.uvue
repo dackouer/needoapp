@@ -1,0 +1,52 @@
+<template>
+	<view class="dui-margin-top">
+		<view v-if="carousel && carousel.children && carousel.children.length">
+			<dui-swiper :data="swiper" />
+		</view>
+		
+		<view class="" v-if="data && data.length">
+			<needo-goods-list :data="data" @click="onGoods" />
+		</view>
+		<dui-empty :description="description" v-else />
+	</view>
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		description: {
+			type: String,
+			default: ''
+		},
+		carousel: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+	
+	const emits = defineEmits(['click'])
+	
+	const swiper = computed<any[]>(() => () => {
+		const items: any[] = []
+		if(props.carousel && props.carousel.children && props.carousel.children.length){
+			props.carousel.children.forEach((item:any) => {
+				items.push({title: '',img: item})
+			})
+		}
+		
+		return items;
+	})
+	
+	const onGoods = (item:any) => {
+		emits('click',item)
+	}
+</script>
+
+<style>
+
+</style>

@@ -1,0 +1,13 @@
+
+import { MeasureUtils} from '@kit.ArkUI'
+// import { UTSHarmony } from '@dcloudio/uni-runtime';
+// import {UTSHarmony} from '@dcloudio/uni-runtime';
+
+export function measureTextSize(textContent: string, fontSize: number):number {
+	const uiContextMeasure: MeasureUtils = new MeasureUtils()
+	const textWidth : SizeOptions = uiContextMeasure.measureTextSize({
+	    textContent,
+	    fontSize: `${fontSize}px`
+	  } as any)
+	return textWidth.width as number //uni.rpx2px(textWidth.width as number) //UTSHarmony.devicePX2px(textWidth.width) as number
+}

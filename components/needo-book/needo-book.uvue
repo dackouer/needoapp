@@ -1,0 +1,59 @@
+<template>
+	<view>
+		<view v-if="lists && lists.length">
+			<view class="flex-items-center mt-45" v-for="(item,index) in lists" :key="index">
+				<dui-icon :name="item.icon" color="#265c52" :style="{padding: '15rpx',borderRadius: '30rpx',backgroundColor: '#dce7e5'}" />
+				<dui-text size="small" class="mx-4" color="#163730" bold>{{ item.label }}</dui-text>
+			</view>
+		</view>
+		
+		<view class="dui-margin-top flex-center">
+			<dui-input :placeholder="'已封锁联络人统一在这里在解除或继续保留'" :style="{borderRadius: '50rpx'}">
+				<template #label>
+					<dui-text>黑名单管理</dui-text>
+				</template>
+			</dui-input>
+		</view>
+		
+		<view v-if="data && data.length">
+			<view class="py-30 border-b" v-for="(item,index) in data" :key="index">
+				<view>
+					<dui-text>{{ item.title }}</dui-text>
+				</view>
+				<view class="mt-4" v-if="item.children && item.children.length">
+					<view class="flex-items-center" v-for="(itm,indx) in item.children" :key="indx">
+						<view class="flex-center">
+							<dui-image :src="itm.face" :width="40" :height="40" mode="widthFix" />
+						</view>
+						<view class="flex-1 dui-margin-x">
+							<dui-text size="small" color="#163630" bold>{{ itm.nickname }}</dui-text>
+							<dui-text size="small" color="#697e7a" class="mt-3">{{ itm.msg }}</dui-text>
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref } from 'vue'
+	
+	const props = defineProps({
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+	
+	const lists = ref<any[]>([
+		{label: '新的朋友',value: 3,icon: 'user'},
+		{label: '群聊',value: 0,icon: 'user'},
+		{label: '标签',value: 0,icon: 'user'},
+		{label: '服务号',value: 0,icon: 'user'},
+	])
+</script>
+
+<style>
+
+</style>

@@ -1,0 +1,41 @@
+<template>
+	<view class="bg-white dui-padding-x py-60 dui-margin-top border-radius-15 flex-column-center" :style="{border: '1rpx solid #eaedec'}">
+		<dui-icon name="location" color="#35665e" :style="{padding: '25rpx',backgroundColor: '#dde5e4',borderRadius:'40rpx'}" />
+		<dui-text bold class="mt-5">{{ title }}</dui-text>
+		<dui-text size="small" color="gray" class="mt-5" style="text-align: center;line-height: 35rpx;" v-if="desc">{{ desc }}</dui-text>
+		<dui-button size="small" class="mt-8" color="white" :style="{backgroundColor: '#367a71',borderRadius: '40rpx'}" @click="add" v-if="isButton">{{ btnText }}</dui-button>
+	</view>
+</template>
+
+<script setup>
+	import { ref } from 'vue'
+	
+	const props = defineProps({
+		title: {
+			type: String,
+			default: ''
+		},
+		desc: {
+			type: String,
+			default: ''
+		},
+		isButton: {
+			type: Boolean,
+			default: true
+		},
+		btnText: {
+			type: String,
+			default: '发表动态'
+		}
+	})
+	
+	const emits = defineEmits(['add'])
+	
+	const add = () => {
+		emits('add')
+	}
+</script>
+
+<style>
+
+</style>

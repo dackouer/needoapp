@@ -1,0 +1,86 @@
+{
+	"id": "dack-ui",
+	"displayName": "DackUI 基于uniappx 的UI框架【支持APP 鸿蒙 小程序 H5】",
+	"version": "1.0.20",
+	"description": "DackUI 框架基于 uniappx setup 模式开发，支持Android，iOS，鸿蒙next，微信小程序和H5，免费开源",
+	"keywords": ["dack-ui","鸿蒙","uni-app x","ui"],
+	// "repository": "https://gitee.com/dackui/dack-ui",
+    // ......
+    "engines": { // HBuilderX/cli 最低兼容版本
+        "HBuilderX": "^3.1.0",
+        "uni-app": "^4.1.0", // 新增，支持的uni-app 版本
+        "uni-app-x": "^4.2.0" // 新增，支持的uni-app x版本
+    },
+    "dcloudext": {
+        // ......
+        "darkmode":"x", // 新增，暗黑模式
+        "i18n":"√", // 新增，多语言
+        "widescreen":"√" // 新增，宽屏模式
+    },
+    "uni_modules": {
+        // ......
+        "platforms": { // 平台兼容性废弃原y(Yes)、n(No)、u(Unknow)的规范，调整为: √ 表示支持；x 表示不支持；- 表示不确定；默认为 -
+            "cloud": {
+                "tcb": "√",
+                "aliyun": "√",
+                "alipay": "x"
+            },
+            "client": { // 前端平台兼容性下增加“uni-app”、“uni-app-x”两个节点，兼容性数据分别放在两个节点下
+                "uni-app": { // uni-app
+                    "vue": { // 调整，改为全小写
+                        "vue2": "-",
+                        "vue3": "-"
+                    },
+                    "web": { // 新增，移除了之前的“H5-mobile”和“H5-pc”
+                        "safari": "-",
+                        "chrome": "-"
+                    },
+                    "app": { // 调整，改为全小写
+                        "vue": "-", // 调整，去掉app-前缀
+                        "nvue": "-", // 调整，去掉app-前缀
+                        "android": {
+                            "minVersion": "5.0",
+                            "extVersion": "1.1.0" // 新增，支持此平台的插件版本
+                        },
+                        "ios": "-",
+                        "harmony": "-"
+                    },
+                    "mp": { // 小程序：调整，键由中文改为英文，全小写
+                        "weixin": "-",
+                        "alipay": "-",
+                        "toutiao": "-",
+                        "baidu": "-",
+                        "kuaishou": "-",
+                        "jd": "-",
+                        "harmony": "-",
+                        "qq": "-",
+                        "lark": "-"
+                    },
+                    "quickapp": { // 快应用：调整，键由中文改为英文，全小写
+                        "huawei": "-",
+                        "union": "-"
+                    }
+                },
+                "uni-app-x": { // uni-app x
+                    "web": {  // 新增，移除了之前的“H5-mobile”和“H5-pc”
+                        "safari": "-",
+                        "chrome": "-"
+                    },
+                    "app": { // 调整，改为全小写
+                        "android": {
+                            "minVersion": "5.0",
+                            "extVersion": "1.1.0" // 新增，支持此平台的插件版本
+                        },
+                        "ios": "-",
+                        "harmony": "-"
+                    },
+                    "mp": { // 小程序：调整，键由中文改为英文，全小写
+                        "weixin": "-"
+                    }
+                }
+
+            }
+        }
+    }
+}
+

@@ -1,0 +1,170 @@
+<template>
+	<view class="dui-page" :style="{backgroundColor: page_bg_color}">
+		<!-- dui-page-loading -->
+		<dui-page-loading class="absolute-screen zindex-10" v-if="isLoading" />
+		
+		<template v-else>
+			<view class="page-fixed-top">
+				<slot name="fixed" />
+			</view>
+			
+			<!-- dui-page-bg-img -->
+			<dui-page-bg-img :bg-img="page_bg_img" class="absolute-screen zindex-1" v-if="page_bg_img" />
+			
+			<!-- dui-page-popup -->
+			<dui-page-popup class="absolute-screen zindex-10" v-if="$slots.popup">
+				<template #popup><slot name="popup"></slot></template>
+			</dui-page-popup>
+			
+			<!-- dui-page-mainbody -->
+			<view class="dui-page-mainbody absolute-screen zindex-2">
+				<template v-if="customHeader">
+					<dui-navbar :title="title" :safeAreaInsetTop="true" :leftArrow="back" :zIndex="8" :titleMaxLength="header_max_length" :placeholder="!fullPage && header_is_fixed" :fixed="header_is_fixed" :color="header_text_color" :bg-color="header_bg_color" @back="onBack" @click-left="onClickLeft" v-if="isNavbar">
+						<template #capsule><slot name="capsule"></slot></template>
+						<template #left><slot name="left"></slot></template>
+						<template #right><slot name="right"></slot></template>
+						<template #title><slot name="title"></slot></template>
+						<template #extra><slot name="extra"></slot></template>
+					</dui-navbar>
+				</template>
+				
+				<view class="dui-page-scroll zindex-7">
+					<dui-page-body :refresher="refresher" @scroll="onScroll" @refresherpulling="onRefresherpulling" @refresherrefresh="onRefresherrefresh" @refresherrestore="onRefresherrestore" @refresherabort="onRefresherabort">
+						<template #default><slot></slot></template>
+					</dui-page-body>
+				</view>
+				
+				<view class="dui-footer zindex-8" :style="{backgroundColor: tabbar_bg_color}" v-if="customFooter">
+					<slot name="footer" v-if="$slots.footer"></slot>
+					<template v-else-if="isTabbar && tabbar && tabbar.length">
+						<dui-page-tabbar :current-index="tabbarIndex" :data="tabbar" :options="options" @change="changeTabbar"></dui-page-tabbar>
+					</template>
+					
+					<view :style="{height: page_iphone_bottom,backgroundColor: tabbar_bg_color}"></view>
+				</view>
+			</view>
+		</template>
+	</view>
+</template>
+
+<script setup lang="uts">
+	import { ref,watch,provide,computed } from 'vue'
+	import { PageOptions, PageProps } from './types/index.uts'
+	import { getOptions } from '../../libs/index.uts'
+	
+	import DuiPageBgImg from './lib/dui-page-bg-img.uvue'
+	import DuiPageLoading from './lib/dui-page-loading.uvue'
+	import DuiPagePopup from './lib/dui-page-popup.uvue'
+	import DuiPageBody from './lib/dui-page-body.uvue'
+	import DuiPageTabbar from './lib/dui-page-tabbar.uvue'
+	
+	const name = 'dui-page'
+	const props = withDefaults(defineProps<PageProps>(),{
+		title: '',
+		isLoading: false,
+		refresher: false,
+		fullPage: false,
+		customHeader: true,
+		customFooter: false,
+		isNavbar: true,
+		back: true,
+		isTabbar: false,
+		tabbarIndex: 0,
+		tabbar: () => [],
+		options: ({} as PageOptions)
+	})
+	
+	const emits = defineEmits(['scroll','refresherpulling','refresh','refresherrestore','refresherabort'])
+	
+	provide('DuiPage',{props})
+	
+	// const is_refresher = ref<boolean>(props.refresher || false)
+	const page_iphone_bottom = computed<string>(() => getOptions(props.options,'page_iphone_bottom','40rpx'))
+	const page_bg_img = computed<string | string[]>(() => props.options?.page_bg_img || '')
+	const page_bg_color = computed<string | string[]>(() => props.options?.page_bg_color || '#F8F8F8')
+	const header_text_color = computed<string>(() => props.options?.header_text_color || '')
+	const header_bg_color = computed<string>(() => props.options?.header_bg_color || 'transparent')
+	const header_max_length = computed<number>(() => props.options?.header_max_length || 0)
+	const header_is_placeholder = computed<boolean>(() => getOptions(props.options,'header_is_placeholder',false,'boolean'))
+	const header_is_fixed = computed<boolean>(() => getOptions(props.options,'header_is_fixed',true,'boolean'))
+	const tabbar_is_bulge = computed<boolean>(() => props.options?.tabbar_is_bulge || false)
+	const tabbar_bg_color = computed<string>(() => (!tabbar_is_bulge.value && props.options?.tabbar_bg_color) ? props.options.tabbar_bg_color : (props.isTabbar&&props.tabbar&&props.tabbar.length ? '#F2F2F2' : 'transparent'))
+	
+	// watch(() => props.refresher,(newVal:boolean,oldVal: boolean) => {
+	// 	console.log('is_refresher change from ' + (oldVal ? 'true' : 'false') + ' to ' + (newVal ? 'true' : 'false'))
+	// })
+	
+	const onBack = () => {
+		uni.navigateBack({delta: 1})
+	}
+	
+	// 点击导航栏左侧元素
+	const onClickLeft = () => {
+		
+	}
+	
+	// changeTabbar
+	const changeTabbar = (index: number) => {
+		const url:string = props.tabbar[index].src
+		console.log('url: ' + url)
+		if(url){
+			uni.navigateTo({
+				url,
+				fail: () => {
+					uni.switchTab({
+						url,
+						fail: (e:any) => {
+							console.log('navigate fail: ',e)
+						}
+					})
+				}
+			})
+		}
+	}
+	
+	const onScroll = (e:UniScrollEvent) => {
+		emits('scroll',e)
+	}
+	
+	// 下拉刷新控件被下拉
+	const onRefresherpulling = (e:UniRefresherEvent) => {
+		// console.log('下拉刷新控件被下拉')
+		
+		emits('refresherpulling',e)
+	}
+	
+	// 下拉刷新被触发
+	const onRefresherrefresh = (e:UniRefresherEvent) => {
+		// console.log('下拉刷新被触发')
+		emits('refresh',e)
+	}
+	
+	// 下拉刷新被复位
+	const onRefresherrestore = (e:UniRefresherEvent) => {
+		// console.log('下拉刷新被复位')
+		emits('refresherrestore',e)
+	}
+	
+	// 下拉刷新被中止
+	const onRefresherabort = (e:UniRefresherEvent) => {
+		// console.log('下拉刷新被中止')
+		emits('refresherabort',e)
+	}
+</script>
+
+<style scoped>
+	.dui-page{width: 100%;height: 100%;display: flex;flex-direction: column;position: relative;overflow: hidden;}
+	.dui-page-mainbody{display: flex;flex-direction: column;}
+	.dui-page-scroll{width: 100%;flex: 1;display: flex;flex-direction: column;}
+	.page-fixed-top{width: 100%;position: absolute;top: 0;left: 0;margin-top: 100rpx;z-index: 20;}
+	.dui-footer{width: 100%;position: fixed;bottom: 0;left: 0;}
+	
+	.absolute-screen{width: 100%;height: 100%;position: absolute;top: 0;left: 0;}
+	.zindex-1{z-index: 1;}
+	.zindex-2{z-index: 2;}
+	.zindex-3{z-index: 3;}
+	.zindex-7{z-index: 7;}
+	.zindex-8{z-index: 8;}
+	.zindex-9{z-index: 9;}
+	.zindex-10{z-index: 10;}
+</style>

@@ -1,0 +1,36 @@
+<template>
+	<dui-tag :size="size" :color="color" :text-color="textColor" :radius="radius">
+		<slot>{{ title }}</slot>
+	</dui-tag>
+</template>
+
+<script setup>
+	import { ref } from 'vue'
+	
+	const props = defineProps({
+		title: {
+			type: String,
+			default: ''
+		},
+		size: {
+			type: String,
+			default: 'mini'
+		},
+		color: {
+			type: String,
+			default: '#e3eceb'
+		},
+		textColor: {
+			type: String,
+			default: '#1f5b51'
+		},
+		radius: {
+			type: [String,Number],
+			default: '30'
+		}
+	})
+</script>
+
+<style>
+
+</style>

@@ -1,0 +1,59 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :is-navbar="false" :back="false" :options="options">
+		<template #fixed>
+			<needo-navbar type="schedule" :user="data" />
+		</template>
+		
+		<view style="margin-top: 240rpx;">
+			<view v-if="uid && data && data.user_id">
+				<needo-arter-schedule :data="data" />
+			</view>
+			<dui-empty :description="description" v-else />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	import { onLoad } from '@dcloudio/uni-app'
+	import http from '@/custom/http.uts'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('技师日程')
+	const table = ref<string>('store_user')
+	const description = ref<string>('数据不存在或已被删除')
+	const user = ref<any>({})
+	const uid = ref<number>(20995990)
+	const data = ref<any>({})
+	
+	onLoad(async (options:any) => {
+		uid.value = options?.id || options?.user_id || 20995990
+	})
+	
+	onMounted(async () => {
+		await init()
+	})
+	
+	const init = async () => {
+		await getUserData()
+	}
+	
+	const getUserData = async () => {
+		if(uid.value){
+			const res:any = await http.table(table.value).get('arter',{arter_id: uid.value,type: 'app'})
+			if(res.code === 0){
+				data.value = res.data
+			}else{
+				description.value = res.msg
+			}
+		}
+	}
+	
+</script>
+
+<style>
+
+</style>

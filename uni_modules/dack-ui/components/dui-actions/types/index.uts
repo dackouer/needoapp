@@ -1,0 +1,22 @@
+export interface ActionProp{
+	
+}
+
+export interface ActionOptions{
+	type : string,
+	label ?: string,
+	prop ?: string,
+	value ?: any,
+	width ?: number,
+	prefix ?: string,
+	suffix ?: string,
+	prefixIcon ?: string,
+	suffixIcon ?: string,
+	placeholder ?: string,
+	readonly ?: boolean,
+	required ?: boolean,
+	message ?: string,
+	rules ?: any[],
+	attrs ?: any,
+	children ?: any[],
+}

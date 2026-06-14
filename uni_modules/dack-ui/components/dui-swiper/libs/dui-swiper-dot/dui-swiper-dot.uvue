@@ -1,0 +1,98 @@
+<template>
+	<text v-if="type == 'fraction'" class="l-swiper-dot" :class="'l-swiper-dot__' + type" :style="[styles]">
+		{{currentIndex}}/{{totalSlides}}
+	</text>
+	<text v-else-if="type == 'title'" class="l-swiper-dot" :class="'l-swiper-dot__' + type" :style="[styles]">
+		{{currentIndex}}/{{totalSlides}}
+		{{currentSlideTitle}}
+	</text>
+	<view v-else class="l-swiper-dot" :class="'l-swiper-dot__' + type">
+		<text
+			class="l-swiper-dot__item" 
+			:class="{
+				'l-swiper-dot__item--active': index == current
+			}"
+			:style="[styles,  index == current && activeColor != null ? { 
+				'background': activeColor
+			}: {}]"
+			v-for="(_, index) in totalSlides" :key="index">
+			<template v-if="type == 'index'">
+				{{ index + 1}}
+			</template>
+		</text>
+	</view>
+</template>
+<script lang="uts" setup>
+	/**
+	 * SwiperDot 轮播图指示器组件
+	 * @description 用于轮播图(Swiper)的多种样式指示器，支持多种显示模式
+	 * <br>插件类型：LSwiperDotComponentPublicInstance 
+	 * @tutorial https://ext.dcloud.net.cn/plugin?name=lime-swiper-dot
+	 * 
+	 * @property {'dot' | 'dot-bar' | 'index' | 'title' | 'fraction'} type 指示器类型（默认："dot"）
+	 * @value dot
+	 * @value dot-bar
+	 * @value index
+	 * @value title
+	 * @value fraction
+	 * @property {number} total 总项目数（必填）
+	 * @property {number} current 当前激活项索引（从0开始）
+	 * @property {string} field 标题字段名（type="title"时必填）
+	 * @property {any[]} list 数据源数组（type="title"时必填）
+	 * @property {string} color 全局文本颜色
+	 * @property {string} activeColor 激活状态颜色
+	 * @property {string} inactiveColor 未激活状态颜色
+	 * @property {string} fontSize 文字字号
+	 */
+	
+	import { SwiperDotProps } from './types/index.uts'
+	
+	const props = withDefaults(defineProps<SwiperDotProps>(), {
+		type: 'dot',
+		total: 0,
+		current: 0,
+		field: 'title'
+	})
+	
+	
+	const totalSlides = computed(():number => {
+		// #ifdef APP
+		return props.list?.length ?? props.total
+		// #endif
+		// #ifndef APP
+		return props.list?.length || props.total
+		// #endif
+	});
+	const currentIndex = computed(():number => props.current + 1);
+	const currentSlideTitle = computed(():string => {
+		if(props.list == null || props.list!.length <= props.current) return ''
+		const slide = props.list![props.current]
+		if(typeof slide == 'string') return `${slide}`
+		if(typeof slide == 'object') {
+			const fieldValue = (slide as UTSJSONObject)[props.field]
+			if(fieldValue == null) return ''
+			 return `${fieldValue}`
+		}
+		return ''
+	}); 
+	
+	const styles = computed(():Map<string, any>=>{
+		const style = new Map<string, any>()
+		
+		if(props.color != null) {
+			style.set('color', props.color!)
+		}
+		if(props.inactiveColor != null) {
+			style.set('background', props.inactiveColor!)
+		}
+		if(props.fontSize != null) {
+			style.set('font-size', props.fontSize!)
+		}
+		return style
+	})
+	
+	
+</script>
+<style lang="scss">
+	@import './css/index.scss';
+</style>

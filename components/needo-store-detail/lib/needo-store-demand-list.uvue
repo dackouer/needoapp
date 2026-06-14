@@ -1,0 +1,23 @@
+<template>
+	<view v-if="data && data.length">
+		<view class="dui-margin-top" v-for="(item,index) in data" :key="index">
+			needo-store-demand-list
+		</view>
+	</view>
+	<dui-empty description="暂无情报" v-else />
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+</script>
+
+<style>
+
+</style>

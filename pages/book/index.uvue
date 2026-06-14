@@ -1,0 +1,57 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :customFooter="true" :tabbar-index="4" :is-tabbar="true" :tabbar="tabbar" :options="options">
+		<template #fixed>
+			<needo-user :user="user" :remark="remark" :options="options" />
+		</template>
+		<view class="dui-margin-x" style="margin-top: 350rpx;">
+			<needo-book :data="data" />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,onMounted } from 'vue'
+	import http from '@/custom/http'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const tabbar = inject('tabbar')
+	const options = inject('options')
+	
+	const title = ref<string>('通讯录')
+	const remark = ref<string>('偏好在预约前先确认时间、语言和付款方式,日常...')
+	const user = ref<any>({uid: 0,nickname: '',face: ''})
+	const data = ref<any[]>([
+		{id: 1,title: 'A',children: [{uid: 120,nickname: 'Amy Chen',face: '/static/avatar.jpg',msg: '有空一起做护理'}]},
+		{id: 2,title: 'B',children: [{uid: 121,nickname: 'Brian Lee',face: '/static/avatar.jpg',msg: '周末再约'}]},
+		{id: 3,title: 'C',children: [{uid: 122,nickname: '陈可可',face: '/static/avatar.jpg',msg: '好用的服务都会记下来'}]},
+		{id: 4,title: 'D',children: [{uid: 123,nickname: '大辅',face: '/static/avatar.jpg',msg: '有需要直接喊我'}]},
+		{id: 5,title: 'E',children: [{uid: 124,nickname: 'KSDf',face: '/static/avatar.jpg',msg: '下次约到再发你'}]},
+		{id: 6,title: 'F',children: [{uid: 125,nickname: 'Fiona Wang',face: '/static/avatar.jpg',msg: '有新店告诉我'}]},
+		{id: 7,title: 'G',children: [{uid: 126,nickname: '最近预约门市',face: '/static/avatar.jpg',msg: '营业中，讯息一般5分钟内回复'}]},
+		{id: 8,title: 'H',children: [{uid: 127,nickname: '今日预约担当',face: '/static/avatar.jpg',msg: '有空档会第一时间回复'}]},
+		{id: 9,title: 'I',children: [{uid: 128,nickname: 'NeeDo客服',face: '/static/avatar.jpg',msg: '售后和平台协助都可以直接说'}]},
+		{id: 10,title: 'J',children: [{uid: 129,nickname: '售后顾问',face: '/static/avatar.jpg',msg: '有问题可以直接回我'}]},
+	])
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		if(!user.value.face){
+			user.value.face = '/static/avatar.jpg'
+		}
+		
+		if(!user.value || !user.value.uid){
+			return navigate('/pages/login/index')
+		}else{
+			await init()
+		}
+	})
+	
+	const init = async () => {
+		
+	}
+</script>
+
+<style>
+
+</style>

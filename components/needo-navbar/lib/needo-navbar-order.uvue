@@ -1,0 +1,46 @@
+<template>
+	<view class="dui-margin-x dui-padding bg-white border-radius-lb-15 border-radius-rb-15">
+		<view class="flex-items-center">
+			<view class="flex-center" @tap="navigate('back')">
+				<dui-image :src="user.face" :width="35" :height="35" />
+			</view>
+			<view class="flex-1 dui-margin-x px-5 py-2 border border-radius-60 flex-items-center">
+				<dui-icon size="small" name="location" color="#1f5b51" :style="{width: '50rpx',height: '50rpx',lineHeight: '50rpx',backgroundColor: '#e1eae9',borderRadius: '25rpx'}" />
+				<view class="flex-1 dui-margin-x">
+					<dui-text size="small">当前服务区域</dui-text>
+					<dui-text size="small" :ellipsis="true" class="mt-2">湖南省/长沙市/天心区</dui-text>
+				</view>
+				<dui-icon color="#627874" name="chevron-right" />
+			</view>
+			<view>
+				<dui-icon name="setting" color="#163630" :style="{width: '70rpx',height: '70rpx',lineHeight: '70rpx',borderRadius: '35rpx',border: '1rpx solid #dee2e2'}" @tap="navigate('/pages/setting/index')" />
+			</view>
+		</view>
+		<view class="dui-margin-top">
+			<dui-search v-model="keyword" :placeholder="placeholder" bg-color="white" radius="50" />
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,PropType,inject } from 'vue'
+	
+	const navigate = inject('navigate')
+	
+	const props = defineProps({
+		placeholder: {
+			type: String,
+			default: ''
+		},
+		user: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const keyword = ref<string>('')
+</script>
+
+<style>
+
+</style>

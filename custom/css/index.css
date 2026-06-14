@@ -1,0 +1,80 @@
+.bg-needo{background-color: #367a71;}
+.bg-needo-light{background-color: #e0eae9;}
+.bg-needo-light1{background-color: #f0f6f5;}
+
+.text-intro{line-height: 40rpx;}
+
+.needo-btn-primary{
+	color: #FFFFFF !important;
+	background-color: #367a71;
+}
+
+.needo-input{
+	border: 1rpx solid #eaeded;
+	border-radius: 50rpx;
+}
+.needo-textarea{
+	border: 1rpx solid #eaeded;
+	border-radius: 30rpx;
+	height: 200rpx;
+}
+
+.needo-form-text-color{
+	color: #617773;
+	font-weight: 600;
+}
+
+.needo-navbar{
+	padding: 30rpx;
+	background-color: white;
+	border-radius: 0 0 15rpx 15rpx;
+}
+
+.needo-input{
+	height: 80rpx;
+	line-height: 80rpx;
+	background-color: white;
+	border: 1px solid #e9ecec;
+}
+.needo-input-round{
+	height: 80rpx;
+	line-height: 80rpx;
+	background-color: white;
+	border: 1px solid #e9ecec;
+	border-radius: 40rpx;
+}
+
+.close-icon{
+	width:70rpx;
+	height:70rpx;
+	line-height:70rpx;
+	color: #163630;
+	border: 1rpx solid #eff1f1;
+	border-radius: 35rpx;
+	background-color: white;
+}
+
+.navbar-icon{
+	width:70rpx;
+	height:70rpx;
+	line-height:70rpx;
+	color: #163630;
+	border: 1rpx solid #eff1f1;
+	border-radius: 35rpx;
+	background-color: white;
+}
+
+.needo-button{
+	color: white !important;
+	background-color: #163630;
+}
+
+.border{
+	border: 1rpx solid #ebeeed;
+}
+.border-t{
+	border-top: 1rpx solid #ebeeed;
+}
+.border-b{
+	border-bottom: 1rpx solid #ebeeed;
+}

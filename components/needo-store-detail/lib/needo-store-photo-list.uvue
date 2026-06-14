@@ -1,0 +1,31 @@
+<template>
+	<view v-if="data && data.length">
+		<view class="">
+			<dui-text>店铺照片墙</dui-text>
+		</view>
+		<view class="dui-margin-top" v-for="(item,index) in data" :key="index">
+			<view class="flex-center border-radius-15">
+				<dui-image :src="item.pic" :width="690" :height="300" />
+			</view>
+			<view class="flex-items-center dui-margin-top" v-if="item.content">
+				<dui-text size="small">{{ item.content }}</dui-text>
+			</view>
+		</view>
+	</view>
+	<dui-empty description="暂无照片" v-else />
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+</script>
+
+<style>
+
+</style>

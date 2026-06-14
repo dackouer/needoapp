@@ -1,0 +1,60 @@
+<template>
+	<!-- #ifdef APP -->
+	<scroll-view class="l-config-provider" :class="themeClass" :style="themeStyle">
+		<slot />
+	</scroll-view>
+	<!-- #endif -->
+	<!-- #ifndef APP -->
+	<view class="l-config-provider" :class="themeClass" :style="themeStyle">
+		<slot />
+	</view>
+	<!-- #endif -->
+</template>
+
+<script lang="uts" setup>
+	/**
+	 * ConfigProvider LimeUi 全局配置
+	 * @description 用于管理多个折叠面板的展开状态，支持手风琴模式和卡片风格
+	 * <br> 插件类型：LConfigProviderComponentPublicInstance 
+	 * @tutorial https://ext.dcloud.net.cn/plugin?name=lime-config-provider
+	 * 
+	 * @property {string} theme 主题风格，设置为 dark 来开启深色模式，全局生效
+	 * @property {UTSJSONObject} themeVars 自定义主题变量
+	 * @property {string|UTSJSONObject} lStyle 自定义节点样式
+	 * @property {string} lClass 自定义节点class name
+	 */
+	import { ConfigProviderProps } from './types/index.uts'
+	import { objToCss } from '@/uni_modules/dack-ui/libs/utils/objToCss'
+	import { mapThemeVarsToCSSVars } from './utils/index.uts'
+	import { getThemeTokens } from './utils/theme'
+	const props = withDefaults(defineProps<ConfigProviderProps>(), {
+		theme: 'light',
+		themeVars: {},
+		lStyle: '',
+		lClass: ''
+	})
+
+	const themeClass = computed(() : string => {
+		return `l-theme-${props.theme} ${props.lClass}`
+	})
+
+	const themeStyle = computed(() : string => {
+		const styleObj = mapThemeVarsToCSSVars(props.themeVars)
+		const lStyle = `${typeof props.lStyle == 'string' ? props.lStyle : objToCss(props.lStyle as UTSJSONObject)}`;
+		return styleObj != null ? `${objToCss(styleObj)}${lStyle}` : lStyle
+	})
+
+	
+	const themeConfig = computed(() : UTSJSONObject => {
+		const themeVars = getThemeTokens(props.theme, props.themeVars)
+		return themeVars
+	});
+	provide('limeConfigProviderThemeVars', themeConfig)
+	provide('limeConfigProviderTheme', computed(()=> props.theme))
+	// #ifdef APP
+	// #endif
+</script>
+
+<style lang="scss">
+	@import './css/index.scss';
+</style>

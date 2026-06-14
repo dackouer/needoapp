@@ -1,0 +1,128 @@
+<script setup lang="uts">
+	// #ifdef APP-ANDROID || APP-HARMONY
+	let firstBackTime = 0
+	// #endif
+
+	onLaunch(() => {
+		console.log('App Launch')
+	})
+
+	onAppShow(() => {
+		console.log('App Show')
+	})
+
+	onAppHide(() => {
+		console.log('App Hide')
+	})
+
+	// #ifdef APP-ANDROID || APP-HARMONY
+	onLastPageBackPress(() => {
+		console.log('App LastPageBackPress')
+		if (firstBackTime == 0) {
+			uni.showToast({
+				title: '再按一次退出应用',
+				position: 'bottom',
+			})
+			firstBackTime = Date.now()
+			setTimeout(() => {
+				firstBackTime = 0
+			}, 2000)
+		} else if (Date.now() - firstBackTime < 2000) {
+			firstBackTime = Date.now()
+			uni.exit()
+		}
+	})
+
+	onExit(() => {
+		console.log('App Exit')
+	})
+	// #endif
+	
+	import { ref } from 'vue'
+	import env from './custom/env.uts'
+	import { navigate,toast,getOptions,getStorage,setStorage } from '@/uni_modules/dack-ui/index.uts'
+	
+	const lang = uni.getStorageSync(env.prefix + 'lang') || 'zh-CN'
+	const systemInfo = uni.getSystemInfoSync();
+	const options = ref<any>({
+		page_bg_img: '',
+		header_bg_color: '',	// rgba(0, 0, 255, 0.5)
+		header_text_color: '',
+		header_is_fixed: true,
+		header_is_placeholder: true,
+		// header_max_length: 2,
+		// header_is_title: 1,
+		// header_is_border: 1,
+		// header_border_color: '',
+		// bottom_bg_color: ['#ecf3fd','#ffffff'],
+		bottom_bg_color: 'red',
+		tabbar_is_bulge: true,
+		tabbar_bg_color: '',
+		tabbar_text_color: '#314842',
+		tabbar_active_color: '#367a71',
+	})
+	const tabbarData = ref<any[]>([
+		{id:1,title: '首页',key: 'home',icon: 'home',src: '/pages/index/index'},
+		{id:2,title: '动态',key: 'moment',icon: 'highlight-1',src: '/pages/moment/index'},
+		{id:3,title: '',key: 'order',icon: '/static/img/needo.png',src: '/pages/order/demand',size: 80},
+		{id:4,title: '聊天',key: 'chat',icon: 'system-setting',src: '/pages/chat/index'},
+		{id:5,title: '通讯录',key: 'book',icon: 'user',src: '/pages/book/index'},
+	])
+	
+	const getUser = (uid: number | string = 0) => {
+		uid = uid ? uid : (uni.getStorageSync(env.prefix + 'uid') || '')
+	}
+	
+	const getTabbar = () => {
+		const authorization:string = uni.getStorageSync(env.prefix + 'token') || env.token || ''
+		const uuid:string = uni.getStorageSync(env.prefix + 'uuid')
+		
+		return new Promise((resolve,reject) => {
+			uni.request({
+			    url: `${env.api}tabbar`,
+			    method: "GET",
+			    header: {"Content-Type": "application/json",Authorization: authorization,token: uuid},
+			    timeout: 10000,
+				withCredentials: true,
+			    success: (res: any) => {
+					// console.log('res: ',res)
+			        const response = res
+			        
+			        // 可以根据业务需求调整状态码判断逻辑
+			        if(response.statusCode >= 200 && response.statusCode < 300){
+			            resolve(response.data)
+			        }else{
+			            const error: any = {
+			                code: response.statusCode,
+			                msg: `请求失败，状态码：${response.statusCode}`
+			            }
+			            reject([])
+			        }
+			    },
+			    fail: (err: any) => {
+					// console.log('request err: ',err)
+			        const error: any = {
+			            code: -1,
+			            msg: err.errMsg || "网络请求失败",
+			            data: err
+			        }
+			        reject([])
+			    }
+			})
+		})
+	}
+	
+	provide('lang', lang)
+	provide('system', systemInfo)
+	provide('options', options)
+	provide('tabbar', tabbarData)
+	provide('navigate', navigate)
+	provide('toast', toast)
+	provide('getUser',getUser)
+	provide('getTabbar',getTabbar)
+</script>
+
+<style lang="scss">
+	@import "@/uni_modules/dack-ui/libs/css/index.scss";
+	@import "@/custom/css/index.css";
+</style>

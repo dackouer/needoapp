@@ -1,0 +1,146 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :is-navbar="false" :back="false" :options="options">
+		<template #fixed>
+			<needo-navbar type="appointment" :title="title" :tagsIndex="navbarIndex" :tags="navbar" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 350rpx;">
+			<needo-order-add :form="form" :data="data" v-model:goodsIndex="goodsIndex" v-model:artersIndex="artersIndex" v-model:navbarIndex="navbarIndex" :navbar="navbar" />
+		</view>
+		
+		<template #footer>
+			<view class="flex-between-center dui-margin-x">
+				<view>
+					<dui-text size="20" color="#758885">应付金额</dui-text>
+					<dui-text size="large" color="#1f5b51" bold>¥7800</dui-text>
+				</view>
+				<view>
+					<dui-button size="medium" color="#367a71" text-color="white" radius="50" @click="submit">确定预约</dui-button>
+				</view>
+			</view>
+		</template>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,reactive,onMounted } from 'vue'
+	import { onLoad } from '@dcloudio/uni-app'
+	import http from '@/custom/http.uts'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('确认预约')
+	const description = ref<string>('sld')
+	const table = ref<string>('order')
+	const store_id = ref<number>(0)
+	const user = ref<any>({})
+	const navbarIndex = ref<number>(0)
+	const navbar = ref<string[]>(['到店服务','上门服务'])
+	const goodsIndex = ref<number>(0)
+	const artersIndex = ref<number>(0)
+	const form = reactive<any>({mode: 1,user_id: 0,store_id: 0,cityname: '',goods: [{store_id: 0,goods_id: 0,price: 0,quantity: 1,amount: 0}] ,order_time: '',is_fare: 0,username: '',contact: '',city: [],address: '',arter_id: 0,arter_city: [],location: '',distance: 0,duration: 0,travel_mode: 1,fare_amount: 0,remark: ''})
+	const data = ref<any>({})
+	
+	const getDateTime = () => {
+		const date:any = new Date()
+		const year = date.getFullYear();
+		const month = String(date.getMonth() + 1).padStart(2, '0'); // 月份是从0开始的，所以需要+1
+		const day = String(date.getDate()).padStart(2, '0');
+		const hours = String(date.getHours()).padStart(2, '0');
+		const minutes = String(date.getMinutes()).padStart(2, '0');
+		
+		return `${year}-${month}-${day} ${hours}:${minutes}`
+	}
+	
+	onLoad(async (options:any) => {
+		user.value = await http.getUser()
+		if(options.id){
+			store_id.value = options.id
+			form.store_id = options.id
+		}
+		if(!store_id.value || !user.value || !user.value.uid){
+			navigate('back')
+		}else{
+			await init()
+		}
+	})
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		if(user.value && user.value.uid){
+			form.user_id = user.value.uid
+		}
+		form.store_id = store_id.value
+		await init()
+	})
+	
+	const init = async () => {
+		const res:any = await http.table('store').get(store_id.value,{type: 'app',user_id: user.value.uid})
+		// console.log('res: ',res)
+		if(res.code === 0){
+			if(res.data?.arters && res.data?.arters.length){
+				res.data.arters.forEach((item:any) => {
+					item.rate = '96'
+					item.tags = [
+						'abc','asdfl','laskf'
+					]
+				})
+			}
+			updateForm(res.data)
+			data.value = res.data
+		}
+	}
+	
+	const updateForm = (data:any) => {		
+		if(!form.order_time || form.order_time.trim() == ''){
+			form.order_time = getDateTime()
+		}
+		
+		if(data?.goods && data?.goods.length){
+			form.goods[0].goods_id = data.goods[goodsIndex.value]?.id || 0
+			form.goods[0].price = data.goods[goodsIndex.value]?.price || 0
+			form.goods[0].amount = data.goods[goodsIndex.value]?.price || 0
+		}
+		
+		if(data?.user && data?.user?.uid){
+			form.username = data.user?.nickname || data.user?.realname || data.user?.mobile || data.user?.email || ''
+			form.contact = data.user?.mobile || ''
+			form.city = [data.user?.province_id || 0,data.user?.city_id || 0,data.user?.district_id || 0]
+			form.cityname = data.user?.city_name || ''
+			form.address = data.user?.address || ''
+			if(data?.user?.longitude){
+				form.longitude = data?.user?.longitude
+			}
+			if(data?.user?.latitude){
+				form.latitude = data?.user?.latitude
+			}
+		}
+		
+		if(data?.arters && data?.arters.length){
+			form.arter_id = data?.arters[artersIndex.value].user_id
+			form.arter_city = [data?.arters[artersIndex.value].province_id || 0,data?.arters[artersIndex.value].city_id || 0,data?.arters[artersIndex.value].district_id || 0]
+			form.location = data?.arters[artersIndex.value].address
+		}
+	}
+	
+	const submit = async () => {
+		console.log('on submit: ',form)
+		
+		const res:any = await http.table('order').add(form)
+		if(res.code === 0){
+			toast('预约信息已提交,请耐心等待门店接单')
+			setTimeout(() => {
+				navigate(`/pages/store/detail?id=${store_id.value}`)
+			},1000)	
+		}else{
+			return toast(res.msg)
+		}
+	}
+</script>
+
+<style scoped>
+	
+	
+</style>

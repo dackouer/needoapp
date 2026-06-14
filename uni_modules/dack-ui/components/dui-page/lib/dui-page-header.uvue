@@ -1,0 +1,15 @@
+<template>
+	<view>
+		dui-page-header
+	</view>
+</template>
+
+<script setup>
+	import { ref } from 'vue'
+	
+	const name = 'dui-page-header'
+</script>
+
+<style>
+
+</style>

@@ -1,0 +1,102 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :customFooter="true" :tabbar-index="1" :is-tabbar="true" :tabbar="tabbar" :options="options">
+		<template #fixed>
+			<view class="dui-padding flex-center">
+				<view style="width: 120rpx;">
+					<dui-icon class="navbar-icon" name="chevron-left" @tap="navigate('back')" />
+				</view>
+				<view class="flex-1 flex-center">
+					<dui-text>{{ title }}</dui-text>
+				</view>
+				<view style="width: 120rpx;"></view>
+			</view>
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 230rpx;">
+			<view>
+				<view :class="['flex-between-center','dui-padding','mt-5','border-radius-30','border',index===activeIndex?'active':'bg-white']" @tap="changeLocation(index)" v-for="(item,index) in data" :key="index">
+					<view>
+						<dui-text size="small" bold :color="index===activeIndex?'#163630':''">{{ item.label }}</dui-text>
+						<dui-text size="small" :color="index===activeIndex?'#556f6b':'gray'" class="mt-3">{{ item.desc }}</dui-text>
+					</view>
+					<dui-radio :value="item.value" :checked="index===activeIndex" />
+				</view>
+			</view>
+		</view>
+		
+		<template #footer>
+			<view class="flex-center dui-margin-x">
+				<dui-button width="690" color="#367a71" radius="50" @click="submit">确定并返回</dui-button>
+			</view>
+		</template>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,reactive,onMounted } from 'vue'
+	import { onLoad } from '@dcloudio/uni-app'
+	import http from '@/custom/http'
+	
+	const tabbar = inject('tabbar')
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('谁可以看')
+	const user = ref<any>({uid: 0,nickname: '',face: ''})
+	const activeIndex = ref<number>(0)
+	const form = reactive<any>({})
+	const data = ref<any[]>([
+		{label: '公开',desc: '所有人可见。',value: 1},
+		{label: '隐私',desc: '仅自己可见。',value: 2},
+		{label: '标签可见',desc: '仅所选标签人群可见。',value: 3},
+		{label: '指定人可见',desc: '仅所选账号可见。',value: 4},
+		{label: '仅关注可见',desc: '兼容旧关注规则，只有关注当前发布身份的人可见',value: 5},
+		{label: '仅好友可见',desc: '兼容旧好友规则，仅双方互相关注的好友可见',value: 6},
+	])
+	
+	onLoad((options: any) => {
+		if(options.form){
+			form = JSON.parse(decodeURIComponent(options.form))
+		}
+	})
+	
+	onLoad(async (options:any) => {
+		if(options.lookid){
+			const index:number = data.value.findIndex((item:any) => item.value === options.lookid)
+			if(index != -1){
+				activeIndex.value = index
+			}
+		}
+	})
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		if(!user.value || !user.value.uid){
+			return navigate('back')
+		}else{
+			await init()
+		}
+	})
+	
+	const init = async () => {
+		
+	}
+	
+	const changeLocation = (index:number) => {
+		activeIndex.value = index
+	}
+	
+	const submit = () => {
+		const lookid: number = data.value[activeIndex.value].value
+		const label: string = data.value[activeIndex.value].label
+		navigate(`/pages/moment/action?lookid=${lookid}&look=${label}`)
+	}
+</script>
+
+<style scoped>
+	.active{
+		border: 1rpx solid #367a71;
+		background-color: #dce7e5;
+	}
+</style>

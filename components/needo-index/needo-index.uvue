@@ -1,0 +1,194 @@
+<template>	
+	<view class="dui-margin-x border-radius-15" v-if="carousel && carousel?.children && carousel.children.length">
+		<dui-swiper :data="carousel?.children" :height="carousel?.height || 300" @change="changeSwiper" />
+	</view>
+	<view class="dui-margin-x dui-margin-top flex-items-center" v-if="tabulation && tabulation?.children && tabulation.children.length">
+		<view :style="{width: '25%'}" v-for="(item,index) in tabulation.children" :key="index">
+			<view :class="['flex-column-center','dui-padding','bg-white','border-radius-25',index?'ml-5':'']" :style="{border: '1rpx solid #e8ebea'}" @tap="onTabulation(index)">
+				<dui-icon :name="item.icon" :style="{width: '50rpx',height: '50rpx',lineHeight: '50rpx',color: '#3c887e',backgroundColor: '#e2ebeb',borderRadius: '15rpx',border: '1rpx solid #999'}" />
+				<dui-text size="22" color="#163630" :bold="true" class="mt-5">{{ item.title }}</dui-text>
+			</view>
+		</view>
+	</view>
+	
+	<view class="dui-margin-x dui-margin-top">
+		<view class="flex-between-center">
+			<dui-text size="default" :bold="true" color="#163630">精选推荐</dui-text>
+		</view>
+		<view class="bg-white p-2 border-radius-40 flex-between-center mt-3" :style="{border: '1rpx solid #ebeeee'}">
+			<view class="py-4 flex-center" :style="{width: '33%',backgroundColor: index === navbarIndex ? '#367a71' : '',borderRadius: '50rpx'}" @tap="changeNavbarIndex(index)" v-for="(item,index) in navbar" :key="index">
+				<dui-text size="small" :bold="true" :color="index === navbarIndex ? 'white' : '#617773'">{{ item.label }}</dui-text>
+			</view>
+		</view>
+		
+		<view class="">
+			<template v-if="navbarIndex === 0">
+				<needo-store-list :data="store" @click="onStore" />
+			</template>
+			
+			<template v-else-if="navbarIndex === 1">
+				<needo-arter-list :data="arter" @click="onArter" />
+			</template>
+			
+			<template v-else-if="navbarIndex === 2">
+				<needo-goods-list :data="goods" @click="onGoods" />
+			</template>
+		</view>
+	</view>
+	
+	<view class="dui-margin-x dui-margin-top">
+		<view class="flex-between-center">
+			<dui-text size="default" :bold="true" color="#163630">附近的技师</dui-text>
+			<view class="flex-center" @tap="navigate('/pages/arter/index')">
+				<dui-text size="22" color="#1f5b51">更多技师</dui-text>
+				<dui-icon size="18" color="#1f5b51" name="chevron-right" />
+			</view>
+		</view>
+		
+		<view class="dui-margin-top">
+			<dui-scroll-x :indicator="false" v-if="nearby && nearby.length">
+				<view class="border-radius-15 mr-30" v-for="(item,index) in nearby" :key="index">
+					<needo-arter-layout :item="item" @click="onArter(item)" />
+				</view>
+			</dui-scroll-x>
+			<view class="flex-center dui-padding" v-else>
+				<dui-text size="small" color="gray">暂无技师</dui-text>
+			</view>
+		</view>
+	</view>
+	
+	<template v-if="cate && cate.length">
+		<template v-for="(item,index) in cate" :key="index">
+			<needo-cate-list :data="item" />
+		</template>
+	</template>
+	
+	<view class="dui-margin-x dui-margin-top flex-row-center flex-wrap" v-if="stat && stat.length">
+		<view class="flex-column-center mt-40" :style="{width: '50%'}" v-for="(item,index) in stat" :key="index">
+			<dui-icon :name="item.icon" :style="{width: '70rpx',height: '70rpx',lineHeight: '70rpx',color: '#1f5b51',backgroundColor: '#e3eceb',borderRadius: '35rpx'}" />
+			<dui-text color="#163630" size="45" :bold="true" class="mt-5">{{ item.value }}</dui-text>
+			<dui-text color="#163630" size="26" :bold="true" class="mt-5">{{ item.label }}</dui-text>
+			<dui-text color="#617773" size="20" class="mt-5">{{ item.desc }}</dui-text>
+		</view>
+	</view>
+	
+	
+	<dui-dialog-full v-model="visible" width="690" height="1330" :bg-color="['#afbdba','#eeefef']" :bg-direction="'bottom right'" @confirm="removeArter">
+		<scroll-view type="list" direction="vertical" associative-container="nested-scroll-view" style="height: 1330rpx;">
+		    <needo-arter-popup :data="arterData" @close="removeArter" />
+		</scroll-view>
+	</dui-dialog-full>
+</template>
+
+<script setup>
+	import { ref,inject,PropType } from 'vue'
+	
+	import NeedoArterLayout from '../needo-arter-list/lib/needo-arter-layout.uvue'
+	import NeedoArterPopup from '../needo-arter-list/lib/needo-arter-popup.uvue'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	
+	const visible = ref<boolean>(false)
+	const arterIndex = ref<number>(0)
+	
+	const props = defineProps({
+		user: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		location: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		carousel: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		tabulation: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		navbarIndex: {
+			type: Number,
+			default: 1
+		},
+		navbar: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		store: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		arter: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		goods: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		nearby: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		cate: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		stat: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+	
+	const emits = defineEmits(['update:navbarIndex','on-swiper','on-tabulation'])
+	
+	const arterData = ref<any>({})
+	
+	const changeNavbarIndex = (index:number) => {
+		emits('update:navbarIndex',index)
+	}
+	
+	const changeSwiper = (e:any) => {
+		emits('on-swiper',e)
+	}
+	
+	const onTabulation = (index:number) => {
+		if(props.tabulation?.children[index]?.url){
+			navigate(props.tabulation?.children[index].url)
+		}else{
+			emits('on-tabulation',index)
+		}
+	}
+	
+	const onStore = (item:any) => {
+		navigate(`/pages/store/detail?id=${item.id}`)
+	}
+	
+	const removeArter = () => {
+		visible.value = false
+		// setTimeout(() => {
+		// 	arterData.value = {}
+		// },100)
+	}
+	
+	const onArter = (item:any,index:number = -1) => {
+		if(index >= 0){
+			arterIndex.value = index
+		}
+		arterData.value = item
+		setTimeout(() => {
+			visible.value = true
+		},200)
+	}
+	
+	const onGoods = (item:any) => {
+		navigate(`/pages/goods/detail?id=${item.id}`)
+	}
+</script>
+
+<style>
+
+</style>

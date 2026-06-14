@@ -1,0 +1,73 @@
+// @ts-nocheck
+import type { PaginationItem } from '../types/index.uts';
+
+export function generatePaginationItems(
+	totalPageCount: number, 
+	visiblePageCount: number, 
+	currentPage: number, 
+	forceEllipses: boolean, 
+	):PaginationItem[] {
+	const items:PaginationItem[] = [];
+	// const totalPageCount = totalPages.value;
+	// const visiblePageCount  = props.pagerCount;
+	// const currentPage = modelValue.value;
+	// const forceEllipses = props.forceEllipses
+	let startPage = 1;
+	let endPage = totalPageCount;
+	
+	const isPageCountLimited = visiblePageCount < totalPageCount;
+	if(isPageCountLimited) {
+		startPage = Math.max(currentPage - Math.floor(visiblePageCount / 2), 1);
+		endPage = startPage + visiblePageCount - 1;
+		
+		if (endPage > totalPageCount) {
+			endPage = totalPageCount;
+			startPage = endPage - visiblePageCount + 1;
+		}
+	}
+	for (let number = startPage; number <= endPage; number++) {
+		items.push({
+			pageNumber: number,
+			label: `${number}`,
+			isActive: number == currentPage,
+			key: `page_${number}`  // 添加前缀确保唯一性
+		} as PaginationItem);
+	}
+	
+	if (isPageCountLimited && visiblePageCount > 0 && forceEllipses) {
+		if (startPage > 1) {
+			items.shift()
+			items.unshift({
+				pageNumber: startPage - 1,
+				label: '...',
+				isActive: false,
+				key: `ellipsis_start_${startPage - 1}`  // 唯一key
+			} as PaginationItem);
+			
+			items.unshift({
+				pageNumber: 1,
+				label: '1',
+				isActive: false,
+				key: `page_1`  // 统一前缀
+			} as PaginationItem);
+		}
+	
+		if (endPage < totalPageCount) {
+			items.pop()
+			items.push({
+				pageNumber: endPage + 1,
+				label: '...',
+				isActive: false,
+				key: `ellipsis_end_${endPage + 1}`  // 唯一key
+			} as PaginationItem);
+			items.push({
+				pageNumber: totalPageCount,
+				label: `${totalPageCount}`,
+				isActive: false,
+				key: `page_${totalPageCount}`  // 统一前缀
+			} as PaginationItem);
+			
+		}
+	}
+	return items;
+}

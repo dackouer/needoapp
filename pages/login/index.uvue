@@ -1,0 +1,117 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :custom-footer="true" :back="false" :options="options">
+		<view class="flex-between-center mx-30" style="margin-top: 100rpx;">
+			<dui-text>{{ language[languageIndex].label }}</dui-text>
+			<view class="flex-center" @tap="showLanguage = true">
+				<dui-image :src="lang_img" :width="20" :height="20" />
+			</view>
+		</view>
+		<view class="flex-between-center mt-30" style="height: 300rpx;">
+			<view></view>
+			<view class="p-5 border-radius-10 mr-30" :style="{width: '200rpx',backgroundColor: 'white',border: '1rpx solid #e3e7e6'}" v-if="showLanguage">
+				<view class="language-item p-3 border-radius-10" :class="['flex-between-center',index===languageIndex?'language-active':'']" @tap="changeLanguage(index)" v-for="(item,index) in language" :key="index">
+					<dui-text size="small" :color="index===languageIndex ? 'white': '#617773'"> {{ item.label }} </dui-text>
+					<dui-text size="15" :color="index===languageIndex ? 'white': '#617773'"> {{ item.symbol }} </dui-text>
+				</view>
+			</view>
+		</view>
+		<view class="flex-column-center">
+			<view class="flex-center">
+				<dui-image :src="logo" :width="80" :height="80" />
+			</view>
+			<view class="flex-center mt-30">
+				<dui-text>{{ welcome }}</dui-text>
+			</view>
+			<view class="flex-center mt-30">
+				<dui-button :width="690" text-color="white" class="border-radius-50 needo-btn-primary" @click="onLogin('google')">{{ login_google }}</dui-button>
+			</view>
+			<view class="flex-center mt-30">
+				<dui-button :width="690" class="border-radius-50" @click="navigate('/pages/login/login')">{{ login_email }}</dui-button>
+			</view>
+			<view class="flex-center mt-30">
+				<dui-text @click="navigate('/pages/reg/index')">{{ reg_text }}</dui-text>
+			</view>
+		</view>
+		
+		<template #footer>
+			<view class="flex-center">
+				<dui-text size="18" color="gray">{{ copyright }}</dui-text>
+			</view>
+			<view style="height: 100rpx;"></view>
+		</template>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,onMounted,reactive } from 'vue'
+	import { getLanguage } from '@/custom/lang';
+	import language from '@/custom/lang';
+	import http from '@/custom/http.uts';
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	
+	const title = ref<string>('')
+	const showLanguage = ref<boolean>(false)
+	const languageIndex = ref<number>(3)
+	const welcome = ref<string>(getLanguage('welcome'))
+	const login_google = ref<string>(getLanguage('login_google'))
+	const login_email = ref<string>(getLanguage('login_email'))
+	const reg_text = ref<string>(getLanguage('reg_text'))
+	const copyright = ref<string>(getLanguage('copyright'))
+	const logo = ref<string>('/static/logo.png')
+	const lang_img = ref<string>('/static/lang.png')
+	const user = ref<any>({uid: 0,nickname: '',face: ''})
+	const tabbar = ref<any[]>([])
+	const form = reactive<UTSJSONObject>({keyword: '',page: 1,pagesize: 10})
+	const options = reactive<UTSJSONObject>({})
+	
+	onMounted(async () => {
+		await init()
+	})
+	
+	const init = async () => {
+		
+	}
+	
+	const reload = async () => {
+		
+	}
+	
+	const changeLanguage = (index:number) => {
+		languageIndex.value = index
+		http.setStorage('lang',language[languageIndex.value].value)
+		welcome.value = getLanguage('welcome',language[languageIndex.value].value)
+		login_google.value = getLanguage('login_google',language[languageIndex.value].value)
+		login_email.value = getLanguage('login_email',language[languageIndex.value].value)
+		reg_text.value = getLanguage('reg_text',language[languageIndex.value].value)
+		copyright.value = getLanguage('copyright',language[languageIndex.value].value)
+		setTimeout(() => {
+			showLanguage.value = false
+		},100)
+	}
+	
+	const onLogin = (type: string) => {
+		switch(type){
+			case 'email':
+				break
+			case 'google':
+				break
+			default:
+			
+		}
+	}
+	
+	const onReg = () => {
+		
+	}
+</script>
+
+<style scoped>
+	.language-item:hover{
+		background-color: #f7f7f2;
+	}
+	.language-active{
+		background-color: #307067;
+	}
+</style>

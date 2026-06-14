@@ -1,0 +1,21 @@
+<template>
+	<rich-text :nodes="nodes" :selectable="selectable" :space="space" :mode="mode"></rich-text>
+</template>
+
+<script setup lang="uts">
+	import { ref } from 'vue'
+	import { DuiRichTextProps } from './types/index.uts'
+	
+	const name = 'dui-rich-text'
+	const props = withDefaults(defineProps<DuiRichTextProps>(),{
+		nodes: '',
+		selectable: false,
+		mode: 'web',
+		space: '',
+		options: {} as any
+	})
+</script>
+
+<style>
+
+</style>

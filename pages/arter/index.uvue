@@ -1,0 +1,48 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :options="options">
+		<view class="dui-margin-x">
+			<needo-arter-list :description="description" :data="data" @click="onClick" />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,onMounted } from 'vue'
+	import http from '@/custom/http.uts'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('技师列表')
+	const table = ref<string>('store_user')
+	const description = ref<string>('暂无技师')
+	const uid = ref<number>(0)
+	const form = reactive<any>({keyword: '',page: 1,pagesize: 10})
+	const rows = ref<number>(0)
+	const data = ref<any[]>([])
+	
+	onMounted(async () => {
+		await init()
+	})
+	
+	const init = async () => {
+		await getData()
+	}
+	
+	const getData = async () => {
+		const res:any = await http.table(table.value).get('arters',form)
+		if(res.code === 0){
+			rows.value = res.data.rows
+			data.value = data.value.concat(res.data.data)
+		}
+	}
+	
+	const onClick = (item:any) => {
+		navigate(`/pages/arter/detail?id=${item.uid}`)
+	}
+</script>
+
+<style>
+
+</style>

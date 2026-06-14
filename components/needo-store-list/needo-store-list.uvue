@@ -1,0 +1,64 @@
+<template>
+	<view v-if="data && data.length">
+		<view class="border-radius-15 dui-margin-top" :style="{backgroundColor: '#fbfcfc'}" @tap="onStore(item)" v-for="(item,index) in data" :key="index">
+			<dui-bg-img :bg-img="'/static/img/list_bg.png'" :img_height="170">
+				<view class="dui-margin">
+					<view class="flex-between-center">
+						<dui-text size="small" :style="{padding: '5rpx 15rpx',backgroundColor: '#27453f',color: '#bfc8c6',borderRadius: '30rpx'}">{{ item.rating }}</dui-text>
+						<view class="flex-center">
+							<dui-icon name="heart" size="small" color="#225e54" :style="{padding: '10rpx',borderRadius: '40rpx',border: '1rpx solid #9ebcb6'}" />
+							<dui-icon name="share" size="small" color="#225e54" :style="{padding: '10rpx',borderRadius: '40rpx',border: '1rpx solid #9ebcb6',marginLeft: '15rpx'}" />
+						</view>
+					</view>
+					<view class="flex-items-center mt-3">
+						<view class="flex-center" :style="{width: '180rpx',height: '180rpx',borderRadius: '15rpx',border: '5rpx solid white'}">
+							<dui-image :src="item.pic" :width="180" :height="180" mode="heightFix" />
+						</view>
+						<view class="flex-1 dui-margin-x">
+							<view class="flex-between-center">
+								<dui-text color="#25282d" bold>{{ item.title }}</dui-text>
+								<dui-text size="20" color="#3d424a" :style="{padding: '2prx 5rpx',border: '1rpx solid #a6afab',borderRadius: '30rpx'}">{{ item?.cate_title || item?.cate_name || '店铺' }}</dui-text>
+							</view>
+							<view class="flex-items-center mt-4">
+								<dui-text size="small" color="#5f7571">粉丝: 1.6k</dui-text>
+								<dui-text size="small" color="#5f7571">关注: 437</dui-text>
+							</view>
+							<view class="flex-items-center mt-4">
+								<dui-text size="small" color="#5f7571">地址: {{ item.address }}</dui-text>
+							</view>
+							<view class="flex-items-center mt-4" v-if="item.tags && item.tags.length">
+								<dui-text size="small" color="#5f7571" :class="[idx?'mx-1':'']" v-for="(tag,idx) in item.tags" :key="idx">{{ tag?.title || tag?.label }}</dui-text>
+							</view>
+						</view>
+					</view>
+				</view>
+			</dui-bg-img>
+		</view>
+	</view>
+	<dui-empty v-else />
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		options: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const emits = defineEmits(['click'])
+	
+	const onStore = (item:any) => {
+		emits('click',item)
+	}
+</script>
+
+<style>
+
+</style>

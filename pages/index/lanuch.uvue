@@ -1,0 +1,27 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :back="false" :options="options">
+		<view class="dui-margin-x">
+			
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	
+	const tabbar = inject('tabbar')
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('Lanuch')
+	const table = ref<string>('user')
+	const uid = ref<number>(0)
+	const data = ref<any>({
+		
+	})
+</script>
+
+<style>
+
+</style>

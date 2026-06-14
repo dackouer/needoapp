@@ -1,0 +1,30 @@
+import env from './env'
+import { Http } from '@/uni_modules/dack-ui/index.uts'
+
+class http extends Http{
+	protected avatar: string = '/static/avatar.jpg'
+	protected prefix:string = env.prefix || ''
+	protected baseUrl: string = env.api || ''
+	protected baseToken: string = env.token || '' 
+
+	// 从userStore中获取用户
+	public getUserStore = (key: string = '') => {
+		return ''
+	}
+
+	// 设置userStore
+	public setUserStore = (user: object) => {
+		const storage: any = this.getStorage('uid')
+		console.log('set user store')
+		console.log('storage: ',storage)
+
+	}
+
+	// 重置userStore
+	public resetUserStore = () => {
+		console.log('reset user store')
+		
+	}
+}
+
+export default new http()

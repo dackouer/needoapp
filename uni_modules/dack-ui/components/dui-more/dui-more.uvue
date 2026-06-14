@@ -1,0 +1,39 @@
+<template>
+	<view class="flex-center" @tap="ontap">
+		<dui-text :color="color" :size="'small'">{{ title }}</dui-text>
+		<dui-icon :name="icon" :color="color" :size="size" />
+	</view>
+</template>
+
+<script setup>
+	import { ref } from 'vue'
+	
+	const name = 'dui-more'
+	const props = defineProps({
+		title: {
+			type: String,
+			default: ''
+		},
+		color: {
+			type: String,
+			default: 'gray'
+		},
+		icon: {
+			type: String,
+			default: 'chevron-right'
+		},
+		size: {
+			type: String,
+			default: ''
+		}
+	})
+	const emits = defineEmits(['ontap'])
+	
+	const ontap = () => {
+		emits('ontap')
+	}
+</script>
+
+<style>
+
+</style>

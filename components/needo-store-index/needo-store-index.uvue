@@ -1,0 +1,42 @@
+<template>
+	<view v-if="data && data.length">
+		<view class="flex-1 flex-center mt-100" v-if="loading">
+			<dui-loading />
+		</view>
+		<needo-store-list :data="data" @click="onClick" v-else />
+	</view>
+	<dui-empty :description="description" v-else />
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		loading: {
+			type: Boolean,
+			default: false
+		},
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		description: {
+			type: String,
+			default: ''
+		},
+		options: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const emits = defineEmits(['click'])
+	
+	const onClick = (item:any) => {
+		emits('click',item)
+	}
+</script>
+
+<style>
+
+</style>

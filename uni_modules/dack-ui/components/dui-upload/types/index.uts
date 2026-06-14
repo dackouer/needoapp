@@ -1,0 +1,9 @@
+export interface UploadProps{
+	name ?: string;
+	disabled : boolean;
+	readonly : boolean;
+	multiple : boolean;
+	gutter ?: string;
+	column ?: number;
+	limit : number;
+}

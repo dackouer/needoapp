@@ -1,0 +1,109 @@
+<template>
+	<dui-page :title="title" :options="options">
+		<view class="flex-column-center">
+			<view class="flex-center">
+				<dui-image :src="logo" :width="80" :height="80" />
+			</view>
+			<view class="flex-center mt-30">
+				<dui-text>{{ getLanguage('reg_text') }}</dui-text>
+			</view>
+		</view>
+		<view class="dui-margin">
+			<view class="flex-between-center">
+				<dui-text class="needo-form-text-color">{{getLanguage('email')}}</dui-text>
+			</view>
+			<view class="flex-center mt-4">
+				<dui-input class="needo-input-round" :clearable="true" :placeholder="getLanguage('placeholder_email')" v-model="form.email" />
+			</view>
+			<view class="flex-between-center mt-4">
+				<dui-text class="needo-form-text-color">{{getLanguage('password')}}</dui-text>
+			</view>
+			<view class="flex-center mt-4">
+				<dui-input class="needo-input-round" :clearable="true" :placeholder="getLanguage('placeholder_password')" v-model="form.password" />
+			</view>
+			<view class="flex-between-center mt-4">
+				<dui-text class="needo-form-text-color">{{getLanguage('checkpwd')}}</dui-text>
+			</view>
+			<view class="flex-center mt-4">
+				<dui-input class="needo-input-round" :clearable="true" :placeholder="getLanguage('placeholder_checkpwd')" v-model="form.checkpwd" />
+			</view>
+			<view class="flex-between-center mt-4">
+				<dui-text class="needo-form-text-color">{{getLanguage('numcode')}}</dui-text>
+			</view>
+			<view class="flex-center mt-4">
+				<view class="flex-1 flex-center mr-2">
+					<dui-input class="needo-input-round" :clearable="true" :placeholder="getLanguage('placeholder_numcode')" :style="{width: '100%'}" v-model="form.numcode" />
+				</view>
+				<view class="flex-center">
+					<dui-image :src="captcha" :width="130" :height="40" @click="updateCaptcha" />
+				</view>
+			</view>
+			<view class="mt-9">
+				<dui-button text-color="white" class="needo-btn-primary border-radius-50" @click="submit">{{ getLanguage('reg_btn_text') }}</dui-button>
+			</view>
+		</view>
+	</dui-page>
+</template>
+
+<script setup>
+	import { ref,inject,reactive,onMounted } from 'vue'
+	import { getLanguage } from '@/custom/lang';
+	import http from '@/custom/http';
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	
+	const lang = ref<any>(getLanguage())
+	const title = ref<string>(getLanguage('reg_text'))
+	const logo = ref<string>('/static/logo.png')
+	const captcha = ref<string>('')
+	const form = reactive<any>({email: '',password: '',checkpwd: '',numcode: '',type: 'email'})
+	const options = ref<any>({})
+	
+	onMounted(async () => {
+		await init()
+	})
+	
+	const init = async () => {
+		await updateCaptcha()
+	}
+	
+	const updateCaptcha = async () => {
+		const res:any = await http.captcha()
+		console.log('get captcha: ',res)
+		if(res.code === 0){
+			captcha.value = res.data
+		}
+	}
+	
+	const submit = async () => {
+		if(!form.email){
+			return toast(getLanguage('placeholder_email'))
+		}
+		if(!form.password){
+			return toast(getLanguage('placeholder_password'))
+		}
+		if(!form.checkpwd){
+			return toast(getLanguage('placeholder_checkpwd'))
+		}
+		if(form.checkpwd.trim() !== form.password){
+			return toast(getLanguage('confirm_password'))
+		}
+		if(!form.numcode){
+			return toast(getLanguage('placeholder_numcode'))
+		}
+		
+		const res:any = await http.reg(form)
+		console.log('reg res: ',res)
+		if(res.code === 0){
+			return toast(getLanguage('success_reg'),'/pages/login/login')
+		}else{
+			return toast(res.msg)
+		}
+	}
+	
+</script>
+
+<style>
+
+</style>

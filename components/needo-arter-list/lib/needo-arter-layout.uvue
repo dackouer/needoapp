@@ -1,0 +1,50 @@
+<template>
+	<dui-bg-img :bg-img="item.face" :img_height="400" @tap="onArter">
+		<view class="dui-margin">
+			<view class="flex-between-center">
+				<dui-text size="small" :style="{padding: '5rpx 15rpx',backgroundColor: '#27453f',color: '#bfc8c6',borderRadius: '30rpx'}">4.7</dui-text>
+				<view class="flex-center">
+					<dui-icon name="heart" size="small" color="#225e54" :style="{padding: '10rpx',borderRadius: '40rpx',border: '1rpx solid #9ebcb6'}" />
+					<dui-icon name="share" size="small" color="#225e54" :style="{padding: '10rpx',borderRadius: '40rpx',border: '1rpx solid #9ebcb6',marginLeft: '15rpx'}" />
+				</view>
+			</view>
+			
+			<view class="mt-70">
+				<dui-image :src="'/static/img/rank01.png'" :width="60" :height="70" mode="widthFix" />
+				<dui-text color="white" class="mt-3">{{ item.nickname }}</dui-text>
+				<dui-text color="white" size="small" class="mt-3">经络护理/东京站</dui-text>
+				<dui-text color="white" size="small" class="mt-3">可预约·接单率 93%</dui-text>
+			</view>
+			
+			<view class="mt-25">
+				<dui-text color="#1f5b51" size="20" class="mt-3">推荐服务</dui-text>
+				<dui-text color="#163630" size="small" class="mt-3">家庭教师8号套餐</dui-text>
+				<view class="flex-center mt-3">
+					<dui-text color="#163630" bold>¥11400</dui-text>
+					<dui-text color="gray" size="small">/120分钟(含税)</dui-text>
+				</view>
+			</view>
+		</view>
+	</dui-bg-img>
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		item: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const emits = defineEmits(['click'])
+	
+	const onArter = () => {
+		emits('click',props.item)
+	}
+</script>
+
+<style>
+
+</style>

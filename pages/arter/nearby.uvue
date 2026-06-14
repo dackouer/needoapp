@@ -1,0 +1,69 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :is-navbar="false" :back="false" :options="options">
+		<template #fixed>
+			<needo-navbar type='store' :tags="tags" @on-tags="onTags" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 300rpx;">
+			<needo-arter-list :data="data" @click="onClick" />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	import http from '@/custom/http.uts'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('附近的技师')
+	const table = ref<string>('user')
+	const uid = ref<number>(0)
+	
+	const tags = ref<any[]>([
+		{label: '家政',value: ''},
+		{label: '上门按摩',value: ''},
+		{label: '商务接待',value: ''},
+		{label: '包间预订',value: ''},
+		{label: '上门维修',value: ''},
+		{label: '空调清洗',value: ''},
+		{label: '上门美业',value: ''},
+		{label: '约拍',value: ''},
+		{label: '宠物相关',value: ''},
+		{label: '二手回收',value: ''},
+	])
+	const form = reactive<any>({keyword: '',page: 1,pagesize: 10})
+	const rows = ref<number>(0)
+	const data = ref<any[]>([])
+	
+	onMounted(async () => {
+		await init()
+	})
+	
+	const init = async () => {
+		await getData()
+	}
+	
+	const getData = async () => {
+		const res:any = await http.table(table.value).get('nearby',form)
+		console.log('res: ',res)
+		if(res.code === 0){
+			rows.value = res.data.rows
+			data.value = data.value.concat(res.data.data)
+		}
+	}
+	
+	const onTags = (item:any) => {
+		console.log('on tags: ',item)
+	}
+	
+	const onClick = (item:any) => {
+		navigate(`/pages/arter/detail?user_id=${item.uid}`)
+	}
+</script>
+
+<style>
+
+</style>

@@ -1,0 +1,40 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :is-navbar="false" :back="false" :options="options">
+		<template #fixed>
+			<needo-navbar :title="title" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 220rpx;">
+			<needo-setting-list :data="data" @click="onClick" />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	
+	const tabbar = inject('tabbar')
+	const options = inject('options')
+	
+	const title = ref<string>('UI切换')
+	const table = ref<string>('setting')
+	const id = ref<number>(0)
+	const data = ref<any[]>([
+		{type: 'color',label: '主题选择',value: 2,multiple: false,children: [
+			{label: '活力黑白版',key:'',desc: '白天/活力黑白',value: 1,placeholder: '',colors: ['#f1f1f2','#2f2f30','#14b8ff'],icon: '',url: '',checked: false},
+			{label: '冷酷黑灰版',key:'',desc: '夜间/冷酷黑灰',value: 2,placeholder: '',colors: ['#1d2229','#18d2f0','#313841'],icon: '',url: '',checked: false},
+			{label: '白绿版',key:'',desc: '白天/白绿',value: 3,placeholder: '',colors: ['#f0f8f7','#2e7e67','#dbefea'],icon: '',url: '',checked: true},
+			{label: '黑绿版',key:'',desc: '夜间/黑绿',value: 4,placeholder: '',colors: ['#081928','#baff43','#72ff8b'],icon: '',url: '',checked: false},
+			{label: '霓红粉紫版',key:'',desc: '夜间/粉紫',value: 5,placeholder: '',colors: ['#1b1f4e','#ff6fae','#8a75ff'],icon: '',url: '',checked: false},
+			{label: '黑金版',key:'',desc: '夜间/黑金',value: 6,placeholder: '',colors: ['#171717','#fedfa0','#34312f'],icon: '',url: '',checked: false},
+		]}
+	])
+	
+	const onClick = (value:number) => {
+		data.value[0].value = value
+	}
+</script>
+
+<style>
+
+</style>

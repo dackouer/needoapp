@@ -1,0 +1,54 @@
+<template>
+	<view class="" v-if="data && data.length">
+		<view class="dui-margin-top" v-for="(item,index) in data" :key="index">
+			<view class="relative border-radius-15" :style="{width: '690rpx',height: '360rpx'}">
+				<dui-bg-img :bg-img="'/static/img/list_bg.png'" :width="690" :height="150" />
+			</view>
+			<view class="absolute border-radius-15 dui-padding" :style="{width: '100%',height: '100%',backgroundColor: 'rgba(0, 0, 0, 0.9)'}">
+				<view class="flex-between-center">
+					<view class="flex-center">
+						<dui-text size="20" color="white" radius="20" class="" :style="{border: '1rpx solid white',padding: '3rpx 5rpx'}">{{ item?.price || 100 }}</dui-text>
+						<dui-text size="20" color="white" radius="20" class="mx-1" :style="{border: '1rpx solid white',padding: '3rpx 5rpx'}">{{ item?.status_title }}</dui-text>
+					</view>
+					<view class="flex-center">
+						
+					</view>
+				</view>
+				<view class="dui-margin-top flex-row justify-start items-start">
+					<view class="flex-center border-radius-15" style="border: 5rpx solid white;">
+						<dui-image :src="item.goods_pic" :width="120" :height="120" />
+					</view>
+					<view class="flex-1 ml-30">
+						<dui-text color="white" class="">{{ item.goods_title }}</dui-text>
+						<dui-text size="20" color="white" class="mt-7">利用回收：{{ item?.amount }}</dui-text>
+						<dui-text size="20" color="white" class="mt-5">{{ item.create_time }}·{{ item.realname }}</dui-text>
+					</view>
+				</view>
+			</view>
+		</view>
+	</view>
+	<dui-empty description="暂无订单" v-else />
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		type: {
+			type: String,
+			default: ''
+		},
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+	
+	const getDateTime = (time:number) => {
+		
+	}
+</script>
+
+<style>
+
+</style>

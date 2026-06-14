@@ -1,0 +1,134 @@
+@import '~@/uni_modules/dack-ui/libs/css/index.scss';
+
+$daily-punch-month-title-height: create-var(daily-punch-month-title-height, 50px);
+$daily-punch-month-title-font-size: create-var(daily-punch-month-title-font-size, 18px);
+$daily-punch-month-title-color: create-var(daily-punch-month-title-color, $text-color-1);
+$daily-punch-arrow-size: create-var(daily-punch-arrow-size, 28px);
+$daily-punch-arrow-color: create-var(daily-punch-arrow-color, $text-color-2);
+
+$daily-punch-week-height: create-var(daily-punch-week-height, 30px);
+$daily-punch-week-font-size: create-var(daily-punch-week-font-size, $font-size);
+$daily-punch-week-color: create-var(daily-punch-week-color, $text-color-3);
+
+$daily-punch-disabled-color: create-var(daily-punch-disabled-color, $text-color-3);
+$daily-punch-color: create-var(daily-punch-color, $primary-color);
+$daily-punch-unsigned-color: create-var(daily-punch-unsigned-color, #F1A33A);
+$daily-punch-selected-bg-color: create-var(daily-punch-selected-bg-color, $fill-2);
+
+$daily-punch-day-height: create-var(daily-punch-day-height, 76px);
+$daily-punch-day-font-size: create-var(daily-punch-day-font-size, $spacer);
+$daily-punch-text-color: create-var(daily-punch-text-color, $text-color-1);
+
+$daily-punch-dot-size: create-var(daily-punch-dot-size, 6px);
+
+
+.l-daily-punch {
+	&__header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-direction: row;
+		height: $daily-punch-month-title-height;
+		font-size: $daily-punch-arrow-size;
+		color: $daily-punch-arrow-color;
+		.month {
+			color: $daily-punch-month-title-color;
+			font-size: $daily-punch-month-title-font-size;
+		}
+	}
+	&__week {
+		display: flex;
+		align-items: center;
+		// justify-content: space-around;
+		flex-direction: row;
+		height: $daily-punch-week-height;
+		font-size: $daily-punch-week-font-size;
+		color: $daily-punch-week-color;
+		
+		
+		&-item {
+			flex: 1;
+			text-align: center;
+		}
+	}
+	&__days {
+		display: flex;
+		flex-wrap: wrap;
+		text-align: center;
+		flex-direction: row;
+		color: $daily-punch-text-color;
+		&-item {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			
+			position: relative;
+			flex: 1 1 calc(100% / 7);
+			height: $daily-punch-day-height;
+			
+			// flex-direction: row;
+			font-size: $daily-punch-day-font-size;
+			z-index: 1;
+			&--outer {
+				color: $daily-punch-disabled-color;
+			}
+			&--inner {
+				position: initial;
+				width: 100%;
+				text-align: center;
+				overflow: visible;
+				&::before {
+					transition: background-color 300ms linear;
+				}
+			}
+			.is-selected {
+				&::before {
+					position: absolute;
+					content: '';
+					width: 0;
+					height: 0;
+					padding: 50%;
+					background-color: $daily-punch-selected-bg-color;
+					left: 50%;
+					top: 50%;
+					transform: translate(-50%,-50%);
+					z-index: -1;
+					border-radius: 999px;
+				}
+			}
+			.is-selected.is-today {
+				color: white;
+				&::before {
+					background-color: $daily-punch-color;
+				}
+			}
+			.is-can-supplement,.is-checked-in {
+				// position: relative;
+				&::after {
+					position: absolute;
+					content: '';
+					width: $daily-punch-dot-size;
+					height: $daily-punch-dot-size;
+					background-color: $daily-punch-unsigned-color;
+					transition: background-color 300ms linear;
+					left: 50%;
+					// top: 100%;
+					bottom: 0;
+					// transform: translate(-50%, 100%);
+					transform: translate(-50%, 0);
+					border-radius: 50%;
+				}
+			}
+			.is-checked-in {
+				&::after {
+					background-color: $daily-punch-color;
+				}
+				&.is-today.is-selected {
+					&::after {
+						background-color: white;
+					}
+				}
+			}
+		}
+	}
+}

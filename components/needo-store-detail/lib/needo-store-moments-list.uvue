@@ -1,0 +1,75 @@
+<template>
+	<view v-if="data && data.length">
+		<view class="flex-row justify-start items-start dui-margin-top pb-30 border-b" v-for="(item,index) in data" :key="index">
+			<view class="flex-center">
+				<dui-image :src="item.pic" :width="50" :height="50" />
+			</view>
+			<view class="flex-1 ml-30">
+				<view class="flex-items-center" v-if="item.is_top || item.cate_title">
+					<view class="flex-center" v-if="item.is_top">
+						<dui-text size="19" color="#336d63" prefix-icon="top">已置顶</dui-text>
+					</view>
+					<view class="flex-center" v-if="item.cate_title">
+						<dui-text size="19" color="#336d63" prefix-icon="top">{{ item.cate_title }}</dui-text>
+					</view>
+				</view>
+				<view :class="['flex-items-center',(item.is_top || item.cate_title) ? 'mt-3' : '']">
+					<dui-text size="small" bold>{{ item.title }}</dui-text>
+					<dui-text size="19" color="gray" class="ml-15">{{ item.time }}</dui-text>
+				</view>
+				<view :class="['flex-items-center','mt-3']">
+					<dui-text size="small" color="gray">{{ item.desc }}</dui-text>
+				</view>
+				<view :class="['flex-items-center','mt-5']">
+					<dui-text size="small" color="gray" :style="{lineHeight: '35rpx'}">{{ item.content }}</dui-text>
+				</view>
+				<view :class="['flex-items-center','mt-5']" v-if="item.tags && item.tags.length">
+					<dui-tag size="small" color="#e1eae9" text-color="#245d54" radius="30" class="mr-5" v-for="(itm,indx) in item.tags" :key="indx">{{ itm }}</dui-tag>
+				</view>
+				<view class="flex-items-center flex-wrap mt-5" v-if="item.picture && item.picture.length">
+					<view class="flex-center" :style="{width: getImgWidth(item.picture.length),height: getImgWidth(item.picture.length),marginRight: getMargin(indx,item.picture.length),marginTop: (item.picture.length > 3 && indx > 2) ? '3rpx' : ''}" v-for="(itm,indx) in item.picture" :key="indx">
+						<dui-image :src="itm" :width="getImgWidth(item.picture.length)" :height="getImgWidth(item.picture.length)" />
+					</view>
+				</view>
+				<view class="flex-row justify-end items-center mt-5">
+					<dui-text size="18" color="gray" prefix-icon="heart" class="ml-5">{{ item.message }}</dui-text>
+					<dui-text size="18" color="gray" prefix-icon="heart" class="ml-5">{{ item.forward }}</dui-text>
+					<dui-text size="18" color="gray" prefix-icon="heart" class="ml-5">{{ item.heart }}</dui-text>
+					<dui-text size="18" color="gray" prefix-icon="heart" class="ml-5">{{ item.hits }}</dui-text>
+				</view>
+			</view>
+		</view> 
+	</view>
+	<dui-empty description="暂无动态" v-else />
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+	
+	const getMargin = (index:number,len:number) => {
+		if(len > 2){
+			return ((index % 3 === 0) || (index && (index-1 % 3 === 0))) ? '3rpx' : ''
+		}else if(len > 1){
+			return (index % 2 === 0) ? '3rpx' : ''
+		}else{
+			return ''
+		}
+	}
+	
+	const getImgWidth = (len:number) => {
+		return len > 2 ? 100 : (len > 1 ? 150 : 300)
+	}
+</script>
+
+<style scoped>
+	.border-b{
+		border-bottom: 1rpx solid #f4f5f5;
+	}
+</style>

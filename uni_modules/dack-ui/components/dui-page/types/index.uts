@@ -1,0 +1,51 @@
+export type PageProps = {
+	title ?: string,
+	isLoading ?: boolean,
+	refresher ?: boolean,
+	fullPage ?: boolean,
+	customHeader ?: boolean,
+	customFooter ?: boolean,
+	isNavbar ?: boolean,
+	back ?: boolean,
+	loadmore ?: boolean,
+	isTabbar ?: boolean,
+	tabbarIndex ?: number,
+	tabbar ?: any[],
+	options ?: PageOptions
+}
+
+export type PageOptions = {
+	page_bg_img ?: string,
+	page_bg_color ?: string,
+	header_aside_width ?: number | string,
+	header_top_height ?: number | string,
+	header_bar_height ?: number | string,
+	header_text_color ?: string,
+	header_is_placeholder ?: boolean,
+	header_is_fixed ?: boolean,
+	header_bg_color ?: string,
+	header_is_title ?: boolean | number,
+	header_max_length ?: number,
+	header_is_border ?: boolean | number,
+	header_border_color ?: string,
+	header_is_search ?: boolean | number,
+	header_search_is_voice ?: boolean | number,
+	tabbar_text_color ?: string,
+	tabbar_active_color ?: string,
+	tabbar_bg_color ?: string,
+	tabbar_is_bulge ?: boolean,
+	tabbar_text_size ?: number | string,
+	tabbar_icon_size ?: number | string,
+	page_iphone_bottom ?: number | string
+}
+
+export interface PageBgImg{
+	bgImg: string | string[],
+	bgColor: string,
+}
+
+export interface PagePopup{
+	width ?: number | string,
+	direction ?: 'top' | 'center' | 'bottom',
+	bgColor ?: string,
+}

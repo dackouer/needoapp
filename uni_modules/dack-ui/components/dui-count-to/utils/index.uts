@@ -1,0 +1,98 @@
+// @ts-nocheck
+import type { EasingFunction } from '../types/index.uts';
+import { raf, cancelRaf } from '@/uni_modules/dack-ui/libs/utils/raf';
+
+// 缓动函数：easeOut 五次方缓出
+const easeOut = (t: number): number => 1 - Math.pow(1 - t, 5)
+
+// Tween 动画配置类型
+export type TweenProps = {
+	from : number        // 起始值
+	to : number          // 目标值
+	fps : number         // 帧率（0表示使用默认60fps）
+	duration : number    // 动画持续时间（毫秒）
+	onUpdate : (currentValue : number) => void  // 每帧更新回调
+	timingFunction : EasingFunction | null      // 缓动函数
+	onFinish : () => void                       // 动画完成回调
+}
+
+// Tween 动画控制对象
+export type TweenControl = {
+	stop: () => void  // 停止动画
+}
+
+// Tween 动画函数
+export function tween(props : TweenProps) : TweenControl {
+	const { from, to, duration, onUpdate, onFinish, timingFunction, fps } = props
+	const _timingFunction = timingFunction ?? easeOut
+	
+	let animationId: number | null = null  // 动画帧ID，用于停止动画
+	
+	// 获取当前时间戳
+	const now = ():number => {
+		// #ifdef APP-ANDROID || APP-IOS
+		return Date.now()
+		// #endif
+		// #ifndef APP-ANDROID || APP-IOS
+		return typeof performance == 'undefined' ? Date.now() : performance.now()
+		// #endif
+	}
+
+	const startTime = now()
+	const frameInterval = fps > 0 ? 1000 / fps : 1000 / 60; // 计算帧间隔，默认60fps
+	let lastUpdateTime = startTime; // 上一次更新UI的时间戳
+		
+	let tick: (() => void) | null = null
+	
+	// 动画帧函数
+	tick = () => {
+		const current = now()
+		const elapsedTime = Math.min(current - startTime, duration) // 已经过的时间
+		const progress = Math.min(elapsedTime / duration, 1) // 动画进度（0-1）
+		
+		// 动画结束处理
+		if (progress >= 1) {
+			onUpdate(to) // 确保更新到最终值
+			onFinish()
+			animationId = null
+			return
+		}
+		
+		// 计算当前帧的数值
+		const currentValue = from + (to - from) * _timingFunction(progress)
+		
+		// 根据帧间隔控制UI更新频率，避免频繁更新导致闪烁
+		if(current - lastUpdateTime >= frameInterval) {
+			onUpdate(currentValue);
+			lastUpdateTime = current;
+		}
+		
+		// 动画未结束时请求下一帧
+		if(progress < 1 && tick != null) {
+			animationId = raf(tick!)
+		}
+	}
+	
+	// 立即显示起始值，避免第一帧延迟
+	onUpdate(from)
+	
+	// 开始动画循环
+	animationId = raf(tick!)
+	
+	// 返回控制对象
+	return {
+		stop: () => {
+			if (animationId != null) {
+				cancelRaf(animationId!)
+				animationId = null
+				tick = null
+			}
+		}
+	} as TweenControl
+}
+
+// 四舍五入到指定精度
+export function round(number : number, precision : number = 0) : number {
+	const factor = Math.pow(10, precision);
+	return Math.round(number * factor) / factor;
+}

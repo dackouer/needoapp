@@ -1,0 +1,186 @@
+@import '~@/uni_modules/dack-ui/libs/css/index.scss';
+@import '~@/uni_modules/dack-ui/libs/css/mixins/hairline.scss';
+
+/* #ifdef  uniVersion >= 4.75 */ 
+$use-css-var: true;
+/* #endif */
+$formItem: #{$prefix}-form-item;
+
+
+
+$form-item-padding-y: create-var(form-item-padding-y, $spacer);
+$form-item-padding-x: create-var(form-item-padding-x, $spacer);
+$form-item-border-left-space: create-var(form-item-border-left-space, $spacer);
+$form-item-border-right-space: create-var(form-item-border-right-space, 0);
+$form-item-border-color: create-var(form-item-border-color, $border-color-2);
+$form-item-star-gap: create-var(form-item-star-gap, 2px);
+$form-item-label-width: create-var(form-item-label-width, 86px);
+$form-item-label-color: create-var(form-item-label-color, $text-color-1);
+
+$form-item-help-margin-top: create-var(form-item-help-margin-top, $spacer-tn);
+$form-item-help-font-size: create-var(form-item-help-font-size, $font-size-sm);
+
+
+
+.#{$formItem} {
+	display: flex;
+	box-sizing: border-box;
+	@include padding($form-item-padding-y $form-item-padding-x);
+	position: relative;
+	/* #ifdef UNI-APP-X && APP */
+	
+	&--after {
+		position: absolute;
+		height: 1px;
+		transform: scaleY(0.5);
+		background-color: $form-item-border-color;
+		left: $form-item-border-left-space;
+		right: $form-item-border-right-space;
+		bottom: 0.2px;
+		z-index: 1;
+	}
+	/* #endif */	
+	/* #ifndef UNI-APP-X && APP */
+	&::after {
+	    @include hairline-bottom($form-item-border-color, $form-item-border-left-space, $form-item-border-right-space);
+	}
+	&--borderless::after {
+	    display: none;
+	}
+	/* #endif */	
+	
+	&--horizontal {
+		flex-direction: row;
+	}
+	&--vertical {
+		flex-direction: column;
+	}
+	
+	
+	
+	&__label {
+		box-sizing: border-box;
+		
+		flex-direction: row;
+		padding-right: $spacer;
+		box-sizing: border-box;
+		
+		/* #ifndef UNI-APP-X && APP */
+		word-break: break-all;
+		color: $text-color-1;
+		line-height: 24px;
+		// gap: $form-item-star-gap;
+		/* #endif */
+		&--horizontal {
+			width: $form-item-label-width;
+		}
+		&--vertical {
+			// flex: auto;
+			// width: auto;
+			padding-bottom: 8px;
+			margin-right: 0;
+		}
+		
+		&--align-start {
+			justify-content: flex-start;
+		}
+		&--align-center {
+			justify-content: center;
+		}
+		&--align-end {
+			justify-content: flex-end;
+		}
+		
+		&--valign-start {
+			align-items: flex-start;
+		}
+		&--valign-center {
+			align-items: center;
+		}
+		&--valign-end {
+			align-items: flex-end;
+		}
+		
+		&-star {
+			// margin-inline-start:2px;
+			// margin-right: 2px;
+			color: $error-color-6;
+			line-height: 20px;
+			
+			&--right {
+				margin-left: $form-item-star-gap;
+			}
+			&--left {
+				margin-right: $form-item-star-gap;
+			}
+		}
+		&-text {
+			line-height: 24px;
+			color: $form-item-label-color;
+		}
+	}
+	
+	&__controls {
+		display: flex;
+		justify-content: center;
+		// width: 100%;
+		flex: 1;
+		position: relative;
+		box-sizing: border-box;
+		flex-direction: row;
+		align-items: center;
+		overflow: visible;
+		&-content {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			overflow: visible;
+		}
+		&--right {
+			display: flex;
+			flex-direction: row;
+			justify-content: flex-end;
+			// align-items: end;
+			text-align: right;
+		}
+	}
+	&__help,&__extra {
+		// display: flex;
+		color: $text-color-4;
+		width: 100%;
+		font-size: $form-item-help-font-size;
+		margin-top: $form-item-help-margin-top;
+		// min-height: 20px;
+	}
+	&__extra {
+		&--error {
+			color: $error-color-6;
+		}
+		
+		&--warning {
+			color: $warning-color-5;
+		}
+	}
+	/* #ifndef UNI-APP-X && APP */
+	// 覆盖一些组件样式
+	// :deep(.#{$prefix}-cell),
+	// :deep(.#{$prefix}-input),
+	// :deep(.#{$prefix}-textarea),
+	// :deep(.#{$prefix}-upload){
+	//     padding: 0;
+	// }
+	--l-input-padding-y: 0;
+	--l-input-padding-x: 0;
+	--l-textarea-padding-y: 0;
+	--l-textarea-padding-x: 0;
+	--l-cell-padding-y: 0;
+	--l-cell-padding-x: 0;
+	// :deep(#{$prefix}-cell),
+	// :deep(#{$prefix}-input),
+	// :deep(#{$prefix}-textarea),
+	// :deep(#{$prefix}-upload){
+	// 	 --l-input-padding-y: 0;
+	// }
+	/* #endif */
+}

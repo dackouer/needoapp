@@ -1,0 +1,47 @@
+<template>
+	<view class="bg-white dui-padding border-radius-15 border-item mt-4">
+		<view class="pb-30 border-b">
+			<dui-text size="small" color="gray">本店暂不接待儿童单独入店，请由成人陪同。</dui-text>
+			<dui-text size="small" color="gray" class="mt-4">迟到无联系15分钟以上会自动取消预约，已支付预付不退还。</dui-text>
+			<dui-text size="small" color="gray" class="mt-4">主提前准备停车信息。</dui-text>
+		</view>
+		<view class="dui-margin-top pb-30 border-b">
+			<dui-text size="small" bold class="mt-4">取消政策</dui-text>
+			<view class="mt-4">
+				<dui-text size="19" color="gray">如果取消本预约，会收取下述费用：</dui-text>
+				<view class="flex-between-center mt-4">
+					<dui-text size="small" color="gray">当日取消(无联系):</dui-text>
+					<dui-text size="small" bold>6800日元(1名)</dui-text>
+				</view>
+				<view class="flex-between-center mt-4">
+					<dui-text size="small" color="gray">当日取消(有联系):</dui-text>
+					<dui-text size="small" bold>3400日元(1名)</dui-text>
+				</view>
+			</view>
+		</view>
+		<view class="dui-margin-top">
+			<dui-text size="small" bold class="mt-4">NDP(NeeDoPoint)</dui-text>
+			<dui-text size="small" color="#1f5b51" bold class="mt-4">0 ~ 340NDP获得</dui-text>
+			<view class="flex-items-center mt-5">
+				<dui-text size="small" color="gray">被赋予的NDP的数量以及种类，会因为预约的条件以及商户/技师的支付情况有所变动。</dui-text>
+				<dui-text size="small" color="#1f5b51">详细请点这里</dui-text>
+				<dui-text size="small" color="gray">确认。</dui-text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref } from 'vue'
+	
+	const props = defineProps({
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+</script>
+
+<style>
+
+</style>

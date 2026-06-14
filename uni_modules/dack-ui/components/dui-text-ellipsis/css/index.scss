@@ -1,0 +1,56 @@
+@import '@/uni_modules/dack-ui/libs/css/index.scss';
+/* #ifdef  uniVersion >= 4.75 */ 
+$use-css-var: true;
+/* #endif */
+$text-ellipsis: #{$prefix}-text-ellipsis;
+
+$text-ellipsis-line-height: create-var(text-ellipsis-line-height, 1.6);
+$text-ellipsis-action-color: create-var(text-ellipsis-action-color, $primary-color);
+$text-ellipsis-color: create-var(text-ellipsis-color, $text-color-1);
+$text-ellipsis-font-size: create-var(text-ellipsis-font-size, 16px);
+$text-ellipsis-action-font-size: create-var(text-ellipsis-font-size, 16px);
+
+.#{$text-ellipsis} {
+	position: relative;
+	color: $text-ellipsis-color;
+	font-size: $text-ellipsis-font-size;
+	/* #ifdef UNI-APP-X && APP */
+	opacity: 0;
+	/* #endif */
+	transition-property: opacity;
+	transition-duration: 100ms;
+	
+	&__cloneContainer {
+		position: absolute;
+		width: 100%;
+		// left: 9999px;
+		opacity: 0;
+	}
+	
+	/* #ifndef UNI-APP-X && APP */
+	&__content {
+		line-height: $text-ellipsis-line-height;
+		white-space: pre-wrap;
+		word-break: break-word;
+	}
+	&__action {
+		cursor: pointer;
+		color: $text-ellipsis-action-color;
+		line-height: $text-ellipsis-line-height;
+		display: inline;
+	
+		view {
+			display: inline;
+		}
+	}
+	/* #endif */
+	/* #ifdef UNI-APP-X && APP */
+	&__action {
+		color: $text-ellipsis-action-color;
+		font-size: $text-ellipsis-action-font-size;
+		line-height: $text-ellipsis-line-height;
+	}
+	/* #endif */
+}
+
+

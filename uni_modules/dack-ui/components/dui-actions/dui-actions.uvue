@@ -1,0 +1,206 @@
+<template>
+	<view class="dui-form border-radius-15" :class="class">
+		<!-- <view>{{ data }}</view> -->
+		<dui-form ref="formRef" :data="form">
+			<dui-form-item :name="item.prop" :label="item.label" :rules="item.rules || []" v-for="(item,index) in data" :key="index">
+				<template v-if="item.type === 'input'">
+					<dui-textarea v-model="form[item.prop]" :placeholder="item?.placeholder || item?.label" v-if="item.attrs && item.attrs?.type === 'textarea'"></dui-textarea>
+					<dui-input v-model="form[item.prop]" :placeholder="item?.placeholder || item?.label" :bordered="false" v-else>
+						<template #prefix-icon v-if="item.prefixIcon">
+							<dui-icon :name="item.prefixIcon" size="44rpx"></dui-icon>
+						</template>
+						<template #suffix-icon v-if="item.suffixIcon">
+							<dui-icon :name="item.suffixIcon" size="44rpx"></dui-icon>
+						</template>
+						<template #prefix v-if="item.prefix">
+							 <dui-button type="primary" size="mini">{{ item.prefix }}</dui-button>
+						</template>
+						<template #suffix v-if="item.suffix">
+							 <dui-button type="primary" size="mini">{{ item.suffix }}</dui-button>
+						</template>
+					</dui-input>
+				</template>
+				<dui-checkbox-group v-model="form[item.prop]" v-else-if="item.type === 'checkbox' || item.type === 'checkbox-group'">
+					<template v-if="item.children && item.children.length">
+						<dui-checkbox :value="item.value" :label="item.label" v-for="(child,indx) in item.children" :key="indx" />
+					</template>
+				</dui-checkbox-group>
+				<dui-radio-group v-model="form[item.prop]" v-else-if="item.type === 'radio' || item.type === 'radio-group'">
+					<template v-if="item.children && item.children.length">
+						<dui-radio :value="item.value" :label="item.label" v-for="(child,indx) in item.children" :key="indx" />
+					</template>
+				</dui-radio-group>
+				<view class="flex-row justify-end items-center" v-else-if="item.type === 'city'" @tap="showCity(item.prop)">
+					<dui-text size="small" :color="item?.placeholder ? '' : 'gray'" suffix-icon="chevron-right">{{ item?.placeholder || '选择城市' }}</dui-text>
+					<!-- <view>{{ citys }}</view> -->
+				</view>
+				<dui-stepper v-model="form[item.prop]" :step="item?.step || 1" v-else-if="item.type === 'step' || item.type === 'stepper'" />
+				<dui-switch :defaultValue="true" :placeholder="item?.placeholder" v-else-if="item.type === 'switch'" />
+				<dui-uploads :multiple="false" v-else-if="item.type === 'upload'" />
+				<dui-text color="gray" size="mini" v-else>未知的表单类型</dui-text>
+			</dui-form-item>
+			<view class="flex-column-center dui-margin">
+				<dui-button :type="type" :color="btnColor" :text-color="textColor" :radius="radius" class="w-full" @click="submit">保存提交</dui-button>
+				<view class="flex-center mt-20">
+					<dui-text size="small">提交即代表同意</dui-text>
+					<dui-text size="small" :color="btnColor" @click="onAgree">入驻协议</dui-text>
+				</view>
+			</view>
+		</dui-form>
+	</view>
+	
+	<dui-popup v-model="show" position="bottom">
+		<dui-area cancel-btn="取消" confirm-btn="确定" title="选择城市" :local-data="areaList" @cancel="closeCity" @confirm="onSelectCity"></dui-area>
+	</dui-popup>
+</template>
+
+<script setup lang="uts">
+	import { ref,computed,reactive,PropType } from 'vue'
+	import { ActionOptions } from './types/index.uts'
+	
+	import { areaList } from '@/uni_modules/dack-ui/libs/areaData';
+	
+	const toast = inject('toast')
+	
+	const name = 'dui-action'
+	const props = defineProps({
+		type: {
+			type: String,
+			default: 'succcess'
+		},
+		color: {
+			type: String,
+			default: ''
+		},
+		textColor: {
+			type: String,
+			default: ''
+		},
+		radius: {
+			type: [String,Number],
+			default: ''
+		},
+		data: {
+			type: Array as PropType<ActionOptions[]>,
+			default: () => []
+		},
+		class: {
+			type: [String,Array],
+			default: ''
+		},
+		options: {
+			type: ({} as any) as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const emits = defineEmits(['submit','on-agree'])
+	
+	const show = ref<boolean>(false)
+	const form = reactive<any>({})
+	const rules = ref<any>({})
+	const city_prop = ref<string>('')
+	const btnColor = computed<string>(() => {
+		if(props.color && props.color.trim() != ''){
+			return props.color
+		}
+		
+		switch(props.type){
+			case 'primary':
+				return '#3283ff'
+			case 'error':
+				return '#FF4D4F'
+			case 'warning':
+				return '#ffb400'
+			case 'info':
+				return '#3283ff'
+			case 'success':
+				return '#34c471'
+			default: 
+				return '#3283ff'
+		}
+	})
+	
+	onMounted(() => {
+		init()
+	})
+	
+	const init = () => {
+		let rules:any = {}
+		if(props.data && props.data.length){
+			props.data.forEach((item:any) => {
+				form[item.prop] = item?.value || ''
+				const required: boolean = item?.required ? item.required : item?.attrs?.required
+				item.required = required
+				let message: string = item?.message || item?.attrs?.message || ''
+				if(message == ''){
+					if(['select','cascader'].includes(item.type)){
+						message = `请选择${item.label}`
+					}else if(item.type === 'upload'){
+						message = `请上传${item.label}`
+					}else{
+						message = `${item.label}不能为空`
+					}
+				}
+				item.message = message
+				// let rule:any[] = item.rules || []
+				// if(item.required && item.required === true){
+				// 	rule = item
+				// }
+			})
+		}
+	}
+	
+	const closeCity = () => {
+		city_prop.value = ''
+		show.value = false
+	}
+	
+	const showCity = (prop:string) => {
+		city_prop.value = prop
+		show.value = true
+	}
+	
+	const onSelectCity = (context : PickerConfirmEvent) => {
+		console.log('context: ',context)
+		let title: string = ''
+		if(context.items && context.items.length){
+			context.items.forEach((item:any) => {
+				title += item.label + ' '
+			})
+		}
+		console.log('title: ' + title)
+		const index:number = props.data.findIndex((item:any) => item.prop === city_prop.value)
+		if(index != -1){
+			props.data[index].placeholder = title
+			props.data[index].value = context.values
+			form[city_prop.value] = context.values
+		}
+		
+		show.value = false
+		
+	}
+	
+	const onAgree = () => {
+		emits('on-agree')
+	}
+	
+	const submit = () => {
+		let flag: boolean = true
+		for(let i=0;i<props.data.length;i++){
+			if(props.data[i].required && !form[props.data[i].prop]){
+				flag = false
+				toast(props.data[i].message)
+				break
+			}
+		}
+		
+		if(flag){
+			emits('submit',form)
+		}
+	}
+</script>
+
+<style>
+
+</style>

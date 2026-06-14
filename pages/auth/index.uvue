@@ -1,0 +1,54 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :options="options">
+		<template #fixed>
+			<needo-navbar :title="title" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 220rpx;">
+			<view class="bg-white dui-padding border-radius-15 dui-margin-top flex-items-center" v-for="(item,index) in data" :key="index">
+				<view class="flex-center">
+					<dui-image :src="item.pic" :width="50" :height="50" />
+				</view>
+				<view class="flex-1 dui-margin-x">
+					<dui-text size="small" bold>{{ item.title.includes('认证') ? item.title : `${item.title}认证` }}</dui-text>
+					<dui-text size="20" color="gray" line="35" class="mt-4">{{ item.desc }}</dui-text>
+				</view>
+				<view class="flex-center">
+					<dui-button size="mini" color="#367a71" radius="40" @click="navigate(`/pages/auth/action?id=${item.id}&type=${item.symbol}`)">去认证</dui-button>
+				</view>
+			</view>
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,onMounted } from 'vue'
+	import http from '@/custom/http.uts'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('认证中心')
+	const table = ref<string>('role')
+	const data = ref<any[]>([
+		{id: 0,title: '个人认证',symbol: 'person',desc: '通过公安系统验证证件真实性',pic: ''},
+	])
+	
+	onMounted(async () => {
+		await init()
+	})
+	
+	const init = async () => {
+		const res:any = await http.table(table.value).get('auth')
+		console.log('get auth res: ',res)
+		if(res.code === 0){
+			data.value = data.value.concat(res.data)
+		}
+	}
+	
+</script>
+
+<style>
+
+</style>

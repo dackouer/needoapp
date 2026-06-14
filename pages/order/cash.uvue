@@ -1,0 +1,78 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :options="options">
+		<view class="dui-margin-x">
+			<needo-order-cash :description="description" :user="user" v-model:paymentIndex="paymentIndex" :payment="payment" :data="data" @submit="submit" />
+		</view>
+		
+		<template #footer>
+			<view class="dui-padding-x bg-white flex-center">
+				<dui-button width="690" size="medium" color="#367a71" radius="50" @click="submit">确认付款</dui-button>
+			</view>
+		</template>
+	</dui-page>
+</template>
+
+<script setup>
+	import { ref,inject,onMounted } from 'vue'
+	import http from '@/custom/http.uts'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('收银台')
+	const table = ref<string>('order')
+	const description = ref<string>('订单不存在或已被删除')
+	const user = ref<any>({})
+	const order = ref<string>('2323323')
+	const paymentIndex = ref<number>(0)
+	const payment = ref<any[]>([
+		{label: '支付宝支付',value: 'alipay',icon: '/static/img/pay_alipay.png',selected: true},
+		{label: '微信支付',value: 'wechat',icon: '/static/img/pay_wechat.png',selected: false},
+		{label: '余额支付(当前余额：¥0.00)',value: 'balance',icon: '/static/img/pay_balance.png',selected: false},
+	])
+	const data = ref<any>({
+		order: order.value,
+		expire_time: 468950,
+		user: {uid: 1212,balance: 2000},
+		amount: 168
+	})
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		user.value.balance = 300
+		updatePayment()
+	})
+	
+	const updatePayment = () => {
+		if(user.value.balance){
+			const index:number = payment.value.findIndex((item:any) => item.value === 'balance')
+			if(index != -1){
+				payment.value[index].label = `余额支付(当前余额：¥${user.value.balance})`
+			}
+		}
+	}
+	
+	const submit = async () => {
+		if(payment.value[paymentIndex.value].value !== 'balance'){
+			return toast(`当前暂不支持${payment.value[paymentIndex.value].label}`)
+		}
+		
+		if(!user.value.balance || (user.value.balance*100 < data.value.amount*100)){
+			return toast('余额不足,请选择其它支付方式')
+		}
+		
+		return toast('支付成功',`/pages/order/success?order=${order.value}`)
+		
+		const res:any = await http.table(table.value).get('pay',data)
+		if(res.code === 0){
+			return toast('支付成功',`/pages/order/success?order=${order.value}`)
+		}else{
+			return toast(res.msg)
+		}
+	}
+</script>
+
+<style>
+
+</style>

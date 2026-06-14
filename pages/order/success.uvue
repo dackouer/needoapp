@@ -1,0 +1,38 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :options="options">
+		<view class="flex-column-center" style="margin-top: 200rpx;">
+			<image src="/static/img/pay_success.png" :style="{width: '300rpx',height: '270rpx'}" mode="widthFix" />
+			<dui-text color="gray" class="mt-30">恭喜您</dui-text>
+			<dui-text color="gray" class="mt-4">本次交易支付成功</dui-text>
+			
+			<view class="flex-column-center" style="margin-top: 150rpx;">
+				<dui-button type="success" @click="toOrder">查看订单</dui-button>
+				<dui-button class="mt-40" @click="toHome">返回首页</dui-button>
+			</view>
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	
+	const navigate = inject('navigate')
+	const options = inject('options')
+	
+	const title = ref<string>('支付成功')
+	const table = ref<string>('order')
+	const order = ref<string>('')
+	const data = ref<any>({})
+	
+	const toOrder = () => {
+		navigate('/pages/order/index')
+	}
+	
+	const toHome = () => {
+		navigate('/pages/index/index')
+	}
+</script>
+
+<style>
+
+</style>

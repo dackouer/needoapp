@@ -1,0 +1,32 @@
+type LocaleMessage = {
+	[key: string]: string | UTSJSONObject
+}
+
+const zhcnLang: LocaleMessage = {
+	title: 'NeeDo',
+	welcome: '欢迎来到NeeDo',
+	login_google: '使用Google登入',
+	login_email: '使用信箱登入',
+	reg_text: '建立账号',
+	copyright: 'Copyright @ 2026 LifeDance.All rights reserved',
+	email: '信箱',
+	placeholder_email: '请输入信息',
+	login_account_text: '账号登录',
+	login_btn_text: '登录',
+	login_text: '用户登录',
+	reg_btn_text: '确认注册',
+	reg_text: '用户注册',
+	placeholder_username: '用户名/手机/邮箱',
+	password: '密码',
+	placeholder_password: '请输入密码',
+	checkpwd: '确认密码',
+	placeholder_checkpwd: '请再次输入密码',
+	confirm_password: '密码确认有误,请重新输入',
+	numcode: '图形验证码'
+	placeholder_numcode: '请输入图形验证码',
+	
+	success_reg: '恭喜您,注册成功!',
+	success_login: '登录成功!',
+}
+
+export default zhcnLang

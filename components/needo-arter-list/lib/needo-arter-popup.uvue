@@ -1,0 +1,115 @@
+<template>
+	<view class="dui-margin">
+		<view class="flex-row">
+			<view class="flex-center">
+				<dui-image :src="data.face" :width="100" :height="100" />
+			</view>
+			<view class="flex-1 ml-30">
+				<view class="flex-between-center">
+					<dui-text bold>{{ data.nickname }}</dui-text>
+					<dui-icon class="close-icon" name="close" @tap="close" />
+				</view>
+				<dui-text size="small" class="mt-3">个人技师</dui-text>
+				<dui-text size="small" class="mt-3">ID: {{ data.uid }}</dui-text>
+			</view>
+		</view>
+		<view class="flex-between-center pb-30 border-b dui-margin-top">
+			<view class="bg-white dui-padding-x py-15 border-radius-15 border" :style="{width: '300rpx'}">
+				<dui-text size="small" color="gray">完成订单</dui-text>
+				<dui-text bold class="mt-3">2023</dui-text>
+			</view>
+			<view class="bg-white dui-padding-x py-15 border-radius-15 border" :style="{width: '300rpx'}">
+				<dui-text size="small" color="gray">服务评分</dui-text>
+				<view class="flex-between-center mt-3">
+					<dui-text bold>4.8</dui-text>
+					<dui-text size="small" color="gray">1117人评分</dui-text>
+				</view>
+			</view>
+		</view>
+		<view class="dui-margin-top">
+			<dui-text bold>基础信息</dui-text>
+			
+			<view class="flex-between-center dui-margin-top">
+				<view class="bg-white dui-padding-x py-15 border-radius-15 border" :style="{width: '190rpx'}">
+					<dui-text size="small" color="gray">身份</dui-text>
+					<dui-text size="small" class="mt-3">个人技师</dui-text>
+				</view>
+				<view class="bg-white dui-padding-x py-15 border-radius-15 border" :style="{width: '190rpx'}">
+					<dui-text size="small" color="gray">年龄</dui-text>
+					<dui-text size="small" class="mt-3">25</dui-text>
+				</view>
+				<view class="bg-white dui-padding-x py-15 border-radius-15 border" :style="{width: '190rpx'}">
+					<dui-text size="small" color="gray">身高(cm)</dui-text>
+					<dui-text size="small" class="mt-3">166</dui-text>
+				</view>
+			</view>
+			
+			<view class="flex-between-center dui-margin-top">
+				<view class="bg-white dui-padding-x py-15 border-radius-15 border" :style="{width: '630rpx'}">
+					<dui-text size="small" color="gray">语言能力</dui-text>
+					<view class="flex-items-center mt-3">
+						<dui-tag color="#e1eae9" text-color="#245d54" radius="30" class="mr-5" v-for="(item,index) in ['日本语','English']" :key="index">{{ item }}</dui-tag>
+					</view>
+				</view>
+			</view>
+			
+			<view class="flex-between-center dui-margin-top">
+				<view class="bg-white dui-padding-x py-15 border-radius-15 border" :style="{width: '630rpx'}">
+					<dui-text size="small" color="gray">支付方式</dui-text>
+					<view class="flex-items-center mt-3">
+						<dui-tag color="#e1eae9" text-color="#245d54" radius="30" class="mr-5" v-for="(item,index) in ['微信','支付宝']" :key="index">{{ item }}</dui-tag>
+					</view>
+				</view>
+			</view>
+			
+			<view class="flex-between-center dui-margin-top">
+				<view class="bg-white dui-padding-x py-15 border-radius-15 border" :style="{width: '630rpx'}">
+					<dui-text size="small" color="gray">特殊标签</dui-text>
+					<view class="flex-between-center mt-3">
+						<dui-badge color="#666c77" content="x5" v-for="i in 4" :key="i">
+						  <view class="flex-column-center border-radius-15" :style="{width: '120rpx',height: '130rpx',border: `1rpx solid ${['#7a58a8','#457fab','#80692a','#ac5b39'][i-1]}`,backgroundColor: ['#261c33','#182c3c','#3a321a','#3c251c'][i-1]}">
+							  <dui-image :src="`/static/img/tag0${i}.svg`" :width="30" :height="30" mode="heightFix" />
+							  <dui-text size="18" color="white">{{ ['魅力值','服务精神','情绪价值','无气'][i-1]}}</dui-text>
+							  <dui-text size="20" bold color="white">MAX</dui-text>
+						  </view>
+						</dui-badge>
+					</view>
+				</view>
+			</view>
+			
+			<view class="flex-between-center dui-margin-top">
+				<view class="bg-white dui-padding-x py-15 border-radius-15 border" :style="{width: '630rpx'}">
+					<dui-text size="small" color="gray">标签</dui-text>
+					<view class="flex-items-center mt-3">
+						<dui-tag color="#e1eae9" text-color="#245d54" radius="30" class="mr-5" v-for="(item,index) in ['腰背护理','上门酒店','安全同行']" :key="index">{{ item }}</dui-tag>
+					</view>
+				</view>
+			</view>
+		
+			<view style="height: 50rpx;"></view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		data: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const emits = defineEmits(['close'])
+	
+	const close = () => {
+		emits('close')
+	}
+</script>
+
+<style scoped>
+	.wh-full{width: 100%;height: 100%;}
+	.border{border:  1rpx solid #96b2ad;}
+	.border-b{border-bottom: 1rpx solid #96b2ad;}
+</style>

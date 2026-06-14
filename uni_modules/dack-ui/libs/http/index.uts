@@ -1,0 +1,567 @@
+export default class Http{
+    protected tab:string = ''
+	protected avatar: string = ''
+    protected sessionKey:string[] = ['uid','nickname','token','invite_code','expire_time','visitor']
+    protected controller = []
+    protected prefix:string = ''
+    protected baseUrl: string = ''
+    protected tokenPrefix: string = 'Bearer'
+    protected baseToken: string = ''
+    protected uuid: string = ''
+    protected timeout: number = 60000
+    protected fingerprintKey: string = ''
+    protected uuidKey: string = 'visitorId'
+    protected store:any = null
+
+    public constructor(table:string = ''){
+        if(this.tokenPrefix.trim() != ''){
+            this.tokenPrefix = this.tokenPrefix.trim() + ' '
+            if(!this.baseToken.includes(this.tokenPrefix)){
+                this.baseToken = this.tokenPrefix + this.baseToken
+            }
+        }
+
+        this.tab = table
+
+        this.initFingerprint()
+    }
+
+    // 初始化指纹
+    protected initFingerprint = async () => {
+        const deviceBrand = uni.getSystemInfoSync().deviceBrand;
+        const deviceModel = uni.getSystemInfoSync().deviceModel;
+        const system = uni.getSystemInfoSync().system;
+        const platform = uni.getSystemInfoSync().platform;
+        const deviceFingerprint = `${deviceBrand}_${deviceModel}_${system}_${platform}`;
+		
+        this.setStorage('uuid',deviceFingerprint)
+
+        this.uuid = deviceFingerprint
+    }
+
+    // 设置表名
+    public table = (table:string) => {
+        this.tab = table
+        return this
+    }
+
+    // 添加数据
+    public add = (data: object | null = null) => {
+        if(this.tab.trim() == ''){
+            return this.showMessage()
+        }
+
+        return this.request(`${this.tab}/add`, data)
+    }
+
+    // 修改数据
+    public mod = (data: object | null = null, id: number | string) => {
+        if(this.tab.trim() == ''){
+            return this.showMessage()
+        }
+        if(!id || id == undefined || id == null){
+            return this.showMessage('无效的id')
+        }
+        return this.request(`${this.tab}/mod/${id}`, data)
+    }
+
+    // 保存数据
+    public save = (data: object | null = null, id: number | string) => {
+        if(this.tab.trim() == ''){
+            return this.showMessage()
+        }
+        if(!id || id == '' || id == '0' || id == undefined || id == null){
+            return this.add(data)
+        }
+        return this.mod(data, id)
+    }
+
+    // 获取数据
+    public get = (id: number | string | object = 0, data: object = {}) => {
+        if(this.tab.trim() == ''){
+            return this.showMessage()
+        }
+		
+		
+        if(!id || id == '' || id == '0' || id == undefined || id == null){
+            return this.request(`${this.tab}`, data)
+        }else if((typeof id === 'number') || (typeof id === 'string')){
+			return this.request(`${this.tab}/${id}`,data)
+		}else if(typeof id === 'object'){
+			return this.request(`${this.tab}`, id)
+		}
+		
+        return this.request(`${this.tab}/${id}`,data)
+    }
+
+    // 获取页面显示数据列表
+    public show = (data: object | null = null) => {
+        if(this.tab.trim() == ''){
+            return this.showMessage()
+        }
+        
+        return this.request(`${this.tab}/show`,data)
+    }
+
+    // 获取所有数据
+    public all = (data: object | null = null) => {
+        if(this.tab.trim() == ''){
+            return this.showMessage()
+        }
+        
+        return this.request(`${this.tab}/all`,data)
+    }
+
+    // 获取所有树形数据
+    public tree = (data: object | null = null) => {
+        if(this.tab.trim() == ''){
+            return this.showMessage()
+        }
+        
+        return this.request(`${this.tab}/tree`,data)
+    }
+
+    // 获取所有child数据
+    public child = (data: object | null = null) => {
+        if(this.tab.trim() == ''){
+            return this.showMessage()
+        }
+        
+        return this.request(`${this.tab}/child`,data)
+    }
+
+    // 获取所有父级数据
+    public parent = (pid:number = 0, data: object | null = null) => {
+        if(this.tab.trim() == ''){
+            return this.showMessage()
+        }
+        
+        return this.request(`${this.tab}/parent/${pid}`,data)
+    }
+
+    // 获取所有层级数据
+    public level = (level:number = 1, data: object | null = null) => {
+        if(this.tab.trim() == ''){
+            return this.showMessage()
+        }
+        
+        return this.request(`${this.tab}/level/${level}`,data)
+    }
+
+    // 获取表单数据
+    public action = (action:number | string = 0, data: object | null = null) => {
+        if(this.tab.trim() == ''){
+            return this.showMessage()
+        }
+
+        return this.request(`${this.tab}/action/${action}`,data)
+    }
+
+    // 获取表配置参数
+    public config = (table: string = '') => {
+        if(!table || table.trim() == ''){
+            return this.showMessage('无效的参数')
+        }
+
+        return this.request(`config/${table}`)
+    }
+
+    // 获取配置表参数
+    public option = (key: string = '',data: any = null) => {
+        if(!key || (typeof(key) === 'string' && key.trim() == '')){
+            return this.showMessage('无效的参数')
+        }
+		
+		if(key === 'field'){
+			if(!data || data == '' || data == undefined || data == null){
+				return this.showMessage('无效的参数字段')
+			}
+			if(typeof data === 'string'){
+				data = {field: data}
+			}
+			return this.request(`option/${key}`,data)
+		}
+
+        if((typeof data === 'object')){
+            data[key] = key
+            return this.request(`option/key`,data)
+        }
+
+        return this.request(`option/key`,{key})
+    }
+
+    // 导入文件
+    public import = (url: string) => {
+        if(!url || url.trim() == ''){
+            return this.showMessage('无效的导入文件')
+        }
+        if(!this.tab){
+            return this.showMessage()
+        }
+        return this.request(`${this.tab}/import`,{file:url})
+    }
+
+    // 导出数据
+    public export = (data: object = {}) => {
+        if(!this.tab){
+            return this.showMessage()
+        }
+
+        return this.request(`${this.tab}/export`,data)
+    }
+
+    // 删除数据
+    public del = (id: number | string) => {
+        if(!this.tab){
+            return this.showMessage()
+        }
+
+        return this.request(`${this.tab}/del/${id}`)
+    }
+
+    // 初始化数据
+    public init = (data: object = {}) => {
+        if(!this.tab){
+            return this.showMessage()
+        }
+
+        return this.request(`${this.tab}/initial`,data)
+    }
+
+    // 初始化数据
+    public initial = (data: object = {}) => {
+        return this.init(data)
+    }
+
+    // 清空数据
+    public truncate = (data: object = {}) => {
+        if(!this.tab){
+            return this.showMessage()
+        }
+
+        return this.request(`${this.tab}/clear`,data)
+    }
+
+    // 清空数据
+    public clear = (data: object = {}) => {
+        return this.truncate(data)
+    }
+
+    // 清空缓存
+    public cache = (data: object = {}) => {
+        if(!this.tab){
+            return this.showMessage()
+        }
+        return this.request(`cache`,data)
+    }
+
+    // 清空缓存
+    public clear_cache = (data: object = {}) => {
+        return this.cache(data)
+    }
+
+    // 重启服务
+    public reload = (data: object = {}) => {
+        if(!this.tab){
+            return this.showMessage()
+        }
+        return this.request(`reload`,data)
+    }
+
+    // 从localStorage中获取数据
+    public getStorage = (key: string = '') => {
+        if(!key || key.trim() == '' || key == undefined || key == null){
+			const session:any = {}
+			this.sessionKey.forEach((key:string) => {
+				session[key] = uni.getStorageSync(this.prefix + key)
+			})
+            return session
+        }
+
+		const val:any = uni.getStorageSync(this.prefix + key)
+        return (val && val !== undefined || val !== null) ? val : ''
+    }
+
+    // 设置localStorage
+    public setStorage = (data:any = '',val: any = null) => {
+        if(typeof data === 'string'){
+			uni.setStorageSync(this.prefix + data,val)
+        }else if(typeof data === 'object'){
+            Object.keys(data).forEach((key:string) => {
+				if(this.sessionKey.includes(key)){
+					uni.setStorageSync(this.prefix + key,data[key])
+				}
+            })
+        }else{
+            return 
+        }
+    }
+
+    // 删除localStorage
+    public removeStorage = (key: string = '') => {
+        if(key && key.trim() != '' && key !== undefined && key !== null){
+			uni.removeStorageSync(this.prefix + key)
+        }else{
+			uni.clearStorageSync()
+        }
+    }
+
+    // 从userStore中获取用户
+    public getUserStore = (key: string = '') => {
+        return ''
+    }
+
+    // 设置userStore
+    public setUserStore = (user: object) => {
+
+    }
+
+    // 重置userStore
+    public resetUserStore = () => {
+
+        
+    }
+
+    // 获取用户ID
+    public getUserID = () => {
+        const uid:any = this.getUserStore('uid') || this.getStorage('uid')
+        if(uid === undefined || uid === null || uid === '0' || uid === '' || !uid){
+            return 0
+        }
+
+        return uid
+    }
+
+    // 获取用户
+    public getUser = async (key:string | number | boolean = true) => {
+		if(key === true){
+			const uid: number = this.getUserStore('uid') || this.getStorage('uid')
+			if(!uid || uid == undefined || uid == null){
+				return false
+			}
+			
+			const res:any = await this.request(`user/${uid}`)
+			if(res.code === 0){
+				return res.data
+			}
+			return false
+		}else if(typeof key === 'number'){
+			const res:any = await this.request(`user/${key}`)
+			if(res.code === 0){
+				return res.data
+			}
+			return false
+		}else{
+			if(!isNaN(parseFloat(key)) && isFinite(key)){
+				const res:any = await this.request(`user/${key}`)
+				if(res.code === 0){
+					return res.data
+				}
+				return false
+			}
+		
+			if(key && key.trim() != ''){
+				const val: any = this.getUserStore(key) || uni.getStorageSync(this.prefix + key)
+
+				return (val && val !== undefined || val !== null) ? val : ''
+			}
+
+			const uid: any = this.getUserStore('uid') || this.getStorage('uid')
+			const face: string = this.getUserStore('face') || this.getStorage('face') as unknown as string || this.avatar
+			const nickname: string = this.getUserStore('nickname') || this.getStorage('nickname') as unknown as string
+			const token: string = this.getUserStore('token') || this.getStorage('token') as unknown as string
+
+			return {uid,face,nickname,token}
+		}
+    }
+
+    // 检查用户合法性
+    public check = async (uid: number | string = 0) => {
+        uid = uid ? uid : this.getUserID()
+        const user = this.getUser()
+        const res = await this.request(`user/verify/${uid}`,user)
+
+        if(res.code === 0){
+			this.setStorage(res.data)
+            this.setUserStore(res.data)
+            return true
+        }else{
+            this.removeStorage()
+            this.resetUserStore()
+            return false
+        }
+    }
+
+    // 用户注册
+    public reg = async (data:object = {},flag: boolean = false) => {
+        const res:any = await this.requests(`reg`,data)
+
+        if(flag && res.code === 0){
+            this.setUserStore(res.data)
+        }
+
+        return res
+    }
+
+    // 用户登录
+    public login = async (data:object = {}) => {
+        const res:any = await this.requests(`login`,data)
+
+        if(res.code === 0){
+			this.setStorage(res.data)
+            this.setUserStore(res.data)
+        }
+
+        return res
+    }
+
+    // 退出登录
+    public logout = async () => {
+        const uid: any = this.getUserID()
+        const res:any = await this.request(`logout/${uid}`,{uid})
+
+        if(res.code === 0){
+            this.removeStorage()
+            this.resetUserStore()
+        }
+
+        return res
+    }
+
+    // 会员注销
+    public cancel = async () => {
+        const uid: any = this.getUserID()
+        const res:any = await this.request(`cancel/${uid}`,{uid})
+
+        if(res.code === 0){
+            this.removeStorage()
+            this.resetUserStore()
+        }
+
+        return res
+    }
+
+    // 生成验证码
+    public captcha = () => {
+        const random: string = Math.random().toString().split('.').pop() as string
+        return this.requests(`captcha?token=${this.uuid}&r=${random}`,null,'get')
+    }
+
+    // 发送短信
+    public send = (data: object = {}) => {
+        return this.request('sms',data)
+    }
+
+    // 发送邮件
+    public email = (data: object = {}) => {
+        return this.request('email',data)
+    }
+
+    // 获取uuid
+    protected getUuid = () => {
+        return this.uuid || this.getStorage('uuid') || ''
+    }
+
+    // 获取token
+    protected getToken = () => {
+		const token: string = uni.getStorageSync(this.prefix + 'token')
+
+        // if(!token || token == undefined || token == null){
+        //     return this.baseToken
+        // }
+        return token
+    }
+
+    // showMessage
+    protected showMessage = (msg:string = '无效的数据模型',code:number = 1) =>{
+        return {data: {code,msg}}
+    }
+
+    protected request = (url:string, data: any = null, method:string = 'post') => {
+        const token: string = uni.getStorageSync(this.prefix + 'token') as unknown as string || ''
+
+        if(!token || token == undefined || token == null){
+            return this.showMessage('无效的token')
+        }
+		
+		return new Promise((resolve,reject) => {
+			uni.request({
+			    url: `${this.baseUrl}${url}`,
+				data: data,
+			    method: method.toUpperCase(),
+			    header: {"Content-Type": "application/json",Authorization: token,token: this.getUuid()},
+			    timeout: this.timeout,
+				withCredentials: true,
+			    success: (res: any) => {
+					// console.log('request res: ',res)
+			        const response = res
+			        
+			        // 可以根据业务需求调整状态码判断逻辑
+			        if(response.statusCode >= 200 && response.statusCode < 300){
+						// console.log('response data: ',response.data)
+			            resolve(response.data)
+			        }else{
+			            const error: any = {
+			                code: response.statusCode || 1,
+			                msg: `请求失败，状态码：${response.statusCode}`
+			            }
+			            resolve(error)
+			        }
+			    },
+			    fail: (err: any) => {
+					// console.log('request err: ',err)
+			        const error: any = {
+			            code: -1,
+			            msg: err.errMsg || "网络请求失败",
+			            data: err
+			        }
+			        resolve(error)
+			    }
+			})
+		})
+    }   
+	
+	protected requests = (url:string, data: any = null, method:string = 'post') => {
+	    const token: string = this.baseToken || ''
+	
+	    if(!token || token == undefined || token == null){
+	        return this.showMessage('无效的token')
+	    }
+		
+		return new Promise((resolve,reject) => {
+			uni.request({
+			    url: `${this.baseUrl}${url}`,
+				data: data,
+			    method: method.toUpperCase(),
+			    header: {"Content-Type": "application/json",Authorization: token,token: this.getUuid()},
+			    timeout: this.timeout,
+				withCredentials: true,
+			    success: (res: any) => {
+					// console.log('request res: ',res)
+			        const response = res
+			        
+			        // 可以根据业务需求调整状态码判断逻辑
+			        if(response.statusCode >= 200 && response.statusCode < 300){
+						// console.log('response data: ',response.data)
+			            resolve(response.data)
+			        }else{
+			            const error: any = {
+			                code: response.statusCode || 1,
+			                msg: `请求失败，状态码：${response.statusCode}`
+			            }
+			            resolve(error)
+			        }
+			    },
+			    fail: (err: any) => {
+					// console.log('request err: ',err)
+			        const error: any = {
+			            code: -1,
+			            msg: err.errMsg || "网络请求失败",
+			            data: err
+			        }
+			        resolve(error)
+			    }
+			})
+		})
+	}  
+}

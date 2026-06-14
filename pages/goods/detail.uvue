@@ -1,0 +1,110 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :customFooter="true" :options="options">
+		<template #fixed>
+			<view class="flex-items-center flex-navbar" @tap="onNavbar('back')">
+				<dui-icon class="navbar-icon" name="chevron-left" />
+				<view class="flex-1 dui-margin-x">
+					<dui-text bold color="#163630">{{ title }}</dui-text>
+					<dui-text size="20" color="#607672" class="mt-2">45分钟·东京23区...</dui-text>
+				</view>
+				<view class="flex-row justify-end items-center">
+					<dui-icon name="heart" size="small" class="mx-2 navbar-icon" @tap="onNavbar('heart')" />
+					<dui-icon name="star" size="small" class="mx-2 navbar-icon" @tap="onNavbar('star')" />
+					<dui-icon name="internet" size="small" class="mx-2 navbar-icon" @tap="onNavbar('internet')" />
+					<dui-icon name="share" size="small" class="mx-2 navbar-icon" @tap="onNavbar('share')" />
+				</view>
+			</view>
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 200rpx;">
+			<needo-goods-detail :data="data" />
+		</view>
+		
+		<template #footer>
+			<view class="flex-between-center dui-margin-x">
+				<view>
+					<dui-text size="20" color="#758885">价格</dui-text>
+					<dui-text size="large" color="#1f5b51" bold>¥6800</dui-text>
+				</view>
+				<view>
+					<dui-button size="medium" color="#367a71" text-color="white" radius="50" @click="submit">立即预约</dui-button>
+				</view>
+			</view>
+		</template>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,onMounted } from 'vue'
+	import http from '@/custom/http'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const tabbar = inject('tabbar')
+	const options = inject('options')
+	
+	const title = ref<string>('服务详情')
+	const table = ref<string>('goods')
+	const id = ref<number>(1)
+	const remark = ref<string>('偏好在预约前先确认时间、语言和付款方式,日常...')
+	const user = ref<any>({uid: 0,nickname: '',face: ''})
+	const data = ref<any>({})
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		if(!user.value.face){
+			user.value.face = '/static/avatar.jpg'
+		}
+		
+		if(!user.value || !user.value.uid){
+			return navigate('/pages/login/index')
+		}else{
+			await init()
+		}
+	})
+	
+	const init = async () => {
+		const res:any = await http.table(table.value).get(id.value)
+		if(res.code === 0){
+			data.value = res.data
+		}
+	}
+	
+	const onNavbar = (type: string) => {
+		switch(type){
+			case 'back':
+				navigate('back')
+				break
+			case 'heart':
+				break
+			case 'star':
+				break
+			case 'internet':
+				break
+			case 'share':
+				break
+			default:
+		}
+	}
+	
+	const submit = () => {
+		navigate('/pages/order/add')
+	}
+</script>
+
+<style scoped>
+	.flex-navbar{
+		background-color: #fbfbfb;
+		padding-left: 30rpx;
+		padding-right: 30rpx;
+		padding-bottom: 20rpx;
+		border-bottom: 1rpx solid #e6e9e9;
+	}
+	.navbar-icon{
+		color: #163630;
+		padding: 13rpx;
+		background-color: white;
+		border: 1rpx solid #eff1f1;
+		border-radius: 30rpx;
+	}
+</style>

@@ -1,0 +1,58 @@
+<template>
+	<slot name="formatted" :value="formattedValue">
+		{{ formattedValue.integer }}{{formattedValue.decimal.length > 0 ? formattedValue.decimalSeparator : ''}}{{ formattedValue.decimal }}
+	</slot>
+</template>
+<script lang="uts" setup>
+	/**
+	 * CountTo 数字滚动组件
+	 * @description 用于展示数字动态变化效果，支持自定义格式和动画曲线
+	 * <br> 插件类型：LCountToComponentPublicInstance 
+	 * @tutorial https://ext.dcloud.net.cn/plugin?name=lime-count-to
+	 * 
+	 * @property {number} from 起始数值（必填）
+	 * @property {number} to 目标数值（必填）
+	 * @property {number} precision 小数精度（默认：0）
+	 * @property {boolean} showSeparator 是否显示千位分隔符
+	 * @property {boolean} active 是否启用动画（默认：true）
+	 * @property {number} duration 动画持续时间（单位：毫秒，默认：1500）
+	 * @property {EasingFunction} timingFunction 自定义缓动函数（默认：cubicOut）
+	 * @property {'group3' | 'group4'} separator 分隔模式
+	 * @value 'group3' 千分位分隔（每3位，默认）
+	 * @value 'group4' 万分位分隔（每4位）
+	 * @property {number} fps 动画帧率（默认：60，建议30-120）
+	 * @event {Function} finish 动画完成时触发
+	 */
+	
+	import { useCountTo } from './utils/useCountTo'
+	import type { CountToProps, FormattedTypes } from './types/index.uts';
+
+	const emit = defineEmits(['finish'])
+	const props = withDefaults(defineProps<CountToProps>(), {
+		to: 0,
+		from: 0,
+		precision: 0,
+		showSeparator: false,
+		active: true,
+		separator: 'group3',
+		duration: 2000,
+		fps: 0
+	})
+	
+	 defineSlots<{
+	    formatted(props : {value: FormattedTypes}) : any,
+	  }>()
+	
+	const { formattedValue, play, stop } = useCountTo(props)
+
+	defineExpose({
+		play: ()=> {
+			play()
+		},
+		stop: ()=> {
+			stop()
+		},
+	})
+</script>
+<style>
+</style>

@@ -1,0 +1,84 @@
+<template>
+	<view class="l-row" :class="{'l-row--wrap': wrap}"  :style="[styles, lStyle]">
+		<slot></slot>
+	</view>
+</template>
+<script lang="uts" setup>
+	/**
+	 * Row 行布局组件
+	 * @description 用于创建弹性布局的行容器，支持多种对齐方式和间距控制
+	 * <br>插件类型：LRowComponentPublicInstance 
+	 * @tutorial https://ext.dcloud.net.cn/plugin?name=lime-layout
+	 * 
+	 * @property {Array<string | number> | string | number} gap 列间距（支持多值设置）
+	 * @property {'start' | 'end' | 'center' | 'around' | 'between' | 'evenly'} justify 水平对齐方式（默认："start"）
+	 * @value start
+	 * @value center
+	 * @value end
+	 * @value around
+	 * @value between
+	 * @value evenly 
+	 * @property {'start' | 'center' | 'end' | 'stretch'} align 垂直对齐方式（默认："start"）
+	 * @value start
+	 * @value center
+	 * @value end
+	 * @value stretch
+	 * @property {boolean} wrap 是否自动换行（默认：false）
+	 * @property {string | UTSJSONObject} lStyle 自定义样式（支持CSS字符串或JSON对象）
+	 */
+	
+	
+	import { RowProps } from './types/index.uts'
+	import { unitConvert } from '@/uni_modules/dack-ui/libs/utils/unitConvert'
+	import { flexJustifyContentMap, flexAlignItemsMap } from './utils/layout'
+
+	const props = withDefaults(defineProps<RowProps>(), {
+		justify: 'start',
+		align: 'start',
+		wrap: true,
+		// gap: 0
+	})
+
+	const gutter = computed(() : number[] => {
+		if(props.gap == null) return [0, 0]
+		if (Array.isArray(props.gap)) {
+			return (props.gap as any[]).map((item) : number => unitConvert(item) * 0.5)
+		}
+		const value = unitConvert(props.gap!) * 0.5
+		return [0, value]
+	})
+
+	
+
+	const styles = computed(() : Map<string, any> => {
+		const style = new Map<string, any>()
+
+		const vertical = gutter.value[0] 
+		const horizontal = gutter.value[1]
+		if(vertical != 0) {
+			style.set('margin-top', `${vertical * -1}px`)
+			style.set('margin-bottom', `${vertical * -1}px`)
+		}
+		if(horizontal != 0) {
+			style.set('margin-left', `${horizontal * -1}px`)
+			style.set('margin-right', `${horizontal * -1}px`)
+		}
+		if (flexJustifyContentMap.has(props.justify)) {
+			style.set('justify-content', flexJustifyContentMap.get(props.justify)!)
+		}
+		if (flexAlignItemsMap.has(props.align)) {
+			style.set('align-items', flexAlignItemsMap.get(props.align)!)
+		}
+		if (props.wrap) {
+			style.set('flex-wrap', 'wrap')
+		}
+
+		return style
+	})
+	
+	provide('limeRow', gutter)
+	
+</script>
+<style lang="scss">
+	@import './css/index.scss';
+</style>

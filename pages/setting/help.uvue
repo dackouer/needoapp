@@ -1,0 +1,41 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :is-navbar="false" :back="false" :options="options">
+		<template #fixed>
+			<needo-navbar :title="title" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 220rpx;">
+			<needo-setting-list :data="data" @click="onClick" />
+			
+			<view class="dui-margin-top flex-row justify-end items-center">
+				<dui-button size="medium" width="300" color="#367a71" radius="50" @click="navigate('/pages/help/index')">前往帮助中心</dui-button>
+			</view>
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	
+	const navigate = inject('navigate')
+	const options = inject('options')
+	
+	const title = ref<string>('帮助与反馈')
+	const table = ref<string>('option')
+	const id = ref<number>(0)
+	const content = ref<string>('')
+	const data = ref<any[]>([
+		{type: '',label: '支持入口',value: 0,multiple: false,children: [
+			{label: '帮助中心',key:'',desc: '前往帮助页查看客服入口与常见问题',value: 1,placeholder: '进入',url: '/pages/help/index'},
+			{label: '问题反馈',key:'',desc: '当前演示环境统一通过平台支持入口承接问题反馈',value: 2,placeholder: '支持中'},
+		]}
+	])
+	
+	const onClick = (value:number) => {
+		data.value[0].value = value
+	}
+</script>
+
+<style>
+
+</style>

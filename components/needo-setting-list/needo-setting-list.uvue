@@ -1,0 +1,91 @@
+<template>
+	<template v-if="data && data.length">
+		<view v-for="(item,index) in data" :key="index">
+			<view class="flex-between-center dui-margin-top">
+				<dui-text bold>{{ item.label }}</dui-text>
+			</view>
+			<view class="bg-white border-radius-15 border dui-margin-top" v-if="item.children && item.children.length">
+				<view :class="['dui-margin-x','my-15','py-30','pr-30','border-radius-15',indx<item.children.length-1?'border-b':'',checkValue(item,itm) ? 'active' : '']" v-for="(itm,indx) in item.children" :key="indx">
+					<view :class="['flex-between-center']">
+						<view class="flex-center">
+							<dui-icon size="small" :name="itm.icon" v-if="itm.icon" />
+							<view class="dui-margin-x">
+								<dui-text size="small">{{ itm.label }}</dui-text>
+								<dui-text size="20" color="gray" class="mt-3" v-if="itm?.desc">{{ itm.desc }}</dui-text>
+							</view>
+						</view>
+						<view class="flex-center" @tap="onClick(itm,index)">
+							<dui-text size="small" :suffix-icon="itm?.url ? 'chevron-right' : ''" v-if="!item.type || item.type == ''">{{ itm?.placeholder }}</dui-text>
+							<dui-text size="small" v-else-if="item.type == 'account'">{{ itm?.placeholder }}</dui-text>
+							<dui-radio :value="itm.value" :checked="checkValue(item,itm)" v-else-if="item.type === 'checkbox' || item.type === 'radio'" />
+							<dui-radio :value="itm.value" :checked="checkValue(item,itm)" v-else-if="item.type === 'switch'" />
+							<!-- <dui-switch v-model="itm?.checked" v-else-if="item.type === 'switch'" /> -->
+							<view class="flex-center" v-else-if="item.type === 'color' || item.type === 'colors'">
+								<view class="flex-center mr-4" v-if="itm?.colors && itm.colors.length">
+									<dui-tag :color="color" class="item-tag" v-for="(color,idx) in itm.colors" :key="idx"></dui-tag>
+								</view>
+								<dui-radio :value="itm.value" :checked="checkValue(item,itm)" />
+							</view>
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>
+	</template>
+</template>
+
+<script setup>
+	import { ref,inject,PropType } from 'vue'
+	
+	const navigate = inject('navigate')
+	
+	const props = defineProps({
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+	
+	const emits = defineEmits(['click'])
+	
+	const checkValue = (item: any,itm: any) => {
+		if(item.type === 'switch'){
+			return false
+		}
+		return item?.multiple&&item.multiple ? item.value.includes(itm.value) : (item.value === itm.value)
+	}
+	
+	const onClick = (item:any,index:number) => {
+		if(item?.url && item.url.trim() != ''){
+			return navigate(item.url)
+		}
+		
+		if(props.data[index]?.multiple && props.data[index].multiple){
+			if(props.data[index].value.includes(item.value)){
+				const indx:number = props.data[index].value.forEach((im:any) => im === item.value)
+				if(indx != -1){
+					props.data[index].value.splice(indx,1)
+				}
+			}else{
+				props.data[index].value.push(item.value)
+			}
+		}else{
+			props.data[index].value = item.value
+		}
+		
+		emits('click',props.data[index].value)
+	}
+</script>
+
+<style scoped>
+	.active{
+		background-color: #eff4f4;
+	}
+	.item-tag{
+		width: 40rpx;
+		height: 30rpx;
+		border-radius: 15rpx;
+		margin-left: 3rpx;
+		margin-right: 3rpx;
+	}
+</style>

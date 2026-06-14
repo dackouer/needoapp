@@ -1,0 +1,60 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :customFooter="true" :tabbar-index="3" :is-tabbar="true" :tabbar="tabbar" :options="options">
+		<template #fixed>
+			<needo-user :user="user" :remark="remark" :options="options" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 350rpx;">
+			<needo-chat :data="data" />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,onMounted } from 'vue'
+	import http from '@/custom/http'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const tabbar = inject('tabbar')
+	const options = inject('options')
+	
+	const title = ref<string>('聊天')
+	const remark = ref<string>('偏好在预约前先确认时间、语言和付款方式,日常...')
+	const user = ref<any>({uid: 0,nickname: '',face: ''})
+	const data = ref<any[]>([
+		{id:1,type: 'chat',nickname: '小咚AI助理',face: '/static/avatar.jpg',msg: '我现在会尽量按上下文接话,你...',number: 1,sort: 1,time: '2026/4/17'},
+		{id:2,type: 'chat',nickname: '今日预约担当',face: '/static/avatar.jpg',msg: '如果需要改时间，直接在这里跟我说一声',number: 2,sort: 2,time: '2026/4/17'},
+		{id:3,type: 'chat',nickname: 'NeeDo',face: '/static/avatar.jpg',msg: '门市刚回复，周一15:00和18:00可预约',number: 1,sort: 3,time: '2026/4/17'},
+		{id:4,type: 'group',nickname: '东京生活服务沟通群',face: '/static/avatar.jpg',msg: '我也想约，下班后一起过去',number: 6,sort: 4,time: '2026/4/17'},
+		{id:5,type: 'group',nickname: '非群主权限测试群',face: '/static/avatar.jpg',msg: '群名和公告先让Amy控制，你可以只负责聊天',number: 2,sort: 5,time: '2026/4/17'},
+		{id:6,type: 'chat',nickname: '售后顾问',face: '/static/avatar.jpg',msg: '这边是售后回访号，如果你想测试投诉,请直接联系我',number: 1,sort: 6,time: '2026/4/17'},
+		{id:6,type: 'chat',nickname: 'Fiona Wang',face: '/static/avatar.jpg',msg: '我刚看到一家新的上门护理店,感觉挺好的',number: 0,sort: 6,time: '2026/4/17'},
+		{id:6,type: 'chat',nickname: '陈可可',face: '/static/avatar.jpg',msg: '我整理了三个比较稳的技师，如果你要我发给你',number: 0,sort: 6,time: '2026/4/17'},
+		{id:6,type: 'chat',nickname: 'Brian Lee',face: '/static/avatar.jpg',msg: '我看你上次收藏的那家店这周末还有变',number: 1,sort: 6,time: '2026/4/17'},
+		{id:6,type: 'chat',nickname: '大辅',face: '/static/avatar.jpg',msg: '周末还要约保洁或空调，我这边可一起约好',number: 0,sort: 6,time: '2026/4/17'},
+		{id:6,type: 'chat',nickname: '田中 翔太',face: '/static/avatar.jpg',msg: '田中 翔太撤回了一条消息',number: 0,sort: 6,time: '2026/4/17'},
+		{id:6,type: 'chat',nickname: '涩谷美甲工坊',face: '/static/avatar.jpg',msg: '[影片]',number: 0,sort: 6,time: '2026/4/17'},
+	])
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		if(!user.value.face){
+			user.value.face = '/static/avatar.jpg'
+		}
+		
+		if(!user.value || !user.value.uid){
+			return navigate('/pages/login/index')
+		}else{
+			await init()
+		}
+	})
+	
+	const init = async () => {
+		
+	}
+</script>
+
+<style>
+
+</style>

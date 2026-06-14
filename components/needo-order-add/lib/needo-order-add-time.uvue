@@ -1,0 +1,178 @@
+<template>
+	<view class="bg-white dui-padding border-radius-15 border-item mt-4">
+		<view>
+			<dui-text size="20">预约时间</dui-text>
+		</view>
+		<view class="dui-padding border-radius-15 border-item dui-margin-top" @tap="onClick">
+			<dui-text size="20">日期</dui-text>
+			<dui-text size="small" bold class="mt-3">{{ odate }} ({{ week }})</dui-text>
+		</view>
+		<view class="dui-margin-top flex-between-center">
+			<view class="dui-padding border-radius-15 border-item" :style="{width: '300rpx'}">
+				<dui-text size="20">时间</dui-text>
+				<dui-text bold class="mt-4">{{ data?.time || '无可约' }}</dui-text>
+				<dui-text size="20" color="gray" class="mt-4">测试店铺随时可约</dui-text>
+			</view>
+			<view class="dui-padding border-radius-15 border-item" :style="{width: '300rpx'}">
+				<dui-text size="20">人数</dui-text>
+				<dui-text bold class="mt-4">{{ quantity }}名</dui-text>
+				<dui-text size="20" color="gray" class="mt-4">竭诚为您服务</dui-text>
+			</view>
+		</view>
+		<view class="dui-margin-top" v-if="!data?.time">
+			<dui-text size="20" color="gray">当前日期没有最终确认后的可预约时间，请重新选择日期。</dui-text>
+		</view>
+		<view class="dui-margin-top pt-5 border-t">
+			<dui-text size="20" color="gray">{{ odate }} ({{ week }}) {{ otime }} {{ quantity || 1 }}名</dui-text>
+		</view>
+	</view>
+	
+	<dui-popup v-model="showCalender" bg-color="#f8f8f8" :position="'bottom'" :closeable="true">
+		<view class="dui-margin-top">
+			<dui-date-time-picker 
+				title="选择日期"
+				v-model="nowTime"
+				:mode="1|2|4|8|16"
+				confirm-btn="确认"
+				cancel-btn="取消"
+				format="YYYY-MM-DD HH:mm"
+				@confirm="onConfirm"
+				@change="onChange">
+			</dui-date-time-picker>
+		</view>
+	</dui-popup>
+</template>
+
+<script setup>
+	import { ref,reactive,watch,PropType,computed,onMounted } from 'vue'
+	
+	const props = defineProps({
+		user: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		quantity: {
+			type: Number,
+			default: 1
+		},
+		orderTime: {
+			type: String,
+			default: ''
+		},
+		data: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const emits = defineEmits(['change','click'])
+	
+	const getDateTime = (type: string = 'date') => {
+		const date:any = new Date(props?.orderTime) || (new Date())
+		const year = date.getFullYear();
+		const month = String(date.getMonth() + 1).padStart(2, '0'); // 月份是从0开始的，所以需要+1
+		const day = String(date.getDate()).padStart(2, '0');
+		const hours = String(date.getHours()).padStart(2, '0');
+		const minutes = String(date.getMinutes()).padStart(2, '0');
+		
+		switch(type){
+			case 'date':
+				return `${year}-${month}-${day}`
+			case 'time':
+				return `${hours}:${minutes}`
+			case 'week':
+				const weekid:number = date.getDay()
+				const days = ["星期天", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+				return days[weekid]
+			case 'datetime':
+				return `${year}-${month}-${day} ${hours}:${minutes}`
+			default:
+		}
+		return [year,month,day,hours,minutes]
+	}
+	
+	const odate = ref<string>('')
+	const otime = ref<string>('')
+	const week = ref<string>('')
+	const nowTime = ref<string>('')
+	
+	onMounted(() => {
+		setTimeout(() => {
+			odate.value = getDateTime('date')
+			otime.value = getDateTime('time')
+			week.value = getDateTime('week')
+			nowTime.value = props.orderTime || getDateTime('datetime')
+		},500)
+	})
+	
+	watch(() => props.orderTime,(val:string) => {
+		odate.value = getDateTime('date')
+		otime.value = getDateTime('time')
+		week.value = getDateTime('week')
+		nowTime.value = val
+	})
+	
+	/*
+	const current_time = computed<string>(() => {
+		const now = new Date();
+		const year = now.getFullYear();
+		const month = String(now.getMonth() + 1).padStart(2, '0'); // 月份是从0开始的，所以需要+1
+		const day = String(now.getDate()).padStart(2, '0');
+		const hours = String(now.getHours()).padStart(2, '0');
+		const minutes = String(now.getMinutes()).padStart(2, '0');
+		
+		const formattedDate = `${year}-${month}-${day} ${hours}:${minutes}`;
+	
+		return formattedDate
+	})
+	const getDateTime = (time: string,type: string = 'date') => {
+		const now = new Date(time);
+		const year = now.getFullYear();
+		const month = String(now.getMonth() + 1).padStart(2, '0'); // 月份是从0开始的，所以需要+1
+		const day = String(now.getDate()).padStart(2, '0');
+		const hours = String(now.getHours()).padStart(2, '0');
+		const minutes = String(now.getMinutes()).padStart(2, '0');
+		
+		if(type === 'date'){
+			return `${year}-${month}-${day}`;
+		}
+		
+		return `${hours}:${minutes}`
+	}
+	const getWeek = (time: string) => {
+		const date = new Date(time)
+		const weekid:number = date.getDay()
+		const days = ["星期天", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+		return days[weekid]
+	}
+	const week = ref<string>(getWeek(current_time.value) || '')
+	const nowTime = ref<string>('')
+	*/
+	
+	const showCalender = ref<boolean>(false)
+	const form = reactive<any>({quantity: 1,order_time: ''})
+	
+	
+	const onClick = () => {
+		showCalender.value = true
+	}
+	
+	const onConfirm = (value: string) => {
+		// console.log('onConfirm', value)
+		// form.order_time = value
+		// week.value = getWeek(value)
+		emits('change',value)
+		
+		// emits('change',form)
+	}
+	const onChange = (value: string) => {
+		// console.log('onChange', value)
+		// form.order_time = value
+		// week.value = getWeek(value)
+		emits('change',value)
+	}
+</script>
+
+<style>
+
+</style>

@@ -1,0 +1,145 @@
+<template>
+	<view v-if="data && data.uid">
+		<view v-if="data.picture && data.picture.length">
+			<dui-swiper :data="data.picture" :height="swiper_height" />
+		</view>
+		
+		<view class="bg-needo border-radius-lt-15 border-radius-rt-15 dui-padding-x pt-20 pb-50 flex-between-center" style="margin-top: -30rpx;">
+			<dui-text size="small" color="white" prefix-icon="heart">安心服务</dui-text>
+			<dui-text size="small" color="white" prefix-icon="heart">实名认证</dui-text>
+			<dui-text size="small" color="white" prefix-icon="heart">极速响应</dui-text>
+			<dui-text size="small" color="white" prefix-icon="heart">资质认证</dui-text>
+		</view>
+		
+		<view class="bg-white border-radius-lt-15 border-radius-rt-15 dui-padding" style="margin-top: -30rpx;">
+			<view class="flex-between-center">
+				<view class="flex-center" @tap="onSchedule">
+					<dui-text bold>{{ data.nickname }}</dui-text>
+					<dui-tag size="mini" color="#ffeeee" text-color="#ec3a5c" class="ml-1" style="margin-top: 10rpx;">{{ data.gender ? (data.gender > 1 ? '女' : '男') : '?'}}</dui-tag>
+					<dui-tag color="#367a71" text-color="white" class="ml-5">最早可约</dui-tag>
+					<dui-tag color="#def4e8" text-color="#31b677">明12:30</dui-tag>
+				</view>
+				<view class="flex-center" v-if="!data?.book_status || data.book_status >= 0">
+					<dui-tag color="#e0eae8" text-color="#1f5b51" radius="30" @click="onFollow">{{ book_status }}</dui-tag>
+				</view>
+			</view>
+			<view class="flex-between-center mt-5">
+				<view class="flex-center">
+					<dui-text size="small" color="#367a71" prefix-icon="star">5.0分</dui-text>
+					<dui-text size="small" color="#367a71" prefix-icon="location" class="mx-5">12.23km</dui-text>
+				</view>
+				<view class="flex-center">
+					<dui-text size="small" color="gray">已服务</dui-text>
+					<dui-text size="small" color="red">493</dui-text>
+					<dui-text size="small" color="gray">单</dui-text>
+				</view>
+			</view>
+			<view class="flex-between-center dui-margin-top dui-padding border-radius-15 bg-needo-light1">
+				<view class="flex-column-center">
+					<dui-text size="small" color="gray">星座</dui-text>
+					<dui-text size="20" color="#1f5b51" class="mt-4">{{ data?.constellation || '-'}}</dui-text>
+				</view>
+				<view class="flex-column-center">
+					<dui-text size="small" color="gray">生肖</dui-text>
+					<dui-text size="20" color="#1f5b51" class="mt-4">{{ data?.zodiac || '-'}}</dui-text>
+				</view>
+				<view class="flex-column-center">
+					<dui-text size="small" color="gray">年龄</dui-text>
+					<dui-text size="20" color="#1f5b51" class="mt-4">{{ data?.age || '-'}}</dui-text>
+				</view>
+				<view class="flex-column-center">
+					<dui-text size="small" color="gray">身高</dui-text>
+					<dui-text size="20" color="#1f5b51" class="mt-4">{{ data?.height || '-'}}</dui-text>
+				</view>
+				<view class="flex-column-center">
+					<dui-text size="small" color="gray">体重</dui-text>
+					<dui-text size="20" color="#1f5b51" class="mt-4">{{ data?.weight || '-'}}</dui-text>
+				</view>
+				<view class="flex-column-center">
+					<dui-text size="small" color="gray">民族</dui-text>
+					<dui-text size="20" color="#1f5b51" class="mt-4">{{ data?.nation || '-'}}</dui-text>
+				</view>
+			</view>
+		</view>
+		
+		<view class="bg-white border-radius-15 dui-margin dui-padding">
+			<view class="flex-between-center">
+				<dui-text size="small">认证信息</dui-text>
+			</view>
+			<view class="flex-between-center dui-padding-x dui-margin-top">
+				<view class="flex-column-center">
+					<dui-image :src="'/static/img/auth01.png'" :width="50" :height="50" />
+					<dui-text size="small" color="gray" class="mt-5">真人认证</dui-text>
+				</view>
+				<view class="flex-column-center">
+					<dui-image :src="'/static/img/auth02.png'" :width="50" :height="50" />
+					<dui-text size="small" color="gray" class="mt-5">实名认证</dui-text>
+				</view>
+				<view class="flex-column-center">
+					<dui-image :src="'/static/img/auth03.png'" :width="50" :height="50" />
+					<dui-text size="small" color="gray" class="mt-5">视频认证</dui-text>
+				</view>
+			</view>
+		</view>
+		
+		<view class="bg-white border-radius-15 dui-margin dui-padding">
+			<view class="flex-between-center">
+				<dui-text size="small">个人简介</dui-text>
+			</view>
+			<view class="dui-margin-top dui-padding border-radius-15" style="background-color: #F8F8F8;">
+				<dui-text size="small" class="text-intro">{{ data.intro }}</dui-text>
+			</view>
+		</view>
+		
+		<view class="bg-white border-radius-15 dui-margin dui-padding" v-if="data.goods && data.goods.length">
+			<view class="flex-between-center">
+				<dui-text size="small">服务项目</dui-text>
+			</view>
+			<view class="dui-margin-top dui-padding">
+				<needo-goods-list :data="data.goods" />
+			</view>
+		</view>
+		
+	</view>
+	<dui-empty :description="description" style="margin-top: 200rpx;" v-else />
+</template>
+
+<script setup>
+	import { ref,computed,PropType } from 'vue'
+	
+	const props = defineProps({
+		description: {
+			type: String,
+			default: ''
+		},
+		data: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		goods: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		options: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const emits = defineEmits(['on-follow','on-schedule'])
+	
+	const swiper_height = computed<number>(() => props.options?.arter_swiper_height || 750)
+	const book_status = computed<string>(() => props.data?.book_status ? (props.data.book_status > 1 ? '已互关' : '已关注') : '关注')
+	
+	const onFollow = () => {
+		emits('on-follow')
+	}
+	
+	const onSchedule = () => {
+		emits('on-schedule')
+	}
+</script>
+
+<style>
+
+</style>

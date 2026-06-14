@@ -1,0 +1,17 @@
+export interface TextProps{
+	label ?: string,
+	color ?: string,
+	size ?: string | number,
+	bgColor ?: string,
+	radius ?: number | string,
+	align ?: string,
+	padding ?: number | string
+	bold ?: boolean,
+	prefixIcon ?: string,
+	suffixIcon ?: string,
+	iconColor ?: string,
+	iconSize ?: number | string,
+	ellipsis ?: boolean,
+	direction ?: string,
+	line ?: number | string,
+}

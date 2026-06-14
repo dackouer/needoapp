@@ -1,0 +1,177 @@
+<template>
+	<view v-if="data && data.id">
+		<view class="border-radius-15 dui-margin-top" v-if="swiper && swiper.length">
+			<dui-swiper :data="swiper" :height="swiper_height" @change="changeSwiper" />
+		</view>
+		
+		<view class="detail-container dui-margin-top">
+			<view>
+				<dui-text size="small">简介</dui-text>
+			</view>
+			<view class="mt-4">
+				<dui-text size="small">{{ data.desc }}</dui-text>
+			</view>
+			<view class="flex-between-center dui-margin-top">
+				<dui-text size="20">期限</dui-text>
+				<dui-tag color="#e3eceb" text-color="#1f5b51" size="small" radius="30rpx" padding="0 20rpx">预约开放中</dui-tag>
+			</view>
+			<view class="mt-4">
+				<dui-text size="small">最近可约： 45分钟</dui-text>
+			</view>
+		</view>
+		
+		<view class="detail-container dui-margin-top">
+			<view class="flex-between-center">
+				<dui-text>套餐与价格</dui-text>
+				<dui-tag color="#e3eceb" text-color="#1f5b51" size="small" radius="30rpx" padding="0 20rpx">2个套餐</dui-tag>
+			</view>
+			<view class="dui-margin-y dui-padding border-radius-15" :style="{backgroundColor: '#e6efee',border: '1rpx solid #98bcb7'}">
+				<view class="flex-between-center">
+					<dui-text size="small">标准2小时</dui-text>
+					<dui-text bold>¥6800</dui-text>
+				</view>
+				<view class="flex-between-center">
+					<dui-text size="20">120分钟</dui-text>
+				</view>
+				<view class="mt-4">
+					<dui-text size="20">1人上门，适合1LDK-2LDK日常维护</dui-text>
+				</view>
+				<view class="flex-items-center mt-4">
+					<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">厨房台面</dui-tag>
+					<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">浴室洗面台</dui-tag>
+					<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">地面吸尘拖洗</dui-tag>
+					<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">垃圾分类协助</dui-tag>
+				</view>
+			</view>
+			<view class="dui-padding border-radius-15">
+				<view class="flex-between-center">
+					<dui-text size="small">深度3小时</dui-text>
+					<dui-text bold>¥9800</dui-text>
+				</view>
+				<view class="flex-between-center">
+					<dui-text size="20">180分钟</dui-text>
+				</view>
+				<view class="mt-4">
+					<dui-text size="20">覆盖下水道周边重点污渍与收纳归位</dui-text>
+				</view>
+				<view class="flex-items-center mt-4">
+					<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">油污清理</dui-tag>
+					<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">浴室水垢</dui-tag>
+					<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">柜面擦拭</dui-tag>
+					<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">阳台地面</dui-tag>
+				</view>
+			</view>
+		</view>
+		
+		<view class="detail-container dui-margin-top">
+			<view class="flex-between-center">
+				<dui-text size="small" bold>服务流程</dui-text>
+			</view>
+			<view class="dui-margin-top">
+				<dui-steps :current="0" layout="vertical" >
+					<dui-step title="下单预约" content="辅助信息">
+						<template #icon>
+							<dui-tag color="#367a71" text-color="white" style="border-radius: 40rpx;">1</dui-tag>
+						</template>
+					</dui-step>
+					<dui-step title="平台确认" content="辅助信息">
+						<template #icon>
+							<dui-tag color="#367a71" text-color="white" style="border-radius: 40rpx;">2</dui-tag>
+						</template>
+					</dui-step>
+					<dui-step title="技师到达" content="辅助信息">
+						<template #icon>
+							<dui-tag color="#367a71" text-color="white" style="border-radius: 40rpx;">3</dui-tag>
+						</template>
+					</dui-step>
+					<dui-step title="现场验收" content="辅助信息">
+						<template #icon>
+							<dui-tag color="#367a71" text-color="white" style="border-radius: 40rpx;">4</dui-tag>
+						</template>
+					</dui-step>
+					<dui-step title="评价售后" content="辅助信息">
+						<template #icon>
+							<dui-tag color="#367a71" text-color="white" style="border-radius: 40rpx;">5</dui-tag>
+						</template>
+					</dui-step>
+				</dui-steps>
+			</view>
+		</view>
+		
+		<view class="detail-container dui-margin-top">
+			<view class="flex-between-center">
+				<dui-text size="small" bold>服务标签</dui-text>
+			</view>
+			<view class="dui-margin-top flex-items-center flex-wrap">
+				<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">东京23区</dui-tag>
+				<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">横滨核心区</dui-tag>
+				<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">大坂市</dui-tag>
+				<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">最快45分钟</dui-tag>
+				<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">可中文沟通</dui-tag>
+				<dui-tag color="white" text-color="#203f39" size="small" radius="30rpx" padding="0 20rpx" class="mr-15">女性技师可选</dui-tag>
+			</view>
+		</view>
+		
+		<view class="detail-container dui-margin-top">
+			<view class="flex-between-center">
+				<dui-text size="small" bold>可选技师</dui-text>
+				<dui-tag color="#e3eceb" text-color="#1f5b51" size="small" radius="30rpx" padding="0 20rpx">238人</dui-tag>
+			</view>
+			<view class="dui-margin-top">
+				<dui-text size="small" color="gray">当前服务暂未公开可指定技师.</dui-text>
+			</view>
+		</view>
+		
+		<view class="detail-container dui-margin-top">
+			<view class="flex-between-center">
+				<dui-text size="small" bold>评价摘要</dui-text>
+				<dui-tag color="#e3eceb" text-color="#1f5b51" size="small" radius="30rpx" padding="0 20rpx">183条</dui-tag>
+			</view>
+			<view class="dui-margin-top">
+				
+			</view>
+		</view>
+	</view>
+	<dui-empty :description="'数据不存在或已被删除'" v-else />
+</template>
+
+<script setup>
+	import { ref,PropType,computed } from 'vue'
+	
+	const props = defineProps({
+		data: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		options: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const swiper_height = computed<string>(() => props.options?.swiper_height || 300)
+	const swiper = computed<any[]>(() => {
+		const items:any = []
+		if(props.data.picture && props.data.picture.length){
+			props.data.picture.forEach((item:any) => {
+				items.push({title: '',img: item})
+			})
+		}
+		
+		return items
+	})
+	
+	
+	const changeSwiper = (e:any) => {
+		
+	}
+</script>
+
+<style scoped>
+	.detail-container{
+		background-color: white;
+		padding: 30rpx;
+		border: 1rpx solid #e3e7e6;
+		border-radius: 15rpx;
+	}
+</style>

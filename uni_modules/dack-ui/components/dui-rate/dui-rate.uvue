@@ -1,0 +1,35 @@
+<template>
+	<view class="flex-center">
+		<dui-icon :name="iconName" :color="(value >= i) ? color : defaultColor" :class="[i ? 'icon-item' : '']" v-for="i in iconNum" :key="i" />
+	</view>
+</template>
+
+<script setup>
+	import { ref } from 'vue'
+	
+	const name = 'dui-rate'
+	const props = defineProps({
+		value: {
+			type: Number,
+			default: 0
+		},
+		color: {
+			type: String,
+			default: 'red'
+		},
+		size: {
+			type: String,
+			default: ''
+		}
+	})
+	
+	const iconName = ref<string>('star')
+	const iconNum = ref<number>(5)
+	const defaultColor = ref<string>('gray')
+</script>
+
+<style scoped>
+	.icon-item{
+		margin-left: 2rpx;
+	}
+</style>

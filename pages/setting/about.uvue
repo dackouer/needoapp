@@ -1,0 +1,57 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :is-navbar="false" :back="false" :options="options">
+		<template #fixed>
+			<needo-navbar :title="title" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 220rpx;">
+			<needo-setting-list :data="data" @click="onClick" />
+			
+			<view class="dui-margin-top">
+				<view class="dui-margin-top dui-padding">
+					<dui-text size="small" color="gray">{{ content }}</dui-text>
+				</view>
+			</view>
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	import http from '@/custom/http.uts'
+	
+	const tabbar = inject('tabbar')
+	const options = inject('options')
+	
+	const title = ref<string>('关于NeeDo')
+	const table = ref<string>('option')
+	const id = ref<number>(0)
+	const content = ref<string>('')
+	const data = ref<any[]>([
+		{type: '',label: '应用信息',value: 0,multiple: false,children: [
+			{label: '当前版本',key:'',desc: '',value: 1,placeholder: '1.0.0'},
+			{label: '当前主题',key:'',desc: '',value: 2,placeholder: '白绿版'},
+			{label: '当前语言',key:'',desc: '',value: 3,placeholder: '简中'},
+			{label: '当前身份',key:'',desc: '',value: 4,placeholder: '用户'},
+		]}
+	])
+	
+	onMounted(async () => {
+		await init()
+	})
+	
+	const init = async () => {
+		const res:any = await http.table(table.value).option('field','system_instruction')
+		if(res.code === 0){
+			content.value = res.data.system_instruction
+		}
+	}
+	
+	const onClick = (value:number) => {
+		data.value[0].value = value
+	}
+</script>
+
+<style>
+
+</style>

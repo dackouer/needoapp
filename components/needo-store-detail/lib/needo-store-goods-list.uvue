@@ -1,0 +1,33 @@
+<template>
+	<view class="bg-white dui-padding border-radius-15" v-for="(item,index) in data" :key="index">
+		<view class="flex-center border-radius-15">
+			<dui-image :src="item.pic" :width="630" :height="150" />
+		</view>
+		<view class="dui-margin-top flex-items-center" v-if="item.tags && item.tags.length">
+			<dui-tag color="#e1eae9" text-color="#245d54" radius="30" class="mr-5" v-for="(itm,indx) in item.tags" :key="indx">{{ itm?.title || itm }}</dui-tag>
+		</view>
+		<view class="dui-margin-top">
+			<dui-text bold>{{ item.goods_title }}</dui-text>
+			<dui-text size="small" color="gray" class="mt-4">{{ item.desc }}</dui-text>
+		</view>
+		<view class="dui-margin-top flex-between-center">
+			<dui-text bold>¥{{ item.price }}</dui-text>
+			<dui-icon :name="item?.selected ? 'check' : 'plus'" />
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	const props = defineProps({
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+</script>
+
+<style>
+
+</style>

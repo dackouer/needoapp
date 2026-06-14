@@ -1,0 +1,93 @@
+<template>		
+	<view class="dui-margin-top" v-if="data && data.length">
+		<view :class="[index?'dui-margin-top':'']" :style="{padding: '30rpx',background: item.super_id === 1 ? 'linear-gradient(to bottom, #e5efeb, #daeae4)' : 'linear-gradient(to bottom, #ffffff, #eff8f5)',borderRadius: '15rpx',border: '1rpx solid #c3dbd5'}" @tap="onClick(item)" v-for="(item,index) in data" :key="index">
+			<view class="flex-items-center">
+				<view class="flex-center">
+					<dui-image :src="item.goods_pic" :width="60" :height="60" />
+				</view>
+				<view class="flex-1 dui-margin-x">
+					<dui-text size="30" color="#378059" bold>¥{{ item.goods[0].price }}</dui-text>
+					<view class="flex-items-center mt-3">
+						<dui-text size="22" color="#2f7d54">#{{ item.cate_title }}</dui-text>
+						<dui-text size="24" color="#163630" bold>{{ item.goods_title }}</dui-text>
+					</view>
+				</view>
+				<view>
+					<dui-text size="20" color="white" bg-color="#ff5a32" radius="20" class="px-3 py-1">new</dui-text>
+				</view>
+			</view>
+			<view class="flex-items-center mt-4">
+				<dui-text size="20" bold color="#1f5b51" bg-color="#d0e3de" radius="20" class="px-4 py-2">利用条件</dui-text>
+				<dui-text size="20" bold color="#415f56" class="mr-5">{{ item.start_time }} - {{ item.end_time }}</dui-text>
+			</view>
+			<view class="flex-items-center mt-4">
+				<dui-text size="20" bold color="#1f5b51" bg-color="#d0e3de" radius="20" class="px-4 py-2">利用条件</dui-text>
+				<dui-text size="20" bold color="#415f56" class="mr-5">{{ item.start_time }} - {{ item.end_time }}</dui-text>
+			</view>
+			
+			<view class="p-20 border-radius-15 mt-5" :style="{backgroundColor: '#d0e3de',border: '1rpx solid #c5ddd7'}">
+				<view>
+					<dui-text size="18" color="#5d7168" bold>备注</dui-text>
+				</view>
+				<dui-text size="20" color="#1d3d37" class="mt-2" :style="{lineHeight: '30rpx'}">{{ item.remark }}</dui-text>
+			</view>
+			
+			<view class="p-20 border-radius-15 mt-5" :style="{backgroundColor: '#d0e3de',border: '1rpx solid #c5ddd7'}">
+				<view class="flex-between-center">
+					<dui-text size="18" color="#5d7168" bold>有效期限</dui-text>
+					<dui-text size="18" color="#5d7168">剩余 02:36:41</dui-text>
+				</view>
+				<dui-text size="20" color="#1d3d37" class="mt-2">{{ item.expire_time }}</dui-text>
+			</view>
+			
+			<view class="dui-margin-top flex-between-center">
+				<view class="flex-items-center">
+					<dui-icon size="13" color="#56706b" name="thumb-up-1" />
+					<dui-text class="mx-3" size="22" color="#56706b">{{ item.like }}</dui-text>
+				</view>
+				<view class="flex-items-center">
+					<dui-icon size="13" color="#56706b" name="heart" />
+					<dui-text class="mx-3" size="22" color="#56706b">{{ item.comment }}</dui-text>
+				</view>
+				<view class="flex-items-center">
+					<dui-icon size="13" color="#56706b" name="share" />
+					<dui-text class="mx-3" size="20" color="#56706b">分享</dui-text>
+				</view>
+			</view>
+		</view>
+	</view>
+	<dui-empty v-else />
+</template>
+
+<script setup>
+	import { ref } from 'vue'
+	
+	const props = defineProps({
+		currentIndex: {
+			type: Number,
+			default: 0
+		},
+		cate: {
+			type: Array as PropType<any[]>,
+			default: () => ['全部','需求','情报']
+		},
+		data: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+	
+	const emits = defineEmits(['update:currentIndex','click'])
+	
+	const changeCate = (index:number) => {
+		emits('update:currentIndex',index)
+	}
+	
+	const onClick = (item:any) => {
+		emits('click',item)
+	}
+</script>
+
+<style>
+
+</style>

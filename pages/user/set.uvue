@@ -1,0 +1,106 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :customFooter="true" :tabbar-index="4" :is-tabbar="true" :tabbar="tabbar" :options="options">
+		<template #fixed>
+			<needo-navbar type="set" :tags="data" />
+		</template>
+		<view class="dui-margin-x" style="margin-top: 250rpx;">
+			<needo-setting-list :data="data" @click="onClick" />
+			<!-- <view v-for="(item,index) in data" :key="index">
+				<view class="flex-between-center dui-margin-top">
+					<dui-text bold>{{ item.label }}</dui-text>
+				</view>
+				<view class="bg-white dui-padding-x border-radius-15 border dui-margin-top" v-if="item.children && item.children.length">
+					<view :class="['flex-between-center','py-30',indx<item.children.length-1?'border-b':'']" v-for="(itm,indx) in item.children" :key="indx">
+						<view class="flex-center">
+							<dui-icon size="small" :name="itm.icon" v-if="itm.icon" />
+							<view class="dui-margin-x">
+								<dui-text size="small">{{ itm.label }}</dui-text>
+							</view>
+						</view>
+						<view class="flex-center" @tap="onClick(itm)">
+							<dui-text size="small" suffix-icon="chevron-right">{{ itm?.placeholder || itm?.value }}</dui-text>
+						</view>
+					</view>
+				</view>
+			</view> -->
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,onMounted } from 'vue'
+	import http from '@/custom/http'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const tabbar = inject('tabbar')
+	const options = inject('options')
+	
+	const title = ref<string>('通讯录')
+	const remark = ref<string>('偏好在预约前先确认时间、语言和付款方式,日常...')
+	const user = ref<any>({uid: 0,nickname: '',face: ''})
+	const data = ref<any[]>([
+		{label: '外观与系统',value: '',children: [
+			{label: 'UI切换',key: '',value: '',placeholder: '白绿版',desc: '',icon: '',url: ''},
+			{label: '语言',key: '',value: '',placeholder: '简中',desc: '',icon: '',url: ''},
+			{label: '身份切换',key: '',value: '',placeholder: '用户',desc: '',icon: '',url: ''},
+			{label: '安装APP',key: '',value: '',placeholder: '查看指引',desc: '从浏览器菜单安装NeeDo',icon: '',url: ''},
+		]},
+		{label: '个人资料与认证',value: '',children: [
+			{label: '资料编辑',key: '',value: '',placeholder: '已完善',desc: '',icon: '',url: ''},
+			{label: '本人验证',key: '',value: '',placeholder: '已完成',desc: '',icon: '',url: ''},
+			{label: '服务范围',key: '',value: '',placeholder: '横滨',desc: '',icon: '',url: ''},
+		]},
+		{label: '账户与安全',value: '',children: [
+			{label: '账户与安全',key: '',value: '',placeholder: '已绑定手机',desc: '',icon: '',url: ''},
+		]},
+		{label: '通知与隐私',value: '',children: [
+			{label: '通知设置',key: '',value: '',placeholder: '部分开启',desc: '',icon: '',url: ''},
+			{label: '电子宠物',key: '',value: '',placeholder: '关闭',desc: '',icon: '',url: ''},
+		]},
+		{label: '其他',value: '',children: [
+			{label: '利用规约',key: '',value: '',placeholder: '查看',desc: '',icon: '',url: ''},
+			{label: '个人信息保护方针',key: '',value: '',placeholder: '查看',desc: '',icon: '',url: ''},
+			{label: '帮助与反馈',key: '',value: '',placeholder: '在线支持',desc: '',icon: '',url: ''},
+			{label: '关于NeeDo',key: '',value: '',placeholder: '1.0.0',desc: '',icon: '',url: ''},
+			{label: '注销账号',key: '',value: '',placeholder: '',desc: '',icon: '',url: ''},
+			{label: '退出登录',key: 'logout',value: '',placeholder: '点击退出',desc: '',icon: '',url: ''},
+		]}
+	])
+	
+	onMounted(async () => {
+		user.value = await http.getUser()		
+		if(!user.value || !user.value.uid){
+			return navigate('/pages/login/index')
+		}else{
+			await init()
+		}
+	})
+	
+	const init = async () => {
+		
+	}
+	
+	const onClick = (item:any) => {
+		if(item.url){
+			navigate(item.url)
+		}else if(item.key){
+			switch(item.key){
+				case 'logout':
+					logout()
+					break
+				default:
+				
+			}
+		}
+	}
+	
+	const logout = async () => {
+		const res:any = await http.logout()
+		return toast('退出成功','/pages/index/index')
+	}
+</script>
+
+<style>
+
+</style>

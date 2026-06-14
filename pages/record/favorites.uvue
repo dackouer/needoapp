@@ -1,0 +1,25 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :options="options">
+		<view class="dui-margin-x">
+			record favorites
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	
+	const tabbar = inject('tabbar')
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('我的收藏')
+	const table = ref<string>('record')
+	const uid = ref<number>(0)
+	const data = ref<any>({})
+</script>
+
+<style>
+
+</style>

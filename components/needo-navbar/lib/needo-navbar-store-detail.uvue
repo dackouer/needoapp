@@ -1,0 +1,67 @@
+<template>	
+	<view class="dui-margin-x dui-padding bg-white border-radius-lb-15 border-radius-rb-15">
+		<view class="flex-items-center">
+			<dui-icon class="navbar-icon" name="chevron-left" @tap="navigate('back')" />
+			<view class="flex-1 dui-margin-x">
+				<dui-text bold color="#163630">{{ title }}</dui-text>
+				<dui-text size="20" color="#607672" class="mt-2">{{ address }}</dui-text>
+			</view>
+			<view class="flex-row justify-end items-center">
+				<dui-icon name="star" size="small" class="navbar-icon" @click="onNavbar('star')" />
+				<dui-icon name="share" size="small" class="navbar-icon" @click="onNavbar('share')" />
+			</view>
+		</view>
+		<needo-tabs v-model:currentIndex="activeIndex" :data="tabs" class="mt-5" />
+	</view>
+</template>
+
+<script setup>
+	import { ref,watch,inject,PropType } from 'vue'
+	
+	const navigate = inject('navigate')
+	
+	const props = defineProps({
+		title: {
+			type: String,
+			default: ''
+		},
+		address: {
+			type: String,
+			default: ''
+		},
+		currentIndex: {
+			type: Number,
+			default: 0
+		},
+		tabs: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		options: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const emits = defineEmits(['update:currentIndex','on-star','on-share'])
+	const activeIndex = ref<number>(props.currentIndex || 0)
+	
+	watch(() => activeIndex.value,(val:number) => {
+		emits('update:currentIndex',val)
+	})
+	
+	const onNavbar = (type: string) => {
+		switch(type){
+			case 'star':
+				emits('on-star')
+				break
+			case 'share':
+				emits('on-share')
+				break
+			default:
+		}
+	}
+</script>
+
+<style scoped>
+</style>

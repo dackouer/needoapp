@@ -1,0 +1,21 @@
+<template>
+	<view class="dui-page-popup" :style="{width: width,backgroundColor: bgColor}">
+		<slot></slot>
+	</view>
+</template>
+
+<script setup lang="uts">
+	import { ref } from 'vue'
+	import { PagePopup } from '../types/index.uts';
+	
+	const name = 'dui-page-popup'
+	const props = withDefaults(defineProps<PagePopup>(),{
+		width: '100%',
+		direction: 'center',
+		bgColor: 'white'
+	})
+</script>
+
+<style scoped>
+	.dui-page-popup{width: 100%;height: 100%;}
+</style>

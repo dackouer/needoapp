@@ -1,0 +1,30 @@
+<template>
+	<view class="dui-margin-x bg-white dui-padding-x py-20 border-radius-lb-15 border-radius-rb-15 flex-items-center">
+		<view class="flex-center">
+			<dui-image :src="user?.face" :width="35" :height="35" @click="navigate('back')" />
+		</view>
+		<view class="flex-1 dui-margin-x">
+			<dui-search :placeholder="user?.address || ''" />
+		</view>
+		<view>
+			<dui-icon name="setting" color="#163630" :style="{width: '70rpx',height: '70rpx',lineHeight: '70rpx',borderRadius: '35rpx',border: '1rpx solid #dee2e2'}" @tap="navigate('/pages/setting/index')" />
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,inject,PropType } from 'vue'
+	
+	const navigate = inject('navigate')
+
+	const props = defineProps({
+		user: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+</script>
+
+<style>
+
+</style>

@@ -1,0 +1,45 @@
+import env from '../env.uts'
+
+import enLang from './en.uts'
+import zhcnLang from './zh-CN.uts'
+import zhtwLang from './zh-TW.uts'
+import jaLang from './ja.uts'
+
+type LocaleMessage = {
+	[key: string]: string | UTSJSONObject
+}
+
+type LanguageItem = {
+	label: string,
+	symbol?: string,
+	value: string,
+	disabled?: boolean,
+}
+
+// 创建语言映射表
+const languageMap: Record<string, LocaleMessage> = {
+	'en': enLang,
+	'zh-CN': zhcnLang,
+	'zh-TW': zhtwLang,
+	'ja': jaLang,
+}
+
+const locale: string = uni.getStorageSync(env.prefix + 'lang') || 'zh-CN'
+
+const language: LanguageItem[] = [
+	{label: '日语',symbol: '日',value: 'ja'},
+	{label: 'English',symbol: 'EN',value: 'en'},
+	{label: '繁中',symbol: '繁',value: 'zh-TW'},
+	{label: '简中',symbol: '简',value: 'zh-CN'},
+]
+
+export const getLanguage = (key: string = '',localer: string = '') => {
+	localer = localer ? localer : locale
+	const lang = languageMap[localer]
+	if(key){
+		return lang[key] || ''
+	}
+	return lang
+}
+
+export default language

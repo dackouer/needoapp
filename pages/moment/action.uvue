@@ -1,0 +1,155 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :customFooter="true" :options="options">
+		<template #fixed>
+			<view class="flex-between-center dui-padding border-b">
+				<view class="flex-center">
+					<dui-image :src="user.face" :width="40" :height="40" />
+					<dui-text size="small" bold class="dui-margin-x">{{ user.nickname }}</dui-text>
+				</view>
+				<view>
+					<dui-icon class="close-icon" name="close" @tap="navigate('back')" />
+				</view>
+			</view>
+		</template>
+		<view class="dui-margin-x" style="margin-top: 250rpx;">
+			<dui-textarea v-model="form.content" :maxlength="1000" :focus="true" :placeholder="placeholder" :indicator="true"></dui-textarea>
+			<dui-uploads v-model="fileList" :max="max" :action="action" :headers="headers" :auto-upload="true" class="mt-5" @success="uploadSuccess" />
+			<view>{{ fileList }}</view>
+			<view class="border-t dui-margin-top">
+				<view class="flex-items-center py-40 border-b" @tap="onClick(item)" v-for="(item,index) in lists" :key="index">
+					<dui-icon size="small" color="#163630" :name="item.icon" />
+					<view class="flex-1 dui-margin-x">
+						<dui-text size="small" color="#163630">{{ item.label }}</dui-text>
+					</view>
+					<dui-text size="small" color="#617773" suffix-icon="chevron-right">{{ item.value }}</dui-text>
+				</view>
+			</view>
+			
+			<view>{{ form }}</view>
+		</view>
+		
+		<template #footer>
+			<view class="flex-center dui-margin-x">
+				<dui-button width="600" color="#367a71" radius="50" @click="submit">发表</dui-button>
+			</view>
+		</template>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,onMounted } from 'vue'
+	import { onLoad } from '@dcloudio/uni-app'
+	import env from '@/custom/env.uts'
+	import http from '@/custom/http'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('朋友圈')
+	const table = ref<string>('moments')
+	const placeholder = ref<string>('这一刻的想法...')
+	const max = ref<number>(9)
+	const fileList = ref<any[]>([])
+	const action = ref<string>(env.api + 'upload/uniapp')
+	const headers = reactive<any>({
+		"Content-Type": "application/json",
+		Authorization: http.getStorage('token'),
+		token: http.getStorage('uuid')
+	})
+	const user = ref<any>({uid: 0,nickname: '',face: ''})
+	const form = reactive<any>({content: '',picture: [],location: '',reminder: [],allow: 1,allow_list: [],is_comment: 0})
+	const lists = ref<any[]>([
+		{label: '所在位置',icon: 'location',value: form.location,url: '/pages/moment/location'},
+		{label: '提醒谁看',icon: 'location',value: form.reminder,url: '/pages/moment/reminder'},
+		{label: '谁可以看',icon: 'location',value: form.look,url: '/pages/moment/look?lookid='+form.lookid},
+		{label: '谁可以评论',icon: 'location',value: form.comment,url: '/pages/moment/comment'},
+	])
+	
+	
+	onLoad(async (options:any) => {
+		if(options.location){
+			form.location = options.location
+			lists.value[0].value = options.location
+		}
+		if(options.reminderid){
+			form.reminderid = options.reminderid
+		}
+		if(options.reminder){
+			form.reminder = options.reminder
+			lists.value[1].value = options.reminder
+		}
+		if(options.lookid){
+			form.lookid = options.lookid
+		}
+		if(options.look){
+			form.look = options.look
+			lists.value[2].value = options.look
+		}
+		if(options.commentid){
+			form.commentid = options.commentid
+		}
+		if(options.comment){
+			form.comment = options.comment
+			lists.value[3].value = options.comment
+		}
+		await init()
+	})
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		if(!user.value.face){
+			user.value.face = '/static/avatar.jpg'
+		}
+		
+		if(!user.value || !user.value.uid){
+			return navigate('/pages/login/index')
+		}else{
+			await init()
+		}
+	})
+	
+	const init = async () => {
+		
+	}
+	
+	const uploadSuccess = (results: UploadResult[]) => {
+		console.log('uploadd success: ',results)
+	}
+	
+	const onClick = (item:any) => {
+		if(item.url){
+			const strForm = encodeURIComponent(JSON.stringify(form))
+			item.url += `?form=${strForm}`
+			navigate(item.url)
+		}
+		console.log('on click: ',item)
+	}
+	
+	const submit = async () => {
+		if(form.content.trim() == ''){
+			return toast('动态内容不能为空')
+		}
+		
+		form.user_id = user.value.uid
+		const res:any = await http.table(table.value).add(form)
+		console.log('mement res: ',res)
+		if(res.code === 0){
+			toast('发表成功','/pages/moment/index')
+		}else{
+			return toast(res.msg)
+		}
+	}
+</script>
+
+<style scoped>
+	.close-icon{
+		color: #1f5b51;
+		padding: 15rpx;
+		border:  1rpx solid #e7eaea;
+		border-radius: 30rpx;
+		background-color: white;
+	}
+	.border-b{border-bottom: 1rpx solid #eaeeed;}
+	.border-t{border-top: 1rpx solid #eaeeed;}
+</style>

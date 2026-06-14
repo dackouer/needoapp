@@ -1,0 +1,68 @@
+@import '~@/uni_modules/dack-ui/libs/css/index.scss';
+
+/* #ifdef  uniVersion >= 4.75 */ 
+$use-css-var: true;
+/* #endif */
+$floating-panel-border-radius: create-var(floating-panel-border-radius, $border-radius-xl);
+$floating-panel-header-height: create-var(floating-panel-header-height, 30px);
+$floating-panel-z-index: create-var(floating-panel-z-index, 999);
+$floating-panel-bg-color: create-var(floating-panel-bg-color, $bg-color-elevated);
+$floating-panel-bar-width: create-var(floating-panel-bar-width, 30px);
+$floating-panel-bar-height: create-var(floating-panel-bar-height, 3px);
+$floating-panel-bar-color: create-var(floating-panel-bar-color, $fill-1);
+$floating-panel-bar-radius: create-var(floating-panel-bar-radius, 3px);
+
+
+
+.l-floating-panel {
+	display: flex;
+	flex-direction: column;
+	touch-action: none;
+	border-top-left-radius: $floating-panel-border-radius;
+	border-top-right-radius: $floating-panel-border-radius;
+	background-color: $floating-panel-bg-color;
+	width: 750rpx;
+	pointer-events: auto;
+	&-area {
+		position: fixed;
+		left: 0;
+		bottom: -100vh;
+		width: 750rpx;
+		height: 200vh;
+		z-index: $floating-panel-z-index;
+		pointer-events: none;
+		opacity: 0;
+		transition: transform,opacity 0.3s;
+	}
+	
+	&__header {
+		height: $floating-panel-header-height;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		cursor: grab;
+		user-select: none;
+		&-bar {
+			height: $floating-panel-bar-height;
+			width: $floating-panel-bar-width;
+			border-radius: $floating-panel-bar-radius;
+			background: $floating-panel-bar-color;
+		}
+	}
+	
+	&__content {
+		flex: 1;
+		overflow: hidden;
+		background-color: $floating-panel-bg-color;
+	}
+	
+	&::after {
+	    content: '';
+	    display: block;
+	    position: absolute;
+	    bottom: -100vh;
+	    height: 100vh;
+	    width: 750rpx;
+	    background-color: inherit;
+	}
+}

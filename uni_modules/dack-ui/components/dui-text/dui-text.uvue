@@ -1,0 +1,137 @@
+<template>
+	<view :style="viewStyle" v-if="isView">
+		<dui-icon :name="prefixIcon" :color="iconColor || color" :size="iconSize || size" :style="{marginRight: '2rpx'}" v-if="prefixIcon" />
+		<text :style="textStyle">
+			<slot name="default" v-if="$slots.default"></slot>
+			<template v-else>{{ label }}</template>
+		</text>
+		<dui-icon :name="suffixIcon" :color="iconColor || color" :size="iconSize || size" :style="{marginLeft: '2rpx'}" v-if="suffixIcon" />
+	</view>
+	<text :style="textStyle" v-else>
+		<slot name="default" v-if="$slots.default"></slot>
+		<template v-else>{{ label }}</template>
+	</text>
+</template>
+
+<script setup>
+	import { ref,computed } from 'vue'
+	import { TextProps } from './types/index.uts'
+	
+	const name = 'dui-text'
+	const props = withDefaults(defineProps<TextProps>(),{
+		label: '',
+		color: '',
+		size: '',
+		bgColor: '',
+		radius: 0,
+		align: '',
+		padding: 0,
+		bold: false,
+		prefixIcon: '',
+		suffixIcon: '',
+		iconColor: '',
+		iconSize: '',
+		ellipsis: false,
+		direction: 'row'
+	})
+	
+	const getSize = (val:number | string) => {
+		if(val !== 0 && val !== ''){
+			return ((typeof val === 'string') && ['px','%'].includes(val)) ? val : `${val}rpx`
+		}
+	}
+	
+	const isView = computed<boolean>(() => {
+		if((props.align && props.align != '') || (props.bgColor && props.bgColor != '') || (props.prefixIcon && props.prefixIcon != '') || (props.suffixIcon && props.suffixIcon != '') || (props.radius && props.radius !== 0 && props.radius !== '') || (props.padding && props.padding !== 0 && props.padding !== '')){
+			return true
+		}
+		return false
+	})
+	const viewStyle = computed<any>(() => {
+		let style:any = {display: 'flex',alignItems: 'center',flexDirection: props.direction || 'row'}
+		if(props.radius){
+			if(typeof props.radius === 'number' && props.radius > 0){
+				style.borderRadius = `${props.radius}rpx`
+			}else if(typeof props.radius === 'string'){
+				if(props.radius.includes('px') || props.radius.includes('%') || props.radius.includes('em')){
+					style.borderRadius = props.radius
+				}else{
+					style.borderRadius = `${props.radius}rpx`
+				}
+			}
+		}
+		
+		if(props.padding && props.padding !== 0 && props.padding !== ''){
+			if((typeof props.padding === 'string') && (props.padding.includes('px') || props.padding.includes('%') || props.padding.includes('em'))){
+				style.padding = props.padding
+			}else{
+				style.padding = `${props.padding}rpx`
+			}
+		}
+		
+		if(props.align && props.align != ''){
+			style.justifyContent = props.align === 'center' ? 'center' : `flex-${props.align}`
+		}
+		
+		if(props.bgColor){
+			style.backgroundColor = props.bgColor
+		}
+		
+		return style
+	})
+	const textStyle = computed<any>(() => {
+		let style: any = {}
+		if(props.color){
+			style.color = props.color
+		}
+		if(props.size){
+			if(['','mini','small','default','large'].includes(props.size)){
+				switch(props.size){
+					case 'mini':
+						style.fontSize = '20rpx'
+						break
+					case 'small':
+						style.fontSize = '24rpx'
+						break
+					case 'default':
+						style.fontSize = '28rpx'
+						break
+					case 'large':
+						style.fontSize = '32rpx'
+						break
+					default: 
+						style.fontSize = '28rpx'
+				}
+			}else{
+				if(['px','%'].includes(props.size)){
+					style.fontSize = props.size
+				}else{
+					style.fontSize = `${props.size}rpx`
+				}
+			}
+		}
+		
+		if(props?.line){
+			if((typeof props.line === 'string') && (props.line.includes('px') || props.line.includes('%') || props.line.includes('em'))){
+				style['lineHeight'] = props.line
+			}else{
+				style['lineHeight'] = `${props.line}rpx`
+			}
+		}
+		
+		if(props.bold === true){
+			style.fontWeight = 'bold'
+		}
+		
+		if(props.ellipsis){
+			style.width = '100%'
+			style['white-space'] = 'nowrap'
+			style['text-overflow'] = 'ellipsis'
+		}
+			
+		return style
+	})
+</script>
+
+<style>
+</style>

@@ -1,0 +1,43 @@
+<template>
+	<view class="dui-margin-x dui-padding bg-white border-radius-lb-15 border-radius-rb-15">
+		<view class="flex-items-center">
+			<dui-icon class="navbar-icon" name="chevron-left" @tap="navigate('back')" />
+			<view class="flex-1 dui-margin-x">
+				<dui-search v-model="keyword" :placeholder="placeholder" bg-color="white" radius="50" />
+			</view>
+			<view>
+				
+			</view>
+		</view>
+		<view class="dui-margin-top">
+			<dui-scroll-x :indicator="false" v-if="tags && tags.length">
+				<view :class="['flex-center',index?'ml-5':'']" @tap="onTags(item)" v-for="(item,index) in tags" :key="index">
+					<dui-tag color="white" text-color="#163630" border-color="#e8ecec" radius="20" bold>{{ item.label }}</dui-tag>
+				</view>
+			</dui-scroll-x>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,PropType,inject } from 'vue'
+	
+	const navigate = inject('navigate')
+	
+	const props = defineProps({
+		placeholder: {
+			type: String,
+			default: ''
+		},
+		tags: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+	
+	const keyword = ref<string>('')
+</script>
+
+<style>
+
+</style>

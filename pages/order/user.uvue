@@ -1,0 +1,68 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :is-navbar="false" :options="options">
+		<template #fixed>
+			<needo-navbar type='order' :placeholder="placeholder" :user="user" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 350rpx;">
+			<needo-user-schedule :description="description" :data="data" />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	import http from '@/custom/http.uts'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('我的行程')
+	const table = ref<string>('order')
+	const placeholder = ref<string>('搜索行程')
+	const description = ref<string>('暂无行程')
+	const uid = ref<number>(0)
+	const user = ref<any>({})
+	const data = ref<any>({type: 'day',data: [
+		// {id: 1,label: '00:00',value: '00:00',children: []},
+		// {id: 2,label: '01:00',value: '01:00',children: []},
+		// {id: 3,label: '02:00',value: '02:00',children: []},
+		// {id: 4,label: '03:00',value: '03:00',children: []},
+		// {id: 5,label: '04:00',value: '04:00',children: []},
+		// {id: 6,label: '05:00',value: '05:00',children: []},
+		// {id: 7,label: '06:00',value: '06:00',children: []},
+		// {id: 8,label: '07:00',value: '07:00',children: []},
+		// {id: 9,label: '08:00',value: '08:00',children: []},
+		// {id: 10,label: '09:00',value: '09:00',children: []},
+		// {id: 11,label: '10:00',value: '10:00',children: []},
+		// {id: 12,label: '11:00',value: '11:00',children: []},
+		// {id: 13,label: '12:00',value: '12:00',children: []},
+		// {id: 14,label: '13:00',value: '13:00',children: []},
+		// {id: 15,label: '14:00',value: '14:00',children: []},
+		// {id: 16,label: '15:00',value: '15:00',children: []},
+		// {id: 17,label: '16:00',value: '16:00',children: []},
+		// {id: 18,label: '17:00',value: '17:00',children: []},
+		// {id: 19,label: '18:00',value: '18:00',children: []},
+		// {id: 20,label: '19:00',value: '19:00',children: []},
+		// {id: 21,label: '20:00',value: '20:00',children: []},
+		// {id: 22,label: '21:00',value: '21:00',children: []},
+		// {id: 23,label: '22:00',value: '22:00',children: []},
+		// {id: 24,label: '23:00',value: '23:00',children: []},
+	]})
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		if(!user.value || !user.value.uid){
+			return navigate('back')
+		}else{
+			await init()
+		}
+	})
+	
+	const init = async () => {}
+</script>
+
+<style>
+
+</style>

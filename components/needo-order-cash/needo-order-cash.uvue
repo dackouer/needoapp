@@ -1,0 +1,81 @@
+<template>
+	<view>
+		<view class="flex-column-center mt-80">
+			<dui-icon size="50" name="time" />
+			<view class="flex-center mt-30">
+				<dui-text>{{ timeText }}</dui-text>
+				<dui-count-down :time="data.expire_time">
+					<template #default="{ hours, minutes, seconds }">
+						<text class="block">{{ hours }}</text>
+						<text class="colon">:</text>
+						<text class="block">{{ minutes }}</text>
+						<text class="colon">:</text>
+						<text class="block">{{ seconds }}</text>
+					</template>
+				</dui-count-down>
+			</view>
+		</view>
+		
+		<view class="bg-white dui-padding border-radius-15 flex-between-center dui-margin-top">
+			<dui-text size="small" color="gray">支付金额</dui-text>
+			<dui-text bold color="red">¥{{ data.amount }}</dui-text>
+		</view>
+		
+		<view class="bg-white dui-padding border-radius-15 dui-margin-top">
+			<dui-cell-group>
+				<dui-cell :title="item.label" :icon="item.icon" v-for="(item,index) in payment" :key="index">
+					<template #rightIcon>
+						<dui-radio :value="item.value" :checked="item.selected" @change="changePayment($event,index)" />
+					</template>
+				</dui-cell>
+			</dui-cell-group>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,PropType,onMounted } from 'vue'
+	
+	const props = defineProps({
+		description: {
+			type: String,
+			default: ''
+		},
+		user: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		paymentIndex: {
+			type: Number,
+			default: 0
+		},
+		payment: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		},
+		data: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const emits = defineEmits(['update:paymentIndex','submit'])
+	const timeText = ref<string>('付款到计时：')
+	
+	
+	const changePayment = (val:string,index:number) => {
+		props.payment.forEach((item:any,indx:number) => {
+			item.selected = index === indx ? val : false
+		})
+		emits('update:paymentIndex',index)
+		// console.log('val: '+val)
+	}
+	
+	// const submit = () => {
+	// 	emits('submit')
+	// }
+</script>
+
+<style>
+
+</style>

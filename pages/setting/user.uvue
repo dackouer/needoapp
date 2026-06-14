@@ -1,0 +1,135 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :is-navbar="false" :back="false" :options="options">
+		<template #fixed>
+			<needo-navbar :title="title" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 230rpx;">
+			<view class="bg-white dui-padding border-radius-15 border relative">
+				<view style="background-color: #367a71; z-index: 7;">
+					<view class="dui-padding">
+						<view class="flex-between-center">
+							<dui-text> </dui-text>
+							<view class="flex-center">
+								<dui-image :src="user?.role_pic || '/static/img/role01.png'" :width="30" :height="30" mode="widthFix" />
+							</view>
+						</view>
+						<view style="height: 80rpx;"></view>
+					</view>
+				</view>
+				<view class="dui-margin-x absolute" style="width: 570rpx;top: 150rpx;left: 30rpx;z-index: 9;">
+					<view class="flex-between-center">
+						<view class="flex-center border-radius-30" style="border: 5rpx solid white;">
+							<dui-image :src="user?.face || '/static/avatar.jpg'" :width="100" :height="100" />
+						</view>
+						<dui-button size="medium" color="white" text-color="#367a71" radius="50">更换头像</dui-button>
+					</view>
+				</view>
+				<view class="bg-white dui-margin-x" style="min-height: 300rpx;z-index: 7;">
+					<view style="margin-top: 150rpx;">
+						<dui-text size="20" color="#367a71">账户预览</dui-text>
+						<dui-text size="large" bold class="mt-5">{{ user?.nickname || user?.realname || user?.email || user?.mobile }}</dui-text>
+						<dui-text size="small" color="gray" class="mt-5">ID: {{ user.uid }}</dui-text>
+						<view class="flex-items-center mt-5">
+							<dui-tag size="small" color="#e0eae9" text-color="#367a71" padding="10rpx 20rpx" radius="20">语言2项</dui-tag>
+							<dui-tag size="small" color="white" text-color="#367a71" radius="20" padding="10rpx 20rpx" class="mx-5">信用度 5.0/5</dui-tag>
+						</view>
+					</view>
+				</view>
+			</view>
+			
+			<view class="bg-white dui-padding border-radius-15 border dui-margin-top">
+				<view>
+					<dui-text size="small" bold>基础资料</dui-text>
+					<dui-text size="small" color="gray" line="35" class="mt-5">这页只保留一套用户资料编辑逻辑，昵称、头像和简介都会从这里统一维护</dui-text>
+				</view>
+				<view class="dui-margin-top">
+					<dui-text size="20" color="#367a71">昵称</dui-text>
+					<dui-input v-model="user.nickname" :bordered="false" class="item-input" @change="modify('nickname')" />
+					<dui-text size="20" color="#367a71">年龄</dui-text>
+					<dui-input v-model="user.age" :bordered="false" class="item-input" @change="modify('age')">
+						<template #suffix>
+							<dui-text size="small" color="gray">岁</dui-text>
+						</template>
+					</dui-input>
+					<dui-text size="20" color="#367a71">身高</dui-text>
+					<dui-input v-model="user.height" :bordered="false" class="item-input" @change="modify('height')">
+						<template #suffix>
+							<dui-text size="small" color="gray">cm</dui-text>
+						</template>
+					</dui-input>
+				</view>
+			</view>
+			
+			<view class="bg-white dui-padding border-radius-15 border dui-margin-top">
+				<view>
+					<dui-text size="small" bold>语言能力</dui-text>
+					<dui-text size="small" color="gray" line="35" class="mt-5">保持你常用的沟通语言，预约前展示也会引用这里的资料</dui-text>
+				</view>
+				<view class="dui-margin-top dui-padding-x flex-between-center">
+					<dui-tag :color="!index ? '#367a71' : 'white'" :text-color="!index ? 'white' : '#367a71'" radius="20" class="px-25" @click="modify('language')" v-for="(item,index) in language" :key="index">{{ item.label }}</dui-tag>
+				</view>
+			</view>
+			
+			<view class="bg-white dui-padding border-radius-15 border dui-margin-top">
+				<view>
+					<dui-text size="small" bold>自我介绍</dui-text>
+					<dui-text size="small" color="gray" line="35" class="mt-5">写清楚你的预约偏好、语言习惯和常用说明，门店与技师会更容易理解您的需求。</dui-text>
+				</view>
+				<view class="dui-margin-top dui-padding border-radius-15 border">
+					<textarea v-model="user.intro" :placeholder="'暂无介绍'" style="height: 100rpx;font-size: 24rpx;" @change="modify('intro')"></textarea>
+				</view>
+				<view class="dui-margin-top">
+					<dui-text size="small" color="gray" line="35">信用度、积分和利用次数仍由系统自动计算，这一页只编辑用户公开资料本身。</dui-text>
+				</view>
+			</view>
+		</view>
+		
+		<template #footer>
+			<view class="dui-margin-x dui-padding-x">
+				<dui-button color="#367a71" radius="50" @click="navigate('back')">保存并退出</dui-button>
+			</view>
+		</template>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	import language from '@/custom/lang';
+	import http from '@/custom/http.uts'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('编辑用户资料')
+	const table = ref<string>('user')
+	const id = ref<number>(0)
+	const user = ref<any>({})
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		if(!user.value || !user.value.uid){
+			return navigate('back')
+		}
+	})
+	
+	const onClick = (value:number) => {
+		data.value[0].value = value
+	}
+	
+	const modify = (type:string) => {
+		toast('type: ' + type)
+	}
+</script>
+
+<style scoped>
+	.item-input{
+		border: 1rpx solid #ebeeed;
+		border-radius: 50rpx;
+		margin-top: 20rpx;
+		margin-bottom: 20rpx;
+		height: 90rpx;
+		line-height: 90rpx;
+	}
+</style>

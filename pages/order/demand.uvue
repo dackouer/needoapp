@@ -1,0 +1,34 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :back="false" :tabbar-index="2" :is-tabbar="true" :tabbar="tabbar" :options="options">
+		<view class="dui-margin-x">
+			<needo-tabs v-model:currentIndex="currentIndex" :data="tabs" />
+			<needo-order-demand :data="data" @click="onClick" />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	
+	const tabbar = inject('tabbar')
+	const navigate = inject('navigate')
+	const options = inject('options')
+	
+	const title = ref<string>('需求大厅')
+	const currentIndex = ref<number>(0)
+	const tabs = ref<any[]>(['全部','需求','情报'])
+	const data = ref<any[]>([
+		{id: 1,title: '20:30后还有3个空档,会员8折',goods_title: '',goods_pic: '/static/img/g01.jpg',price: 9800,super_id: 1,super_title: '情报',cate_title: '肩颈护理',start_time: '20:30',end_time: '23:00',vip_title: '银座',is_new: 1,expire_time: '2026-05-29 12:15',like: 83,comment: 19,remark: '肩颈、足部、睡眠护理都可以的，支持双人房，店内有中文员工。'},
+		{id: 2,title: '新宿 临时预约 双人按摩',goods_title: '',goods_pic: '/static/img/g02.jpg',price: 18000,super_id: 2,super_title: '需求',cate_title: '双人护理',start_time: '20:30',end_time: '23:00',vip_title: '新宿',is_new: 1,expire_time: '2026-05-28 22:15',like: 24,comment: 6,remark: '希望反应快，评价高，能提前确认交通及到达时间。接受平台担保和加急费用。'},
+		{id: 3,title: '六本木 今晚有空档，可随时预约',goods_title: '',goods_pic: '/static/img/g03.jpg',price: 9550,super_id: 1,super_title: '情报',cate_title: '个人服务',start_time: '20:30',end_time: '23:00',vip_title: '六本木',is_new: 1,expire_time: '2026-05-29 08:15',like: 36,comment: 7,remark: '目前有空闲时段，可接近距离订单，支持平台内通话确认后快速锁定。'},
+		{id: 4,title: '品川 临时预约 尝试清洁',goods_title: '',goods_pic: '/static/img/g04.jpg',price: 27000,super_id: 2,super_title: '需求',cate_title: '深度清洁',start_time: '20:30',end_time: '23:00',vip_title: '品川',is_new: 1,expire_time: '2026-05-29 11:15',like: 42,comment: 10,remark: '希望反应快，评价高，能提前确认交通及到达时间。接受平台担保和加急费用。'},
+	])
+	
+	const onClick = (item: any) => {
+		navigate('/pages/goods/detail?id=1')
+	}
+</script>
+
+<style>
+
+</style>

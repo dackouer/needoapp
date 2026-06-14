@@ -1,0 +1,144 @@
+<template>
+	<dui-page :is-loading="loading" :title="title" :is-navbar="false" :custom-footer="true" :back="false" :tabbar-index="0" :is-tabbar="true" :tabbar="tabbar" :options="options" :refresher="refresher" @scroll="onScroll" @refresh="onRefresh">
+		<template #fixed>
+			<needo-navbar type="home" :placeholder="placeholder" :user="user" />
+		</template>
+		
+		<view style="margin-top: 380rpx;">
+			<needo-index :user="user" :location="location" :carousel="carousel" :tabulation="tabulation" v-model:navbarIndex="navbarIndex" :navbar="navbar" :store="store" :arter="arter" :cate="cate" :goods="goods" :nearby="nearby" :stat="stat" @on-swiper="changeSwiper" @on-tabulation="onTabulation" />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,onMounted,reactive } from 'vue'
+	import { getLanguage } from '@/custom/lang';
+	import http from '@/custom/http.uts';
+	
+	const lang = inject('lang')
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const tabbar = inject('tabbar')
+	const options = inject('options')
+	
+	const loading = ref<boolean>(true)
+	const refresher = ref<boolean>(false)
+	const title = ref<string>(getLanguage('title'))
+	const table = ref<string>('application')
+	const placeholder = ref<string>('搜索店、技师、服务')
+	const avatar = ref<string>('/static/avatar.jpg')
+	const user = ref<any>({uid: 0,nickname: '',face: avatar.value})
+	const config = ref<any>({})
+	const location = ref<any>({})
+	const carousel = ref<any>({})
+	const tabulation = ref<any>({id: 1,title: '',children: []})
+	const navbarIndex = ref<number>(0)
+	const navbar = ref<any[]>([])
+	const stat = ref<any[]>([])
+	const notice = ref<any[]>([])
+	const message = ref<any[]>([])
+	const store = ref<any[]>([])
+	const arter = ref<any[]>([])
+	const nearby = ref<any[]>([])
+	const cate = ref<any[]>([])
+	const goods = ref<any[]>([])
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		// console.log('check user: ',user.value)
+		if(!user.value || !user.value.uid){
+			return navigate('/pages/login/index')
+		}else{
+			await init()
+		}
+	})
+	
+	const init = async () => {
+		await getData()
+	}
+	
+	const getData = async (reload: boolean = false) => {
+		if(reload){
+			toast('开始刷新了')
+			refresher.value = true
+		}
+		const res:any = await http.table(table.value).get('app',{user_id: user.value.uid})
+		console.log('get app data: ',res)
+		if(res.code === 0){
+			if(res.data.user){
+				user.value = res.data.user
+			}
+			if(res.data.config){
+				config.value = res.data.config
+			}
+			if(res.data.navbar && res.data.navbar.length){
+				navbar.value = res.data.navbar
+			}
+			if(res.data.carousel && res.data.carousel.children && res.data.carousel.children.length){
+				carousel.value = res.data.carousel
+			}
+			if(res.data.tabulation && res.data.tabulation.children && res.data.tabulation.children.length){
+				tabulation.value = res.data.tabulation
+			}
+			if(res.data.notice && res.data.notice.length){
+				notice.value = res.data.notice
+			}
+			if(res.data.message && res.data.message.length){
+				message.value = res.data.message
+			}
+			if(res.data.cate && res.data.cate.length){
+				cate.value = res.data.cate
+			}
+			if(res.data.goods && res.data.goods.length){
+				goods.value = res.data.goods
+			}
+			if(res.data.store && res.data.store.length){
+				store.value = res.data.store
+			}
+			if(res.data.arter && res.data.arter.length){
+				arter.value = res.data.arter
+			}
+			if(res.data.nearby && res.data.nearby.length){
+				nearby.value = res.data.nearby
+			}
+			if(res.data.stat && res.data.stat.length){
+				stat.value = res.data.stat
+			}
+			
+			setTimeout(() => {
+				if(reload){
+					toast('刷新完成')
+					refresher.value = false
+				}else{
+					loading.value = false
+				}
+			},1000)
+		}
+	}
+	
+	const reload = async () => {
+		
+	}
+	
+	const changeSwiper = (e:any) => {
+		// console.log('on change swiper: ',e)
+	}
+	
+	const onTabulation = (index:number) => {
+		console.log('on-tabulation index: '+index)
+	}
+	
+	const onScroll = (e:UniScrollEvent) => {
+		// console.log('on scroll: ',e)
+	}
+	
+	const onRefresh = async () => {
+		console.log('开始刷新了')
+		await getData(true)
+	}
+	
+</script>
+
+<style scoped>
+	
+</style>

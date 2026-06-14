@@ -1,0 +1,78 @@
+<template>
+	<dui-page :is-loading="loading" :title="title" :customFooter="true" :is-navbar="false" :options="options">
+		<template #fixed>
+			<needo-navbar type='store' :tags="cate" @on-tags="onTags" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 300rpx;">
+			<needo-store-index :loading="indexLoading" :data="data" :description="description" @click="onClick" />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,reactive,inject,onMounted } from 'vue'
+	import http from '@/custom/http.uts'
+	
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const loading = ref<boolean>(true)
+	const indexLoading = ref<boolean>(false)
+	const title = ref<string>('门店中心')
+	const table = ref<string>('store')
+	const description = ref<string>('暂无数据')
+	const uid = ref<number>(0)
+	const cate = ref<any[]>([{label: '全部',value: 0}])
+	const form = reactive<any>({keyword: '',page: 1,pagesize: 10,cate_id: 0})
+	const rows = ref<number>(0)
+	const data = ref<any[]>([])
+	
+	onMounted(async () => {
+		await init()
+	})
+	
+	const init = async () => {
+		await getCateData()
+		await getData()
+	}
+	
+	const getCateData = async () => {
+		const res:any = await http.table('cate').get('option')
+		// console.log('res cate: ',res)
+		if(res.code === 0){
+			cate.value = cate.value.concat(res.data)
+		}
+	}
+	
+	const getData = async () => {
+		const res:any = await http.table(table.value).get(form)
+		// console.log('get store data: ',res)
+		if(res.code === 0){
+			rows.value = res.data.rows
+			data.value = data.value.concat(res.data.data)
+		}
+		
+		setTimeout(() => {
+			loading.value = false
+			indexLoading.value = false
+		},1000)
+	}
+	
+	const onTags = async (item:any) => {
+		// console.log('on tags: ',item)
+		indexLoading.value = true
+		data.value = []
+		form.cate_id = item.value
+		await getData()
+	}
+	
+	const onClick = (item:any) => {
+		navigate(`/pages/store/detail?id=${item.id}`)
+	}
+</script>
+
+<style>
+
+</style>

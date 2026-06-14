@@ -1,0 +1,131 @@
+export { default as Http } from './http'
+
+// 统一处理导航链接
+export function navigate(url: string = '',type: string | number = ''){
+	if(url === 'back'){
+		const delta:number = (typeof type === 'string' && type != '') ? parseInt(type) : (typeof type === 'number' && type > 0 ? type : 1)
+		uni.navigateBack({delta})
+	}else{
+		switch(type){
+			case 'navigate':
+				uni.navigateTo({url})
+				break
+			case 'switch':
+				uni.switchTab({url})
+				break
+			case 'redirect':
+				uni.redirectTo({url})
+				break
+			default:
+				uni.navigateTo({
+					url,
+					fail: () => {
+						uni.switchTab({
+							url,
+							fail: () => {
+								uni.redirectTo({
+									url,
+									fail: () => {
+										uni.showToast({title: '无效的链接',icon: 'error'})
+									}
+								})
+							}
+						})
+					}
+				})
+		}
+	}
+}
+
+// 统一弹窗消息
+export function toast(msg: any,icon: any = 'none',duration: number = 1000){
+	const isPath:boolean = (icon && icon.includes('/pages/')) ? true : false
+	uni.showToast({
+		title: msg,
+		icon: isPath ? 'none' : icon,
+		success: () => {
+			if(isPath){
+				setTimeout(() => {
+					uni.navigateTo({
+						url: icon,
+						fail: () => {
+							uni.switchTab({
+								url: icon,
+								fail: () => {
+									uni.redirectTo({
+										url: icon,
+										fail: () => {
+											uni.showToast({title: '无效的链接',icon: 'error'})
+										}
+									})
+								}
+							})
+						}
+					})
+				},duration)
+			}
+		},
+		fail: (res: ShowToastFail) => {
+			console.log('ShowToastFail: ',res)
+		}
+	})
+}
+
+// 打电话
+export function makePhoneColl(phone:string){
+	uni.makePhoneCall({
+		phoneNumber: phone,
+		success: (res:MakePhoneCallSuccess) => {
+			console.log('MakePhoneCallSuccess: ',res)
+		},
+		fail: (res:MakePhoneCallFail) => {
+			console.log(' MakePhoneCallFail: ',res)
+		}
+	})
+	
+	return
+}
+
+// 获取参数值
+export function getOptions(obj: object,key:string,default_value:any = '',type: string = 'width'){
+	switch(type){
+		case 'width':
+			return obj && (obj as any).hasOwnProperty(key) ? ((typeof obj[key] === 'string' && (obj[key].includes('px') || obj[key].includes('em') || obj[key].includes('%'))) ? obj[key] : `${obj[key]}rpx`) : (default_value ? default_value : '')
+		case 'height':
+			return obj && (obj as any).hasOwnProperty(key) ? ((typeof obj[key] === 'string' && (obj[key].includes('px') || obj[key].includes('em') || obj[key].includes('%'))) ? obj[key] : `${obj[key]}rpx`) : (default_value ? default_value : '')
+		case 'px':
+			return obj && (obj as any).hasOwnProperty(key) ? ((typeof obj[key] === 'string' && (obj[key].includes('px') || obj[key].includes('em') || obj[key].includes('%'))) ? obj[key] : `${obj[key]}rpx`) : (default_value ? default_value : '')
+		case 'fixed':
+			return obj && (obj as any).hasOwnProperty(key) ? obj[key] : default_value
+		case 'boolean':
+			return obj && (obj as any).hasOwnProperty(key) ? (obj[key] ? true : false) : ((typeof default_value === 'boolean') ? default_value : false)
+		default:
+			return obj && (obj as any).hasOwnProperty(key) ? obj[key] : default_value
+	}
+}
+
+// 获取localStorage值
+export function getStorage(key: string,prefix: string = ''){
+	if(prefix && prefix.trim() != ''){
+		key = prefix.trim() + key
+	}
+	
+	return uni.getStorageSync(key) || ''
+}
+
+// 设置localStorage
+export function setStorage(key: string | object,val: any = null,prefix: string = ''){
+	if(typeof key === 'string' && val != null && val != undefined){
+		if(prefix && prefix.trim() != ''){
+			key = prefix.trim() + key
+		}
+		uni.setStorageSync(key,val)
+	}else if(typeof key === 'object'){
+		Object.keys(key).forEach((k: string) => {
+			if(prefix && prefix.trim() != ''){
+				k = prefix.trim() + k
+			}
+			uni.setStorageSync(k,key[k])
+		})
+	}
+}

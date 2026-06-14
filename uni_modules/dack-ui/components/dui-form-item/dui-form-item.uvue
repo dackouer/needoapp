@@ -1,0 +1,465 @@
+<template>
+	<view ref="formItemRef" class="l-form-item" :style="[styles, lStyle]" :class="[formItemClasses]">
+		<view class="l-form-item__label" :style="[titleStyles]" :class="[labelClasses]" v-if="$slots['label'] != null || label != ''">
+			<text v-if="needRequiredMark && asteriskPosition == 'left'"
+				class="l-form-item__label-star  l-form-item__label-star--left">*</text>
+			<slot name="label">
+				<text class="l-form-item__label-text" :style="[labelStyles]">{{label}}</text>
+			</slot>
+			<text v-if="needRequiredMark && asteriskPosition == 'right'"
+				class="l-form-item__label-star l-form-item__label-star--right">*</text>
+		</view>
+		<view class="l-form-item__controls">
+			<view ref="contentRef" class="l-form-item__controls-content">
+				<!-- #ifndef APP -->
+				<view :class="contentClasses" >
+					<slot></slot>
+				</view>
+				<!-- #endif -->
+				<!-- #ifdef APP -->
+				<slot></slot>
+				<!-- #endif -->
+				<text class="l-form-item__help" :class="contentClasses" v-if="help!=null">{{help}}</text>
+				<slot name="message" :message="validateMessage">
+					<text class="l-form-item__extra" v-show="validateMessage != null && validateMessage!.length > 0" :class="[errorClasses, contentClasses]">
+						{{validateMessage}}
+					</text>
+				</slot>
+			</view>
+			<slot name="suffix-icon">
+				<dui-icon class="l-form-item--suffix-icon" name="chevron-right" size="24" color="rgba(0, 0, 0, .4)"
+					v-if="arrow"></dui-icon>
+			</slot>
+		</view>
+		<!-- #ifdef APP -->
+		<view class="l-form-item--after" v-if="!(!bordered || isLastChild)"></view>
+		<!-- #endif -->
+	</view>
+</template>
+<script lang="uts" setup>
+	/**
+	 * FormItem 表单项组件
+	 * @description 表单构建的核心组件，用于包裹表单控件并处理验证逻辑
+	 * @tutorial https://ext.dcloud.net.cn/plugin?name=lime-form
+	 * 
+	 * @property {boolean} arrow 是否显示右侧箭头
+	 * @property {string} label 标签文本
+	 * @property {string} help 表单项说明内容
+	 * @property {string} labelWidth 标签宽度
+	 * @property {string} name 字段名（用于表单数据收集）
+	 * @property {boolean} arrow 是否显示右侧箭头
+	 * @property {boolean} bordered 是否显示底部边框
+	 * @property {string} contentAlign 内容对齐方式（继承自Form）
+	 * @value left
+	 * @value right
+	 * @property {Array<FormRule>} rules 验证规则数组
+	 * @property {string} layout 表单布局方式
+	 * @value horizontal
+	 * @value vertical
+	 * @property {string} labelAlign 标签水平对齐方式
+	 * @value start
+	 * @value center
+	 * @value end
+	 * @property {string} labelValign 标签垂直对齐方式
+	 * @value start
+	 * @value center
+	 * @value end
+	 * @property {boolean} showErrorMessage 是否显示错误信息（覆盖全局设置）
+	 * @property {boolean} requiredMark 是否显示必填星号（覆盖全局设置）
+	 * @property {string} labelStyle 标签样式
+	 * @property {string} lStyle 自定义样式
+	 * 
+	 * @slot default 表单控件内容
+	 * @slot label 自定义标签内容
+	 * @slot message 自定义错误信息展示
+	 * @slot suffix-icon 右侧图标插槽
+	 * 
+	 * @event {Function} blur 失焦时触发
+	 */
+	
+	import { isBoolean } from '@/uni_modules/dack-ui/libs/utils/isBoolean'
+	import { getViewportScrollInfo, getScrollIntoViewValue } from '@/uni_modules/dack-ui/libs/utils/getRect'
+	import { addUnit } from '@/uni_modules/dack-ui/libs/utils/addUnit'
+	import type { ValidateResultType, FormItemValidateMessage, ValueType, ErrorListType, SuccessListType, FormErrorMessage, FormItemContext, ValidateTriggerType, FormItemValidateResult, AnalysisValidateResult } from '../dui-form/types/index.uts';
+	import type { FormItemProps, FormRule } from './types/index.uts';
+	import * as ValidateStatus from './utils/validateStatus'
+	import { validate, createTemplate, getValidateResult, getEmptyValue } from './utils/index.uts'
+	// #ifdef APP
+	import { getScrollAncestor } from './utils/index.uts'
+	// #endif
+
+	// 常量定义
+	const formItemClass = 'l-form-item'
+	const instance = getCurrentInstance()!
+	const formItemRef = ref<UniElement|null>(null)
+	const bodyRef = ref<UniElement|null>(null)
+	// 组件属性定义
+	const props = withDefaults(defineProps<FormItemProps>(), {
+		arrow: false,
+		bordered: true,
+		label: '',
+		showErrorMessage: null,
+		requiredMark: null
+	})
+
+	// 依赖注入
+	const form = inject<LFormComponentPublicInstance | null>('limeForm', null);
+	const formItems = inject<Ref<FormItemContext[]> | null>('limeFormItems', null);
+	const formData = inject<Ref<UTSJSONObject> | null>('limeFormData', null);
+
+	// 是否为最后一个子项（用于边框控制）
+	const isLastChild = computed(() : boolean => {
+		if (formItems == null) return false
+		// @ts-ignore
+		const index = formItems!.value.findIndex((it) : boolean => it == instance)
+		return index != -1 && index == formItems!.value.length - 1;
+	})
+	// 星号位置
+	const asteriskPosition = computed(() : string => form?.asteriskPosition ?? 'left')
+	const contentAlign = computed(() => props.contentAlign ?? form?.contentAlign ?? 'left' );
+	const labelStyles = computed(():any|null => props.labelStyle ?? form?.labelStyle );
+	const styles = computed(():Map<string, any> => {
+		const style = new Map<string, any>()
+		// #ifndef APP
+		if((props.labelWidth ?? form?.labelWidth) != null) {
+			style.set('--l-form-item-label-width', addUnit(props.labelWidth ?? form?.labelWidth))
+		}
+		// #endif
+		return style
+	})
+	
+	// 当前表单项的值
+	const value = computed(() : ValueType | null => props.name == null || formData == null ? null : formData!.value[props.name!])
+	const initialValue = ref<ValueType | null>(null);
+	// 布局方向
+	const mergedLayout = computed(() => props.layout ?? form?.layout ?? 'horizontal');
+	
+	const titleStyles = computed(():Map<string, any> => {
+		const style = new Map<string, any>()
+		// #ifdef APP
+		if((props.labelWidth ?? form?.labelWidth) != null && mergedLayout.value == 'horizontal') {
+			style.set('width', addUnit((props.labelWidth ?? form?.labelWidth)!)!)
+		}
+		// #endif
+		return style
+	})
+	// 表单项整体样式
+	const formItemClasses = computed(() : Map<string, boolean> => {
+		const cls = new Map<string, boolean>()
+		cls.set(`${formItemClass}--borderless`, !props.bordered || isLastChild.value)
+		cls.set(`${formItemClass}--${mergedLayout.value}`, true)
+
+		return cls
+	})
+
+	// 标签样式
+	const labelClasses = computed(() : Map<string, boolean> => {
+		const cls = new Map<string, boolean>()
+		cls.set(`${formItemClass}__label--${mergedLayout.value}`, form != null)
+		cls.set(`${formItemClass}__label--align-${form?.labelAlign}`, form != null)
+		cls.set(`${formItemClass}__label--valign-${form?.labelValign}`, form != null)
+		// cls.set(`${formItemClass}__label--star-${asteriskPosition.value}`, form != null)
+
+		return cls
+	})
+
+	const contentClasses = computed(() : Map<string, boolean> => {
+		const cls = new Map<string, boolean>()
+		// #ifndef APP
+		cls.set(`${formItemClass}__controls--${contentAlign.value}`, form != null)
+		// #endif
+		return cls
+	})
+
+	/* 验证相关状态 */
+	const errorList = ref<ErrorListType[]>([]);
+	const successList = ref<SuccessListType[]>([]);
+	const needResetField = ref(false);
+	const resetValidating = ref(false);
+	const verifyStatus = ref(ValidateStatus.TO_BE_VALIDATED);
+	// 错误信息显示控制
+	const errorMessages = computed<UTSJSONObject>(() => form?.errorMessage ?? {});
+	
+	const parseRules = (rules: Array<FormRule|UTSJSONObject>|null):FormRule[] => {
+		if(rules == null) return []
+		
+		return rules.map(item => {
+			if(item instanceof UTSJSONObject) {
+				try {
+					return UTSJSONObject.assign<FormRule>(toRaw(item))!
+				} catch(err) {
+					console.error(`LForm [${props.name}]项 自定义规则有误，必须为 FormRule 类型, 存在自定义函数时必须使用 as FormRule`)
+				}
+				return {} as FormRule
+			}
+			return item as FormRule
+		})
+	}
+	const innerRules = computed<FormRule[]>(() => {
+		if (props.rules != null && props.rules!.length > 0) return parseRules(props.rules)
+		if (props.name == null || form?.rules == null) return [];
+		const name = `${props.name}`
+		// const index = name.lastIndexOf('.')// || -1;
+		// const pRuleName = name.slice(index + 1);
+		//  as FormRule[] | null
+
+		return parseRules((form!.rules as UTSJSONObject).getArray(name) as any[]|null)
+		
+	});
+	// 必填项显示星号
+	const needRequiredMark = computed(():boolean => {
+		const requiredMark = props.requiredMark ?? form?.requiredMark ?? false;
+		const isRequired = innerRules.value.filter((rule) => rule.required??false).length > 0;
+		return requiredMark && isRequired;
+	})
+	const freeShowErrorMessage = ref<boolean | null>(null);
+
+	const showErrorMessage = computed(() : boolean => {
+		if (isBoolean(freeShowErrorMessage.value)) return freeShowErrorMessage.value ?? false;
+		if (isBoolean(props.showErrorMessage)) return props.showErrorMessage ?? false;
+		return form?.showErrorMessage ?? false;
+	});
+
+	const errorClasses = computed(() : Map<string, boolean> => {
+		const cls = new Map<string, boolean>()
+		if (!showErrorMessage.value) return cls;
+		if (errorList.value.length == 0) return cls;
+
+		const type = errorList.value[0].type //?? 'error';
+		const name = formItemClass + '__extra'
+		cls.set(type == 'error' ? `${name}--error` : `${name}--warning`, true)
+		return cls
+	})
+
+	const validateMessage = computed(() : string | null => {
+		const list = errorList.value;
+		if (showErrorMessage.value && list.length > 0 && list[0].message != '') {
+			return list[0].message;
+		}
+		if (successList.value.length > 0) {
+			return successList.value[0].message;
+		}
+		return null;
+	})
+
+	const analysisValidateResult = async (trigger : ValidateTriggerType) : Promise<AnalysisValidateResult> => {
+		const result : AnalysisValidateResult = {
+			successList: [],
+			errorList: [],
+			rules: [],
+			resultList: [],
+			allowSetValue: false,
+		};
+		result.rules = trigger == 'all'
+			? innerRules.value
+			: innerRules.value.filter((item) => (item.trigger ?? 'change') == trigger);
+
+		if (innerRules.value.length > 0 && !(result.rules.length > 0)) {
+			return result;
+		}
+		result.allowSetValue = true;
+		result.resultList = await validate(value.value ?? '', result.rules);
+		result.errorList = result.resultList
+			.filter((item) => item.result != true)
+			.map((item) => {
+				if (item.message == '' && item.rule != null && errorMessages.value[item.rule!] != null) {
+					const compiled = createTemplate(errorMessages.value[item.rule!] as string);
+					item.message = compiled({
+						name: props.label,
+						validate: item.value,
+					});
+				}
+				return item //as ErrorListType;
+			});
+		// 仅有自定义校验方法才会存在 successList
+		result.successList = result.resultList.filter(
+			(item) => item.result == true && item.message != '' && item.type == 'success',
+		) as SuccessListType[];
+		return result;
+	};
+
+	
+
+	const resetHandler = () => {
+		needResetField.value = false;
+		errorList.value = [];
+		successList.value = [];
+		verifyStatus.value = ValidateStatus.TO_BE_VALIDATED;
+	};
+	// 重置表单项
+	const resetField = (resetType : 'initial' | 'empty' | null) => {
+		if (props.name == null || form == null) return;
+		// @ts-ignore
+		(form.data as UTSJSONObject)[`${props.name}`] = (resetType ?? form!.resetType) == 'empty' ? getEmptyValue(value.value) : initialValue.value
+		nextTick(() => {
+			if (resetValidating.value) {
+				needResetField.value = true;
+			} else {
+				resetHandler();
+			}
+		})
+
+	}
+	// 执行表单验证
+	const validateHandler = async (trigger : ValidateTriggerType, showErrorMessage : boolean|null) : Promise<FormItemValidateResult> => {
+		resetValidating.value = true;
+		freeShowErrorMessage.value = showErrorMessage;
+		const {
+			successList: innerSuccessList,
+			errorList: innerErrorList,
+			rules,
+			resultList,
+			allowSetValue,
+		} = await analysisValidateResult(trigger);
+
+		if (allowSetValue) {
+			successList.value = innerSuccessList ?? [];
+			errorList.value = innerErrorList ?? [];
+		}
+		// 根据校验结果设置校验状态
+		if (rules.length > 0) {
+			verifyStatus.value = innerErrorList != null && innerErrorList.length > 0 ? ValidateStatus.FAIL : ValidateStatus.SUCCESS;
+		}
+
+		// 重置处理
+		if (needResetField.value) {
+			resetHandler();
+		}
+		resetValidating.value = false;
+
+
+		let result = {}
+		result[`${props.name}`] = innerErrorList?.length == 0 ? true : resultList
+
+		return result
+	}
+	const validateOnly = async (trigger : ValidateTriggerType) : Promise<FormItemValidateResult> => {
+		const { errorList: innerErrorList, resultList } = await analysisValidateResult(trigger);
+
+		let result = {}
+		result[`${props.name}`] = innerErrorList?.length == 0 ? true : resultList
+
+		return result
+	}
+	const setValidateMessage = (validateMessage : FormItemValidateMessage[] | null) => {
+		if (validateMessage == null && !Array.isArray(validateMessage)) return;
+		if (validateMessage!.length == 0) {
+			errorList.value = [];
+			verifyStatus.value = ValidateStatus.SUCCESS;
+		}
+		errorList.value = validateMessage.map((item) : ValidateResultType => {
+			return getValidateResult(false, item.message, item.type)
+		});
+		verifyStatus.value = ValidateStatus.FAIL;
+	}
+
+
+	const handleBlur = async () => {
+		await validateHandler('blur', null);
+	};
+	
+	
+	const scrollToField = async () => {
+		const fieldRect = await formItemRef.value?.getBoundingClientRectAsync() as DOMRect | null
+		// #ifndef APP
+		const windowInfo = uni.getWindowInfo()
+		const scrollInfo = await getViewportScrollInfo()
+		const scrollTop = getScrollIntoViewValue(
+			windowInfo.windowHeight,
+			scrollInfo.scrollTop,
+			fieldRect?.height ?? 0,
+			(fieldRect?.top ?? 0) + scrollInfo.scrollTop,
+			form?.scrollIntoViewOptions ?? {}
+		);
+		// #endif
+		// #ifdef APP
+		const scrollTop = (bodyRef.value?.scrollTop ?? 0) + (fieldRect?.top ?? 0)
+		// #endif
+		
+		uni.pageScrollTo({
+			scrollTop,
+			duration: form?.scrollIntoViewOptions?.getNumber('duration') ?? form?.scrollDuration ?? 150,
+			success(res) {
+				
+			}
+		});
+	};
+
+	watch(value, () => {
+		validateHandler('change', null);
+	}, { deep: true });
+
+	watch(() : string => [props.name, JSON.stringify(props.rules)].join(','),
+		() => {
+			validateHandler('change', null);
+		},
+	);
+
+	provide('formItemBlur', handleBlur);
+	
+	defineExpose({
+		blur: handleBlur
+	})
+	
+	const context = reactive<FormItemContext>({
+		name: props.name ?? '',
+		resetHandler,
+		resetField,
+		validate: validateHandler,
+		validateOnly,
+		scrollToField,
+		setValidateMessage,
+	});
+
+	// #ifdef UNI-APP-X && APP
+	const contentRef = ref<UniElement | null>(null)
+	
+	
+	
+	watchEffect(()=> {
+		const line = ['TEXT', 'INPUT', 'LABEL', 'TEXTAREA']
+		const isRight = contentAlign.value == 'right'
+		contentRef.value?.children.forEach(el => {
+			if(line.includes(el.tagName)) {
+				el.style.setProperty('text-align', isRight ? 'right' : 'left')
+			} else {
+				el.style.setProperty('align-self', isRight ? 'flex-end' : 'stretch')
+			}
+		})
+	})
+	// #endif
+	onMounted(() => {
+		initialValue.value = value.value
+		// #ifdef APP
+		bodyRef.value = getScrollAncestor(formItemRef.value, ['scroll-view', 'listview'])
+		// 覆盖一些组件样式
+		contentRef.value?.children.forEach(el => {
+			const list = ['l-input', 'l-cell', 'l-upload', 'l-textarea']
+			if (el.classList.length > 0 && list.includes(el.classList[0])) {
+				if (el.classList.includes('l-input--classic') || el.classList.includes('l-textarea--classic')) return
+				el.style.setProperty('padding-top', '0px')
+				el.style.setProperty('padding-left', '0px')
+				el.style.setProperty('padding-right', '0px')
+				el.style.setProperty('padding-bottom', '0px')
+			}
+		})
+		// #endif
+
+		if (formItems == null) return
+		formItems!.value.push(context);
+	})
+
+	onBeforeUnmount(() => {
+		// #ifdef UNI-APP-X && APP
+		// dispose()
+		// #endif
+		// @ts-ignore
+		if (formItems == null) return
+		const _index = formItems.value.indexOf(context);
+		// @ts-ignore
+		formItems!.value.splice(_index, 1);
+	})
+</script>
+<style lang="scss">
+	@import './css/index.scss';
+</style>

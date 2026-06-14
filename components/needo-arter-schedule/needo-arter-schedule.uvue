@@ -1,0 +1,116 @@
+<template>
+	<view>
+		<dui-bg-img class="border-radius-15 dui-padding ml-30" :width="690" :height="380" :bg-img="bg_img">
+			<view class="flex-between-center">
+				<dui-text size="small" color="white">{{ data?.address }}</dui-text>
+				<dui-button type="danger" size="mini" radius="40">SOS</dui-button>
+			</view>
+			<view class="dui-margin-top">
+				<dui-text size="20" color="white">本月收入</dui-text>
+				<dui-text size="45" bold color="white" class="mt-4">¥{{ data?.trunover || '0.00'}}</dui-text>
+			</view>
+			<view class="dui-padding-x py-20 border-radius-15 flex-between-center user-item-data dui-margin-top">
+				<view class="flex-column-center" :style="{width: '190rpx'}">
+					<dui-text size="20" color="white">接单率</dui-text>
+					<dui-text color="white" class="mt-4">96%</dui-text>
+				</view>
+				<view class="flex-column-center user-item-border-left" :style="{width: '190rpx'}">
+					<dui-text size="20" color="white">服务评价</dui-text>
+					<dui-text color="white" class="mt-4">4.8</dui-text>
+				</view>
+				<view class="flex-column-center user-item-border-left" :style="{width: '190rpx'}">
+					<dui-text size="20" color="white">本月订单</dui-text>
+					<dui-text color="white" class="mt-4">35单</dui-text>
+				</view>
+			</view>
+		</dui-bg-img>
+		
+		<view class="dui-margin dui-padding bg-white border-radius-15 border">
+			<view class="flex-between-center">
+				<dui-text>状态同步</dui-text>
+				<dui-button size="mini" color="#397c73" radius="50">排班</dui-button>
+			</view>
+			<view class="flex-between-center mt-4">
+				<view class="flex-column-center dui-padding border-radius-15" :style="{width: '114rpx',backgroundColor: item.bg_color,border: `1rpx solid ${item.border_color}`}" v-for="(item,index) in tags" :key="index">
+					<dui-icon size="small" name="heart" :color="item.icon_color" :style="{width: '60rpx',height:'60rpx',lineHeight: '60rpx',borderRadius: '20rpx',backgroundColor: item.color}" />
+					<dui-text size="20" :ellipsis="true" bold class="mt-30" :color="item.text_color">{{ item.label }}</dui-text>
+				</view>
+			</view>
+			<view class="dui-margin-top">
+				<dui-text size="20" color="#617773">当前已同步状态</dui-text>
+				<view class="flex-items-center mt-3">
+					<dui-text size="small" bold color="#163630">休息:</dui-text>
+					<dui-text size="20" color="#617773">暂停接单并同步休息中</dui-text>
+				</view>
+			</view>
+		</view>
+		
+		<view class="dui-margin-x">
+			<dui-text size="small" color="#163630">今日安排</dui-text>
+			<view class="mt-4">
+				<needo-tabs v-model:currentIndex="tabsIndex" :data="['今日仅排班展示','今日订单']" />
+			</view>
+			<view class="dui-padding border-radius-15 bg-white dui-margin-top" v-if="tabsIndex === 0">
+				<needo-arter-schedule-order :data="order1" />
+			</view>
+			<view v-else-if="tabsIndex === 1">
+				<needo-arter-schedule-order-confirm :data="order2" />
+			</view>
+		</view>
+		
+		<view class="bg-white border-radius-15 dui-margin">
+			<view class="border-b dui-padding-x py-20">
+				<dui-text bold color="#163630">状态记录</dui-text>
+			</view>
+			<view class="dui-padding">
+				<needo-arter-schedule-record :data="data?.schedule" />
+			</view>
+		</view>
+		
+		<view style="height: 100rpx;"></view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,computed,inject,PropType } from 'vue'
+	
+	import NeedoArterScheduleOrder from './lib/needo-arter-schedule-order.uvue'
+	import NeedoArterScheduleRecord from './lib/needo-arter-schedule-record.uvue'
+	import NeedoArterScheduleOrderConfirm from './lib/needo-arter-schedule-order-confirm.uvue'
+	
+	const navigate = inject('navigate')
+	
+	const props = defineProps({
+		data: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		options: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const tags = ref<any>([
+		{label: '出勤',value: '',icon: 'heart',text_color: '#163630',icon_color: '#367a71',color: '#cfdfdd',bg_color: '#f0f5f4',border_color: '#aac3c0'},
+		{label: '移动中',value: '',icon: 'heart',text_color: '#163630',icon_color: '#22755f',color: '#cde8e1',bg_color: '#eff8f5',border_color: '#a7cec4'},
+		{label: '服务中',value: '',icon: 'heart',text_color: '#163630',icon_color: '#b63e38',color: '#f7d8d6',bg_color: '#fdf3f2',border_color: '#e0b7b3'},
+		{label: '休息',value: '',icon: 'heart',text_color: '#805a00',icon_color: '#805a00',color: '#efddb5',bg_color: '#f7edd8',border_color: '#d3a43e'},
+		{label: '退勤',value: '',icon: 'heart',text_color: '#163630',icon_color: '#526a65',color: '#dee3e2',bg_color: '#f5f6f5',border_color: '#bfc7c4'},
+	])
+	const tabsIndex = ref<number>(0)
+	const bg_img = computed<string>(() => props.options?.schedule_bg_img || '/static/img/bg_schedule.png')
+	
+	const order1 = computed<any>(() => props.data?.order&&props.data.order.length ? props.data.order.filter((item:any) => item.status !== 0) : [])
+	const order2 = computed<any>(() => props.data?.order&&props.data.order.length ? props.data.order.filter((item:any) => item.status === 0) : [])
+</script>
+
+<style scoped>
+	.user-item-data{
+		background-color: #54978f;
+		border: 1rpx solid #77a998;
+	}
+	.user-item-border-left{
+		border-left: 1rpx solid #77a998;
+	}
+</style>

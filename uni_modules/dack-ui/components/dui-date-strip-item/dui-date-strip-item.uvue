@@ -1,0 +1,90 @@
+<template>
+	<view 
+		class="l-date-strip__item"
+		:class="'l-date-strip__item--' + switchMode"
+		>
+		<view 
+			class="l-date-strip__grid" 
+			:style="[
+				styles,
+				item.type == 'selected' && shape == 'square' && activeBgColor != null ? {background: activeBgColor}: {},
+				shape == 'square' && radius != null ? {'border-radius': radius} : {}
+			]"
+			:class="[
+				'l-date-strip__grid--' + shape,
+				{
+					'l-date-strip__grid--active-bg' : shape == 'square' && item.type == 'selected',
+					'l-date-strip__grid--disabled': item.type == 'disabled',
+					'l-date-strip__grid--selected': item.type == 'selected'
+				}
+			]"
+			v-for="item in dates" 
+			@click="onClick(item)"
+			:key="item.key">
+			<text 
+				class="l-date-strip__grid-prefix" 
+				:class="{
+					'l-date-strip__grid--active-text' : item.type == 'selected' && shape == 'square',
+					'l-date-strip__grid--active-text-none' : item.type == 'selected' && shape == 'none',
+				}"
+				:style="[
+					item.type == 'selected' && activeColor != null ? { color: activeColor} : (color != null ? { color } : {}),
+				]">{{item.prefix}}</text>
+			<view 
+				class="l-date-strip__grid-info"
+				:class="{
+					'l-date-strip__grid--active-bg' : shape == 'circle' &&  item.type == 'selected',
+				}"
+				:style="[
+					item.type == 'selected' && shape == 'circle' && activeBgColor != null ? {background: activeBgColor}: {},
+					shape == 'square' && radius != null ? {'border-radius': radius}: {}
+				]">
+				<text 
+					class="l-date-strip__grid-day" 
+					:class="{
+						'l-date-strip__grid--active-text' : item.type == 'selected' && shape != 'none',
+						'l-date-strip__grid--active-text-none' : item.type == 'selected' && shape == 'none',
+					}"
+					:style="[
+						item.type == 'selected' && activeColor != null ? { color: activeColor} : (color != null ? { color } : {}),
+					]">{{item.text}}</text>
+				<text 
+					class="l-date-strip__grid-suffix" 
+					:class="{
+						'l-date-strip__grid--active-text' : item.type == 'selected' && shape != 'none',
+						'l-date-strip__grid--active-text-none' : item.type == 'selected' && shape == 'none',
+					}"
+					:style="[
+						item.type == 'selected' && activeColor != null  ? { color: activeColor} : (color != null ? { color } : {}),
+					]" v-if="item.suffix != null">{{item.suffix}}</text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script lang="uts" setup>
+	import { DateStripItemProps } from './types/index.uts';
+	import { DateStriPDay } from '../dui-date-strip/types/index.uts';
+	const emit = defineEmits(['click'])
+	const props = withDefaults(defineProps<DateStripItemProps>(), {
+		dates: [] as DateStriPDay[],
+		shape: 'square',
+		switchMode: 'week',
+	})
+	
+	const styles = computed(():Map<string, any>=>{
+		const style = new Map<string, any>()
+		
+		if(props.gridWidth != null && props.switchMode == 'none') {
+			style.set('width', props.gridWidth!)
+		}
+		return style
+	})
+	const onClick = (day: DateStriPDay) => {
+		emit('click', day)
+	}
+</script>
+
+<style lang="scss">
+	@import '../dui-date-strip/css/index.scss';
+</style>

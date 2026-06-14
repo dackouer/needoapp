@@ -1,0 +1,67 @@
+<template>
+	<view class="dui-margin-x dui-padding bg-white">
+		<view class="flex-items-center">
+			<dui-icon class="navbar-icon" name="chevron-left" @click="navigate('back')" />
+			<dui-text bold>{{ title }}</dui-text>
+		</view>
+		<view class="dui-margin-top flex-between-center">
+			<view :class="['shape',stepIndex>=index?'active':'']" @tap="changeStep(index)" v-for="(item,index) in steps" :key="index">
+				<dui-icon size="15" color="white" :name="item.icon" />
+				<dui-text size="18" color="white" class="mt-1">{{ item.label }}</dui-text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,inject,PropType } from 'vue'
+	
+	const navigate = inject('navigate')
+	
+	const props = defineProps({
+		title: {
+			type: String,
+			default: ''
+		},
+		navbarIndex: {
+			type: Number,
+			default: 0,
+		},
+		navbar: {
+			type: Array as PropType<any[]>,
+			default: () => []
+		}
+	})
+	
+	const stepIndex = ref<number>(0)
+	const steps = ref<any[]>([
+		{label: '套餐',icon: 'heart',},
+		{label: props.navbar[props.navbarIndex],icon: 'heart'},
+		{label: '时间',icon: 'heart'},
+		{label: '地址',icon: 'heart'},
+		{label: '技师',icon: 'heart'},
+		{label: '备注',icon: 'heart'},
+	])
+	
+	const changeStep = (index:number) => {
+		stepIndex.value = index
+	}
+</script>
+
+<style scoped>
+	.shape {
+		width: 100rpx;
+		height: 90rpx;
+		background: #e2e3e4;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		/* margin-right: 5rpx; */
+		/* 优化版：左上小圆角 / 右上大凸起 / 右下超大圆角 / 左下正常圆角 */
+		border-radius: 15rpx 50rpx 50rpx 15rpx;
+	}
+	.shape.active{
+		background-color: #357a70;
+	}
+</style>

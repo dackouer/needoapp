@@ -1,0 +1,39 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :is-navbar="false" :back="false" :options="options">
+		<template #fixed>
+			<needo-navbar :title="title" />
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 220rpx;">
+			<needo-setting-list :data="data" @click="onClick" />
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	
+	const tabbar = inject('tabbar')
+	const options = inject('options')
+	
+	const title = ref<string>('通知设置')
+	const table = ref<string>('setting')
+	const id = ref<number>(0)
+	const data = ref<any[]>([
+		{type: 'switch',label: '消息与提醒',value: [1,2,3,5],multiple: true,children: [
+			{label: '消息通知',key:'',desc: '聊天与通讯录相关消息提醒',value: 1,checked: true,placeholder: ''},
+			{label: '系统通知',key:'',desc: '系统公告、风控与平台通知',value: 2,checked: true,placeholder: ''},
+			{label: '预约通知',key:'',desc: '预约确认、改期、到时与服务提醒',value: 3,checked: true,placeholder: ''},
+			{label: '营销通知',key:'',desc: '优惠券、活动与回流营销提醒',value: 4,checked: false,placeholder: ''},
+			{label: '声音与提醒方式',key:'',desc: '声音、震动与横幅提醒方式',value: 5,checked: true,placeholder: ''},
+		]}
+	])
+	
+	const onClick = (value:number) => {
+		data.value[0].value = value
+	}
+</script>
+
+<style>
+
+</style>

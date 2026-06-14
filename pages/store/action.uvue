@@ -1,0 +1,23 @@
+<template>
+	<dui-page :title="title" :customFooter="true" :back="false" :options="options">
+		<view class="dui-margin-x">
+			store action
+		</view>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject } from 'vue'
+	
+	const tabbar = inject('tabbar')
+	const options = inject('options')
+	
+	const title = ref<string>('门店表单')
+	const table = ref<string>('store')
+	const id = ref<number>(0)
+	const data = ref<any>({})
+</script>
+
+<style>
+
+</style>

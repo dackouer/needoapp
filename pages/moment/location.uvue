@@ -1,0 +1,104 @@
+<template>
+	<dui-page :title="title" :is-navbar="false" :customFooter="true" :tabbar-index="1" :is-tabbar="true" :tabbar="tabbar" :options="options">
+		<template #fixed>
+			<view class="dui-padding flex-center">
+				<view style="width: 120rpx;">
+					<dui-icon class="navbar-icon" name="chevron-left" @tap="navigate('back')" />
+				</view>
+				<view class="flex-1 flex-center">
+					<dui-text>{{ title }}</dui-text>
+				</view>
+				<view style="width: 120rpx;"></view>
+			</view>
+		</template>
+		
+		<view class="dui-margin-x" style="margin-top: 230rpx;">
+			<dui-search :value="keyword" bg-color="white" radius="50" :placeholder="placeholder" />
+			<view>
+				<view class="flex-items-center dui-padding mt-5 border-radius-30 bg-white border" @tap="changeLocation(-1)">
+					<dui-icon size="small" name="location" />
+					<view class="flex-1 dui-margin-x">
+						<dui-text size="small" bold>{{ current_location }}</dui-text>
+						<dui-text size="small" color="gray" class="mt-3">{{ location }}</dui-text>
+					</view>
+					<dui-icon size="small" color="gray" name="chevron-right" />
+				</view>
+				<view :class="['flex-between-center','dui-padding','mt-5','border-radius-30','border',index===activeIndex?'active':'bg-white']" @tap="changeLocation(index)" v-for="(item,index) in data" :key="index">
+					<dui-text size="small" :color="index===activeIndex?'#163630':''">{{ item.label }}</dui-text>
+					<dui-icon size="small" :color="index===activeIndex?'#163630':'gray'" name="chevron-right" />
+				</view>
+			</view>
+		</view>
+		
+		<template #footer>
+			<view class="flex-center dui-margin-x">
+				<dui-button width="690" color="#367a71" radius="50" @click="submit">确定并返回</dui-button>
+			</view>
+		</template>
+	</dui-page>
+</template>
+
+<script setup lang="uts">
+	import { ref,inject,reactive,onMounted } from 'vue'
+	import { onLoad } from '@dcloudio/uni-app'
+	import http from '@/custom/http'
+	
+	const tabbar = inject('tabbar')
+	const navigate = inject('navigate')
+	const toast = inject('toast')
+	const options = inject('options')
+	
+	const title = ref<string>('所在位置')
+	const user = ref<any>({uid: 0,nickname: '',face: ''})
+	const keyword = ref<string>('')
+	const placeholder = ref<string>('搜索地点或商圈')
+	const current_location = ref<string>('使用当前所在地区')
+	const location = ref<string>('银座·东京')
+	const activeIndex = ref<number>(-1)
+	const form = reactive<any>({})
+	const data = ref<any[]>([
+		{label: '银座·东京',value: '银座·东京'},
+		{label: '东京 银座',value: '东京 银座'},
+		{label: '东京 新宿',value: '东京 新宿'},
+		{label: '东京 涩谷',value: '东京 涩谷'},
+		{label: '东京 六本木',value: '东京 六本木'},
+		{label: '东京 品川',value: '东京 品川'},
+		{label: '东京 关内',value: '东京 关内'},
+		{label: '东京 梅田',value: '东京 梅田'},
+	])
+	
+	onLoad((options: any) => {
+		if(options.form){
+			form = JSON.parse(decodeURIComponent(options.form))
+		}
+	})
+	
+	onMounted(async () => {
+		user.value = await http.getUser()
+		if(!user.value || !user.value.uid){
+			return navigate('back')
+		}else{
+			await init()
+		}
+	})
+	
+	const init = async () => {
+		
+	}
+	
+	const changeLocation = (index:number) => {
+		activeIndex.value = index
+	}
+	
+	const submit = () => {
+		const str: string = activeIndex.value < 0 ? location.value : data.value[activeIndex.value].value
+		navigate(`/pages/moment/action?location=${str}`)
+	}
+</script>
+
+<style scoped>
+	.active{
+		border: 1rpx solid #367a71;
+		background-color: #dce7e5;
+	}
+</style>

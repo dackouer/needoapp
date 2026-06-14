@@ -1,0 +1,160 @@
+<template>
+	<view v-if="data && data.id">
+		<template v-if="currentIndex === 0">
+			<view v-if="swiper && swiper.length">
+				<dui-swiper :data="swiper" :height="350" :radius="15" />
+			</view>
+			<view class="flex-items-center dui-margin-top">
+				<view class="flex-center mr-20" v-for="(item,index) in swiper" :key="index">
+					<dui-image :src="item.img" :width="50" :height="50" />
+				</view>
+			</view>
+			<view class="flex-between-center dui-margin-top">
+				<view class="flex-center py-15" :style="{width: '210rpx',border: '1rpx solid #eaeded',borderRadius: '40rpx'}">
+					<dui-text size="small" color="#1f5b51" prefix-icon="star">{{ data.star }}</dui-text>
+				</view>
+				<view class="flex-center py-15" :style="{width: '210rpx',border: '1rpx solid #eaeded',borderRadius: '40rpx'}">
+					<dui-text size="small" color="#1f5b51" prefix-icon="heart">{{ data.heart }}</dui-text>
+				</view>
+				<view class="flex-center py-15" :style="{width: '210rpx',border: '1rpx solid #eaeded',borderRadius: '40rpx'}">
+					<dui-text size="small" color="#1f5b51" prefix-icon="location">{{ data.location }}</dui-text>
+				</view>
+			</view>
+			<view class="dui-margin-top pt-30 border-t">
+				<dui-text size="small" color="#1f5b51" bold>预算</dui-text>
+				<view class="flex-between-center mt-4">
+					<dui-text color="#1f5b51">¥{{ min }} - ¥{{ max }}</dui-text>
+				</view>
+			</view>
+			<view class="dui-margin-top pt-30 border-t">
+				<dui-text size="small" color="#1f5b51" bold>地址</dui-text>
+				<view class="flex-between-center mt-4">
+					<dui-text>{{ data.city_name + data?.address }}</dui-text>
+				</view>
+			</view>
+			<view class="dui-margin-top pt-30 border-t">
+				<dui-text size="small" color="#1f5b51" bold>最近车站</dui-text>
+				<view class="flex-between-center mt-4">
+					<dui-text>{{ data.station || '无' }}</dui-text>
+				</view>
+			</view>
+			<view class="dui-margin-top pt-30 border-t">
+				<dui-text size="small" color="#1f5b51" bold>营业时间</dui-text>
+				<view class="flex-between-center mt-4">
+					<dui-text>{{ data.start_time }} - {{ data.end_time }}</dui-text>
+				</view>
+			</view>
+			<view class="dui-margin-top pt-30 border-t">
+				<dui-text size="small" color="#1f5b51" bold>最近可约</dui-text>
+				<view class="flex-between-center mt-4">
+					<dui-text>{{ data.available_time || '暂无可约时间' }}</dui-text>
+				</view>
+			</view>
+			<view class="dui-margin-top pt-30 border-t" v-if="data.tags && data.tags.length">
+				<view class="flex-items-center">
+					<dui-tag color="#e1eae9" text-color="#245d54" radius="30" class="mr-5" v-for="(item,index) in data.tags" :key="index">{{ item?.title || item }}</dui-tag>
+				</view>
+			</view>
+			<view class="dui-margin-top pt-30 border-t">
+				<dui-text size="small" color="#1f5b51" bold>选择预约时间</dui-text>
+				<view class="flex-between-center mt-4">
+					<!-- <dui-daily-punch :signedDates="[]"></dui-daily-punch> -->
+				</view>
+				<view></view>
+			</view>
+			<view class="dui-margin-top">
+				<dui-text size="small" color="#1f5b51" bold>服务套餐菜单</dui-text>
+				<template v-if="data.goods && data.goods.length">
+					<needo-store-goods-list :data="data.goods" />
+				</template>
+				<dui-empty :description="'暂无服务套餐'" v-else />
+			</view>
+			<view class="dui-margin-top">
+				<dui-text size="small" color="#1f5b51" bold>技师列表</dui-text>
+				<template v-if="data.arters && data.arters.length">
+					<needo-arter-list :data="data.arters" />
+				</template>
+				<dui-empty :description="'暂无技师'" v-else />
+			</view>
+		</template>
+		
+		<template v-else-if="currentIndex === 1">
+			<template v-if="data.photos && data.photos.length">
+				<needo-store-photo-list :data="data.photos" />
+			</template>
+			<dui-empty :description="'暂无相册'" v-else />
+		</template>
+		
+		<template v-else-if="currentIndex === 2">
+			<template v-if="data.goods && data.goods.length">
+				<needo-store-goods-list :data="data.goods" />
+			</template>
+			<dui-empty :description="'暂无服务'" v-else />
+		</template>
+		
+		<template v-else-if="currentIndex === 3">
+			<template v-if="data.moments && data.moments.length">
+				<needo-moment-list :data="data.moments" />
+			</template>
+			<dui-empty :description="'暂无动态'" v-else />
+		</template>
+		
+		<template v-else-if="currentIndex === 4">
+			<template v-if="data.order && data.order.length">
+				<needo-order-demand :data="data.order" />
+			</template>
+			<dui-empty :description="'暂无情报'" v-else />
+		</template>
+		
+		<template v-else-if="currentIndex === 5">
+			<needo-store-info :data="data" />
+		</template>
+	</view>
+	<dui-empty :description="title" v-else />
+</template>
+
+<script setup>
+	import { ref,PropType } from 'vue'
+	
+	import NeedoStoreGoodsList from './lib/needo-store-goods-list.uvue'
+	import NeedoStorePhotoList from './lib/needo-store-photo-list.uvue'
+	import NeedoStoreMomentsList from './lib/needo-store-moments-list.uvue'
+	import NeedoStoreDemandList from './lib/needo-store-demand-list.uvue'
+	import NeedoStoreInfo from './lib/needo-store-info.uvue'
+	
+	const props = defineProps({
+		currentIndex: {
+			type: Number,
+			default: 0
+		},
+		data: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+	
+	const title = ref<string>('店铺不存在或已被删除')
+	const swiper = computed<any[]>(() => {
+		const items: any[] = []
+		if(props.data.picture && props.data.picture.length){
+			props.data.picture.forEach((item:any) => {
+				items.push({title: '',img: item})
+			})
+		}
+		return items
+	})
+	const min = computed<any>(() => props.data?.goods&&props.data?.goods.length ? Math.min(...props.data?.goods.map(item => item.price)) : 0)
+	const max = computed<any>(() => props.data?.goods&&props.data?.goods.length ? Math.max(...props.data?.goods.map(item => item.price)) : 0)
+</script>
+
+<style scoped>
+	.border{
+		border: 1rpx solid #eff1f1;
+	}
+	.border-t{
+		border-top: 1rpx solid #eff1f1;
+	}
+	.border-b{
+		border-bottom: 1rpx solid #eff1f1;
+	}
+</style>

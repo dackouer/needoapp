@@ -1,0 +1,7 @@
+export interface DuiRichTextProps{
+	nodes : any,
+	selectable ?: boolean,
+	mode ?: 'web' | 'native',
+	space ?: 'ensp' | 'emsp' | 'nbsp' | '',
+	options ?: any
+}

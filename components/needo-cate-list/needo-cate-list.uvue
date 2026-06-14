@@ -1,0 +1,49 @@
+<template>
+	<view class="dui-margin-x dui-margin-top">
+		<view class="flex-between-center">
+			<dui-text size="default" :bold="true" color="#163630">{{ data.title }}</dui-text>
+			<view class="flex-center" @tap="navigate(`/pages/goods/index?cid=${data.id}`)">
+				<dui-text size="22" color="#1f5b51">查看更多</dui-text>
+				<dui-icon size="18" color="#1f5b51" name="chevron-right" />
+			</view>
+		</view>
+		
+		<view class="">
+			<view class="flex-items-center flex-wrap" v-if="data.data && data.data.length">
+				<view class="border-radius-15 dui-margin-top" :style="{width: '330rpx',marginRight: index%2===0?'29rpx':''}" @tap="navigate(`/pages/goods/detail?id=${item.id}`)" v-for="(item,index) in data.data" :key="index">
+					<dui-bg-img :bg-img="item.pic" :img_height="280">
+						<view style="height: 100rpx;"></view>
+						<view class="dui-margin">
+							<dui-text size="small" color="white" bold>{{ item.goods_title }}</dui-text>
+							<dui-text size="small" color="#d8d4d0" class="mt-3">{{ item.desc }}</dui-text>
+						</view>
+					</dui-bg-img>
+				</view>
+			</view>
+			<view class="flex-center dui-padding" v-else>
+				<dui-text size="small" color="gray">暂无技师</dui-text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup>
+	import { ref,inject,PropType } from 'vue'
+	
+	const navigate = inject('navigate')
+	
+	const props = defineProps({
+		data: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		},
+		options: {
+			type: UTSJSONObject as PropType<any>,
+			default: () => {}
+		}
+	})
+</script>
+
+<style>
+
+</style>
